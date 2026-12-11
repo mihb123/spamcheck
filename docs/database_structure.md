@@ -1,0 +1,105 @@
+# Cấu trúc database (Cloudflare D1 / SQLite)
+
+Nguồn chuẩn: `migrations/*.sql` (wrangler d1 migrations, bảng theo dõi `d1_migrations`). Đổi schema = thêm file `migrations/NNNN_<tên>.sql`, không sửa migration đã merge; local áp bằng `make migrate`, production áp trong `make deploy`.
+
+| Migration | Nội dung |
+|---|---|
+| `0001_init.sql` | `users`, `sessions`, `email_otps`, `api_keys`, `rate_limits`, `phones`, `comments`, `comment_votes`, `comment_reports`, `takedown_requests` |
+| `0002_auth_dpop.sql` | `app_secrets` (khoá ký access token), `dpop_jtis` (chống dùng lại DPoP proof) |
+| `0003_moderation.sql` | index `idx_comments_reported` (bình luận có báo cáo), `idx_comment_reports_ip`, `idx_takedown_email` |
+
+## Quy ước chung
+
+- Thời gian là Unix giây (`INTEGER`, mặc định `unixepoch()`); hiển thị theo `Asia/Ho_Chi_Minh` (`src/lib/format.ts`).
+- Không xoá mềm bằng cột chung; trạng thái nằm ở cột `status` từng bảng.
+- Email so sánh không phân biệt hoa thường (`COLLATE NOCASE`) và luôn được hạ chữ thường trước khi lưu.
+- Token/mã bí mật chỉ lưu dạng SHA-256 (refresh token, API key, OTP).
+- "Footprint" = 32 ký tự hex đầu của `sha256(device_id + "|" + ip + "|" + user_agent)` (`clientInfo` trong `src/lib/client-info.ts`).
+- Truy vấn qua `db()` (`src/lib/db.ts`) ở server; xem nhanh local: `make sql Q="..."`.
+
+## Số điện thoại và bình luận
+
+### `phones`
+
+Một dòng mỗi số đã từng có bình luận; tạo trong `createComment`.
+
+| Cột | Ghi chú |
+|---|---|
+| `e164` | UNIQUE, dạng `+84…` |
+| `country`, `national` | mã quốc gia ISO; số dạng quốc gia chỉ chữ số (`0202…`). Index `(country, national)` cho trang đầu số |
+| `carrier` | nhà mạng VN suy từ 3 số đầu (`vnCarrier`), nước ngoài để NULL |
+| `status` | `active` · `locked` · `takedown` (admin đặt qua `setPhoneStatus`); khác `active` thì trang trả 410, bỏ khỏi danh sách/sitemap, không nhận bình luận |
+| `comment_count` | số bình luận `visible` |
+| `report_count` | bình luận `visible` khác loại `safe` |
+| `risk_score` | 0–100, công thức ở [feature/phone-page.md](feature/phone-page.md) |
+| `top_category`, `category_counts` | loại nhiều nhất (bỏ qua `safe` trừ khi chỉ có `safe`); JSON `{category: count}` |
+| `first_reported_at`, `last_reported_at` | bình luận `visible` cũ/mới nhất |
+| `takedown_at` | thời điểm bị gỡ; về `active` thì NULL |
+| `view_count` | chưa dùng |
+
+Các cột tổng hợp chỉ được ghi bởi `refreshPhoneStats(phoneId)`; gọi lại hàm này sau mọi thay đổi trạng thái/vote của bình luận.
+
+### `comments`
+
+| Cột | Ghi chú |
+|---|---|
+| `phone_id` | FK `phones`, xoá theo |
+| `user_id`, `api_key_id` | NULL khi đăng ẩn danh; có `api_key_id` khi đăng qua API |
+| `username` | 2–40 ký tự; người đã đăng nhập thì là `display_name` |
+| `category` | `scam` · `loan` · `ads` · `insurance` · `real_estate` · `debt` · `survey` · `safe` · `other` (`src/lib/categories.ts`) |
+| `content` | 5–2000 ký tự, đã che SĐT/email khác |
+| `status` | `visible` (mặc định) · `hidden_pending` (tự ẩn do đủ báo cáo) · `hidden`, `deleted` (admin); chỉ `visible` được hiển thị và tính điểm |
+| `helpful_count`, `unhelpful_count` | đếm lại từ `comment_votes` sau mỗi vote |
+| `report_count` | số báo cáo sau lần admin xử lý gần nhất; admin đưa về `visible` thì về 0. Index một phần `idx_comments_reported` |
+| `footprint`, `ip`, `user_agent`, `browser`, `browser_version`, `os`, `device_id`, `country` | dấu vết người đăng, chỉ admin được xem |
+| `moderated_by`, `moderated_at` | admin xử lý gần nhất; báo cáo trước `moderated_at` không tính vào ngưỡng tự ẩn |
+
+Index: `(phone_id, status, created_at)`, `(phone_id, status, helpful_count)` cho 2 kiểu sắp xếp; `(status, created_at)`, `user_id`, `footprint`, `ip` cho kiểm duyệt.
+
+### `comment_votes`
+
+PK `(comment_id, footprint)` → một phiếu mỗi footprint. `value` 1 (hữu ích) / -1 (không hữu ích); bỏ phiếu = xoá dòng. `user_id` hiện luôn NULL (route vote không truyền user).
+
+### `comment_reports`, `takedown_requests`
+
+Dùng bởi kiểm duyệt ([feature/moderation.md](feature/moderation.md)).
+
+- `comment_reports`: UNIQUE `(comment_id, footprint)` → một báo cáo mỗi footprint; `reason` ≤ 500 ký tự; `user_id` (nếu đăng nhập), `ip`, `user_agent`, `device_id`, `country`.
+- `takedown_requests`: `e164`, `phone_id` (NULL nếu số chưa có), `email`, `reason` 10–1000 ký tự, `status` `pending_email` (chờ OTP) → `pending` (chờ admin) → `approved` · `rejected`; `email_verified_at`, `admin_note`, `reviewed_by`, `reviewed_at`, dấu vết người gửi.
+
+## Tài khoản và xác thực
+
+### `users`
+
+`email` UNIQUE NOCASE, `password_hash` dạng `pbkdf2-sha256$100000$<salt>$<hash>`, `display_name` 2–40 ký tự, `email_verified_at` (NULL = chưa xác thực), `status` `active` · `disabled`.
+
+### `sessions`
+
+Một dòng mỗi lần đăng nhập. `id` UUID (claim `sid` trong access token), `refresh_token_hash` UNIQUE (đổi mỗi lần refresh), `jkt` thumbprint khoá DPoP được gắn, `expires_at` (+30 ngày mỗi lần refresh), `revoked_at` (đăng xuất).
+
+### `email_otps`
+
+`purpose` `register` · `login` · `reset_password` · `takedown` (đang dùng `register` và `takedown`). `code_hash` = sha256(`purpose:email:code`), `attempts` tối đa 5, `expires_at` +10 phút, `used_at` (mã cũ bị đánh dấu dùng khi tạo mã mới).
+
+### `api_keys`
+
+`prefix` = 12 ký tự đầu của key để hiển thị, `key_hash` UNIQUE, `last_used_at` (cập nhật tối đa 1 lần/phút), `revoked_at`.
+
+### `app_secrets`, `dpop_jtis`, `rate_limits`
+
+- `app_secrets`: `access_token_hs256` tự sinh lần đầu cần ký token.
+- `dpop_jtis`: `jti` đã dùng, giữ 10 phút.
+- `rate_limits`: `key` (vd `comment:10m:<ip>`), cửa sổ cố định `window_start`, `count`, `expires_at`.
+
+## Phía client
+
+| Nơi lưu | Khoá | Nội dung |
+|---|---|---|
+| localStorage | `spamcheck:device-id` | UUID thiết bị, gửi kèm bình luận/vote |
+| localStorage | `spamcheck:username` | tên đã dùng lần trước |
+| localStorage | `spamcheck:votes` | `{commentId: 1 \| -1}` để tô nút vote |
+| localStorage | `spamcheck:reports` | id bình luận đã báo sai |
+| localStorage | `spamcheck.signed-in` | cờ "có thể đã đăng nhập" để biết có nên gọi refresh |
+| localStorage | `theme` | lựa chọn của `next-themes` |
+| IndexedDB (idb-keyval) | `spamcheck.dpop-key` | cặp khoá ECDSA P-256 không xuất được |
+| Cookie | `sc_rt` | refresh token, HttpOnly, SameSite=Lax |

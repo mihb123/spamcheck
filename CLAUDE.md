@@ -1,6 +1,6 @@
 # spamcheck — quy ước cho agent
 
-Plan + tiến độ: `docs/PLAN.md`. Chạy local / đổi domain / deploy: `docs/getting_started.md`.
+Mục lục tài liệu: `docs/index.md` (kiến trúc, DB, API, từng tính năng trong `docs/feature/`). Plan + tiến độ: `docs/plan/PLAN.md`. Chạy local / biến môi trường / deploy: `docs/deployment_guide.md`. Lệnh thường dùng: `make help`.
 
 ## Quy trình mỗi yêu cầu (bắt buộc, tự làm không cần hỏi)
 
@@ -14,6 +14,7 @@ scripts/ship.sh merge                  # chờ CI xanh, squash merge, deploy (ch
 - Không tạo worktree riêng cho từng yêu cầu; hai session cùng làm thì sửa chung branch, ai xong trước ship phần mình trước (chỉ đưa file của mình vào `ship.sh pr`). Không commit/revert/stash thay đổi của session khác.
 - CI đỏ thì sửa trên branch đó rồi `ship.sh merge` lại; không merge khi đỏ.
 - CI chạy GitHub-hosted `ubuntu-latest` (repo public), cùng `scripts/check.sh` với local.
+- Đổi schema/endpoint/trang thì cập nhật tài liệu tương ứng trong `docs/` (quy ước ở cuối `docs/index.md`).
 
 ## Quy ước code
 
