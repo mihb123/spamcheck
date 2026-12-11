@@ -7,6 +7,7 @@ Nguồn chuẩn: `migrations/*.sql` (wrangler d1 migrations, bảng theo dõi `d
 | `0001_init.sql` | `users`, `sessions`, `email_otps`, `api_keys`, `rate_limits`, `phones`, `comments`, `comment_votes`, `comment_reports`, `takedown_requests` |
 | `0002_auth_dpop.sql` | `app_secrets` (khoá ký access token), `dpop_jtis` (chống dùng lại DPoP proof) |
 | `0003_moderation.sql` | index `idx_comments_reported` (bình luận có báo cáo), `idx_comment_reports_ip`, `idx_takedown_email` |
+| `0004_google_login.sql` | cột `users.google_sub` + unique index `idx_users_google_sub` |
 
 ## Quy ước chung
 
@@ -71,7 +72,7 @@ Dùng bởi kiểm duyệt ([feature/moderation.md](feature/moderation.md)).
 
 ### `users`
 
-`email` UNIQUE NOCASE, `password_hash` dạng `pbkdf2-sha256$100000$<salt>$<hash>`, `display_name` 2–40 ký tự, `email_verified_at` (NULL = chưa xác thực), `status` `active` · `disabled`.
+`email` UNIQUE NOCASE, `password_hash` dạng `pbkdf2-sha256$100000$<salt>$<hash>`, `display_name` 2–40 ký tự, `email_verified_at` (NULL = chưa xác thực), `status` `active` · `disabled`, `google_sub` (id Google, NULL = chưa liên kết). `password_hash = ''` = tài khoản chỉ đăng nhập Google.
 
 ### `sessions`
 

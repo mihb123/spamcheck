@@ -45,13 +45,14 @@ Mã lỗi: `invalid_request`, `invalid_phone`, `invalid_username`, `invalid_cont
 |---|---|---|---|---|
 | POST | `/api/v1/auth/register` | DPoP proof | `email`, `password` (8–128), `display_name` (2–40), `locale`; 201 + gửi OTP; 409 `email_taken` | 5/giờ mỗi IP |
 | POST | `/api/v1/auth/login` | DPoP proof | `email`, `password`; 401 `invalid_credentials`, 403 `account_disabled` | 10/5 phút mỗi IP, 10/15 phút mỗi email |
+| POST | `/api/v1/auth/google` | DPoP proof | `credential` (ID token Google, `nonce` = thumbprint khoá DPoP); 201 tạo mới / 200 đăng nhập; 401 `invalid_google_token`, 403 `google_email_unverified`/`account_disabled`, 404 `google_disabled`, 409 `google_account_conflict` | 20/5 phút mỗi IP |
 | POST | `/api/v1/auth/token` | DPoP proof + cookie | xoay refresh token; 401 `invalid_refresh_token` | 60/phút mỗi IP |
 | POST | `/api/v1/auth/logout` | cookie | thu hồi phiên, xoá cookie; 204 | — |
 | GET | `/api/v1/auth/me` | phiên hoặc API key | `{ id, email, display_name, email_verified, is_admin }` | — |
 | GET, POST | `/api/v1/auth/verify-email?locale=` | phiên | gửi lại OTP; 201 `{ sent, expires_in }`; 409 `already_verified` | 1/phút + 5/giờ mỗi user |
 | POST | `/api/v1/auth/verify-email/otp` | phiên | `otp` 6 số; 400 `invalid_otp`/`otp_expired`, 429 `otp_blocked` | 10/10 phút mỗi IP |
 
-`register`, `login`, `token` trả `{ access_token, token_type: "DPoP", expires_in: 900, user }` và đặt cookie `sc_rt`.
+`register`, `login`, `google`, `token` trả `{ access_token, token_type: "DPoP", expires_in: 900, user }` và đặt cookie `sc_rt`.
 
 ## 4b. Yêu cầu gỡ số — `src/app/api/takedown`
 

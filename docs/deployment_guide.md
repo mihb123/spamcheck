@@ -29,6 +29,7 @@ Tài khoản local:
 - Đăng ký ở `/dang-ky`; vì `SITE_URL` là localhost nên mã OTP in ra log của `make dev`: `[otp] <email>: 123456`.
 - Muốn làm admin local: tạo `.dev.vars` (không commit) với `ADMIN_EMAILS=ban@example.com`, khởi động lại `make dev`, rồi xác thực email đó.
 - Turnstile local dùng test key, luôn qua.
+- Thử đăng nhập Google local: thêm `GOOGLE_CLIENT_ID=<client id>` vào `.dev.vars` (origin `http://localhost:5173` phải có trong OAuth client).
 
 ## 2. Biến môi trường
 
@@ -39,6 +40,7 @@ Biến runtime của Worker (`env.*`, khai báo trong `wrangler.jsonc` → `vars
 | `SITE_URL` | `http://localhost:5173` | origin duy nhất của site; **bắt buộc** khi deploy. Host localhost/127.* thì OTP in console |
 | `ADMIN_EMAILS` | rỗng | danh sách email admin, phân tách dấu phẩy |
 | `TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` (test) | site key Turnstile hiển thị ở form |
+| `GOOGLE_CLIENT_ID` | rỗng | OAuth Client ID (Web) của Google; rỗng thì ẩn nút đăng nhập Google |
 | `TURNSTILE_SECRET_KEY` | — (secret) | bắt buộc khi dùng site key thật: `pnpm wrangler secret put TURNSTILE_SECRET_KEY`; thiếu mà site key là test key thì dùng test secret |
 
 Binding: `DB` (D1 `spamcheck`), `EMAIL` (`send_email`), `ASSETS` (`dist/client`).
@@ -52,7 +54,7 @@ Biến của `scripts/ship.sh deploy`, đọc từ `~/.config/spamcheck/.env.dep
 | `CLOUDFLARE_ACCOUNT_ID` | — | tài khoản Cloudflare |
 | `D1_DATABASE_NAME` | `spamcheck` | tên D1 remote, chưa có thì tự tạo |
 | `D1_DATABASE_ID` | tự tra theo tên | id D1 remote |
-| `ADMIN_EMAILS`, `TURNSTILE_SITE_KEY` | giữ giá trị trong `wrangler.jsonc` | ghi đè var tương ứng nếu khác rỗng |
+| `ADMIN_EMAILS`, `TURNSTILE_SITE_KEY`, `GOOGLE_CLIENT_ID` | giữ giá trị trong `wrangler.jsonc` | ghi đè var tương ứng nếu khác rỗng |
 | `TURNSTILE_SECRET_KEY` | — | có thì upload làm secret của Worker mỗi lần deploy |
 
 Biến của `scripts/check.sh`: `CHECK_ALL=1` (chạy mọi bước dù không đổi file app), `CHECK_FORCE=1` (bỏ qua dấu đã xanh ở `~/.cache/spamcheck-check`), `CHECK_FILES` (danh sách file đổi, CI tự đặt).
@@ -86,7 +88,8 @@ Sửa `SITE_URL` trong `~/.config/spamcheck/.env.deploy` rồi `make deploy`. Kh
 1. `make deploy-env`, điền `SITE_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (+ `ADMIN_EMAILS`).
 2. Tạo Turnstile widget cho domain, điền `TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY` vào file deploy (deploy tự upload secret).
 3. Bật Cloudflare Email Service cho domain.
-4. `make deploy`, rồi gửi `https://<domain>/sitemap.xml` lên Google Search Console.
+4. Google Cloud Console → APIs & Services → Credentials → OAuth client ID loại *Web application*, *Authorized JavaScript origins* = `SITE_URL` (thêm `http://localhost` và `http://localhost:5173` nếu thử local); điền Client ID vào `GOOGLE_CLIENT_ID`. Không cần client secret.
+5. `make deploy`, rồi gửi `https://<domain>/sitemap.xml` lên Google Search Console.
 
 ## 6. Backup DB về Postgres local
 

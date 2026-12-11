@@ -208,6 +208,7 @@
     "verified": "Your email has been verified.",
     "alreadyVerified": "{email} is already verified.",
     "continue": "Continue",
+    "or": "or",
     "errors": {
       "invalid_credentials": "Wrong email or password.",
       "email_taken": "This email is already registered.",
@@ -226,6 +227,11 @@
       "unauthorized": "Your session has ended, please sign in again.",
       "invalid_refresh_token": "Your session has ended, please sign in again.",
       "network": "Cannot reach the server.",
+      "google_unavailable": "Couldn't load Google sign-in, try again later.",
+      "invalid_google_token": "Google sign-in failed, please try again.",
+      "google_email_unverified": "Your Google email is not verified.",
+      "google_account_conflict": "This email is linked to another Google account.",
+      "google_disabled": "Google sign-in is not enabled.",
       "generic": "Something went wrong, try again later."
     }
   },

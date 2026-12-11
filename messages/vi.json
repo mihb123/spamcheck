@@ -208,6 +208,7 @@
     "verified": "Email đã được xác thực.",
     "alreadyVerified": "Email {email} đã được xác thực.",
     "continue": "Tiếp tục",
+    "or": "hoặc",
     "errors": {
       "invalid_credentials": "Email hoặc mật khẩu không đúng.",
       "email_taken": "Email này đã được đăng ký.",
@@ -226,6 +227,11 @@
       "unauthorized": "Phiên đăng nhập đã hết, hãy đăng nhập lại.",
       "invalid_refresh_token": "Phiên đăng nhập đã hết, hãy đăng nhập lại.",
       "network": "Không kết nối được máy chủ.",
+      "google_unavailable": "Không tải được đăng nhập Google, thử lại sau.",
+      "invalid_google_token": "Đăng nhập Google không hợp lệ, thử lại.",
+      "google_email_unverified": "Email Google chưa được xác thực.",
+      "google_account_conflict": "Email này đã liên kết với một tài khoản Google khác.",
+      "google_disabled": "Đăng nhập Google chưa được bật.",
       "generic": "Có lỗi xảy ra, thử lại sau."
     }
   },

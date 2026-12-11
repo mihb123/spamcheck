@@ -105,6 +105,10 @@ export async function register(input: { email: string; password: string; display
   return accept(await parse<AuthPayload>(await send("/api/v1/auth/register", "POST", input, null)));
 }
 
+export async function googleLogin(credential: string): Promise<MeUser> {
+  return accept(await parse<AuthPayload>(await send("/api/v1/auth/google", "POST", { credential }, null)));
+}
+
 export async function logout(): Promise<void> {
   await fetch("/api/v1/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => null);
   accessToken = null;

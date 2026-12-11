@@ -5,6 +5,7 @@ import { LoginForm } from "@/components/auth/login-form";
 import { Link, redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { safeNext } from "@/lib/auth/input";
+import { googleClientId } from "@/lib/auth/google";
 import { getCurrentUser } from "@/lib/auth/session";
 import { alternates } from "@/lib/site";
 
@@ -40,7 +41,7 @@ export default async function LoginPage({
         </>
       }
     >
-      <LoginForm next={next} />
+      <LoginForm next={next} googleClientId={googleClientId()} />
     </AuthCard>
   );
 }
