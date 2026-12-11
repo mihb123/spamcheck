@@ -11,6 +11,8 @@ Mọi trang có bản tiếng Anh ở `/en/...`. File trang nằm trong `src/app
 | `/<số>` | `[phone]/page.tsx` | `RiskBadge`, `VoteButtons`, `ReportButton`, `CommentForm`, `Pagination`, `JsonLd` | [phone-page.md](../feature/phone-page.md), [comments.md](../feature/comments.md) |
 | `/moi-nhat` | `moi-nhat/page.tsx` | `ListPage` | [lists.md](../feature/lists.md) |
 | `/bao-nhieu-nhat` | `bao-nhieu-nhat/page.tsx` | `ListPage` | [lists.md](../feature/lists.md) |
+| `/loai` | `loai/page.tsx` | — | [lists.md](../feature/lists.md) |
+| `/dau-so` | `dau-so/page.tsx` | — | [lists.md](../feature/lists.md) |
 | `/loai/<slug>` | `loai/[category]/page.tsx` | `ListPage` | [lists.md](../feature/lists.md) |
 | `/dau-so/<prefix>` | `dau-so/[prefix]/page.tsx` | `ListPage` | [lists.md](../feature/lists.md) |
 | `/gioi-thieu` | `gioi-thieu/page.tsx` | `SimplePage` (namespace `About`) | — |

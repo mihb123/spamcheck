@@ -2,14 +2,14 @@
 
 ## Mục tiêu
 
-Người tìm một số trên Google thấy trang spamcheck với tiêu đề nói ngay số đó bị báo gì, có rich result hợp lệ và ảnh xem trước khi chia sẻ.
+Người tìm một số trên Google thấy trang SpamCheck với tiêu đề nói ngay số đó bị báo gì, có rich result hợp lệ và ảnh xem trước khi chia sẻ.
 
 ## Phạm vi hiện tại
 
 - Metadata luôn nằm trong `<head>` (`htmlLimitedBots: /.*/` trong `next.config.ts`).
 - Canonical + hreflang `vi`, `en`, `x-default` cho mọi trang có `alternates`.
 - Tiêu đề trang số dùng số viết liền như người dùng gõ khi tìm (ví dụ `02020909801 – Lừa đảo, vay tiền – 12 báo cáo`); mô tả và H1 dùng dạng có dấu cách. Dưới H1 có một câu tóm tắt chứa cả hai dạng số + loại báo cáo chính (khi đã có bình luận).
-- Logo: icon khiên cảnh báo (`ShieldAlert`) cạnh chữ spamcheck ở header/footer (`src/components/app-logo.tsx`). Favicon `/icon/192`, `/icon/512`, `/apple-icon` (180) vẽ từ `src/lib/app-icon.tsx` (màu bảng dark của `tokens.css`); `/manifest.webmanifest`; JSON-LD trang chủ có `publisher` Organization với `logo = /icon/512`.
+- Logo: icon khiên cảnh báo (`ShieldAlert`) cạnh chữ SpamCheck ở header/footer (`src/components/app-logo.tsx`). Favicon `/icon/192`, `/icon/512`, `/apple-icon` (180) vẽ từ `src/lib/app-icon.tsx` (màu bảng dark của `tokens.css`); `/manifest.webmanifest`; JSON-LD trang chủ có `publisher` Organization với `logo = /icon/512`.
 - JSON-LD: `WebSite` + `SearchAction` ở trang chủ; `WebPage` + `Comment` + `BreadcrumbList` ở trang số.
 - Ảnh OG động 1200×630 theo số.
 - `robots.txt`, sitemap index chia khối.
@@ -19,7 +19,7 @@ Người tìm một số trên Google thấy trang spamcheck với tiêu đề n
 ## Code map
 
 - `src/lib/site.ts` — `siteUrl(path)`, `localeUrl(href, locale)`, `alternates(href, locale)`.
-- `src/app/[locale]/layout.tsx` — `metadataBase`, template tiêu đề `%s – spamcheck`.
+- `src/app/[locale]/layout.tsx` — `metadataBase`, template tiêu đề `%s – SpamCheck`; tiêu đề mặc định (trang chủ) `Tra cứu số điện thoại spam, lừa đảo`. Tên thương hiệu hiển thị luôn viết `SpamCheck` (title, JSON-LD, OG, manifest, email); `spamcheck` chỉ còn trong domain, tên lệnh, khoá lưu trữ.
 - `src/app/[locale]/[phone]/page.tsx` — `generateMetadata` (3 trường hợp: chưa có bình luận / chỉ an toàn / có báo cáo), JSON-LD.
 - `src/components/list-page.tsx` — `listMetadata` cho trang danh sách.
 - `src/components/json-ld.tsx` — chèn `<script type="application/ld+json">`.
@@ -35,7 +35,7 @@ Người tìm một số trên Google thấy trang spamcheck với tiêu đề n
 - `noindex`: số chưa có bình luận (`follow` vẫn bật), số bị gỡ, trang danh sách rỗng, `/tim`, trang đăng nhập/đăng ký/xác thực/tài khoản, `/admin`.
 - Ảnh OG: `/og/<slug>.png`, `?l=en` cho tiếng Anh. Tải font Inter từ Google Fonts chỉ với các ký tự cần vẽ (cache trong bộ nhớ isolate, tối đa ~200 bộ); lỗi thì vẽ bằng font mặc định. Header `max-age=3600, s-maxage=86400`.
 - Sitemap: `/sitemap.xml` liệt kê `/sitemaps/static.xml` + `/sitemaps/phones-1..N.xml`, N = `ceil(MAX(phones.id) / 20000)`. Mỗi khối chứa số `active` có bình luận với id trong khoảng; mỗi số sinh 2 `<url>` (vi, en) kèm `xhtml:link` hreflang và `lastmod = updated_at` → tối đa 40 000 URL/file. Header `s-maxage=3600`.
-- `static.xml`: `/`, `/moi-nhat`, `/bao-nhieu-nhat`, `/bai-viet`, `/gioi-thieu`, `/dieu-khoan`, `/yeu-cau-go-so`, các trang `/loai/*` đang dùng.
+- `static.xml`: `/`, `/moi-nhat`, `/bao-nhieu-nhat`, `/loai`, `/dau-so`, `/bai-viet`, `/gioi-thieu`, `/dieu-khoan`, `/yeu-cau-go-so`, các trang `/loai/*` đang dùng.
 - `articles.xml`: bài `published` (vi, en), hreflang chỉ khi có cặp vi/en ([writer-agent.md](writer-agent.md)).
 
 ### Cache
@@ -43,7 +43,7 @@ Người tìm một số trên Google thấy trang spamcheck với tiêu đề n
 | Đường dẫn | `Cache-Control` |
 |---|---|
 | Trang số `/<số>`, `/en/<số>` | `public, max-age=0, s-maxage=3600, stale-while-revalidate=86400` |
-| `/`, `/moi-nhat`, `/bao-nhieu-nhat`, `/loai/:category`, `/dau-so/:prefix` (+ `/en`) | `public, max-age=0, s-maxage=300, stale-while-revalidate=3600` |
+| `/`, `/moi-nhat`, `/bao-nhieu-nhat`, `/loai`, `/loai/:category`, `/dau-so`, `/dau-so/:prefix` (+ `/en`) | `public, max-age=0, s-maxage=300, stale-while-revalidate=3600` |
 | Sitemap | `s-maxage=3600` |
 | Ảnh OG | `max-age=3600, s-maxage=86400` |
 | API | `no-store` |

@@ -59,7 +59,7 @@ export default async function ArticlePage({ params }: Props) {
   const credits = new Map([...images].map(([id, m]) => [id, imageCredit(m)]));
   const url = localeUrl(`/bai-viet/${article.slug}`, locale);
   const html = renderMarkdown(article.content_md, siteUrl("/"), credits);
-  const publisher = { "@type": "Organization", name: "spamcheck", url: siteUrl("/") };
+  const publisher = { "@type": "Organization", name: "SpamCheck", url: siteUrl("/") };
 
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6 sm:py-14">

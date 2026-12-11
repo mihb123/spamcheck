@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "Metadata" });
   return {
     metadataBase: new URL(siteUrl()),
-    title: { default: t("title"), template: "%s – spamcheck" },
+    title: { default: t("title"), template: "%s – SpamCheck" },
     description: t("description"),
   };
 }

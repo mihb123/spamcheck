@@ -32,11 +32,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "spamcheck",
+    name: "SpamCheck",
     url: home,
     description: tm("description"),
     inLanguage: locale,
-    publisher: { "@type": "Organization", name: "spamcheck", url: siteUrl("/"), logo: siteUrl("/icon/512") },
+    publisher: { "@type": "Organization", name: "SpamCheck", url: siteUrl("/"), logo: siteUrl("/icon/512") },
     potentialAction: {
       "@type": "SearchAction",
       target: { "@type": "EntryPoint", urlTemplate: `${localeUrl("/tim", locale)}?q={search_term_string}` },
@@ -72,7 +72,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
           </section>
         ))}
         <section className="flex flex-col gap-4">
-          <h2 className="text-xl font-semibold tracking-tight">{t("categories")}</h2>
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-xl font-semibold tracking-tight">{t("categories")}</h2>
+            <Link href="/loai" className="text-sm text-muted-foreground hover:text-foreground">
+              {t("viewAll")} →
+            </Link>
+          </div>
           <div className="flex flex-col gap-4">
             {groups.map((g) => (
               <div key={g.id} className="flex flex-col gap-2">

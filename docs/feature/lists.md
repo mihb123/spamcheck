@@ -11,19 +11,21 @@ Cho người dùng và Google đường vào các trang số: số mới bị b�
 | `/` | hero + ô tìm, 10 số mới nhất, 10 số bị báo nhiều nhất, link 9 loại | — |
 | `/moi-nhat` | số có bình luận | `last_reported_at DESC` |
 | `/bao-nhieu-nhat` | số có bình luận | `report_count DESC, last_reported_at DESC` |
+| `/loai` | các loại `active` gom theo nhóm, kèm số lượng số có `top_category` = loại | theo `sort_order` |
 | `/loai/<slug>` | số có `top_category` = loại | `last_reported_at DESC` |
+| `/dau-so` | đầu số 4 ký tự có số VN đang hiện, chia Di động / Cố định / Khác, kèm nhà mạng + số lượng; rỗng thì `noindex` | theo đầu số |
 | `/dau-so/<prefix>` | số VN có `national` bắt đầu bằng prefix (`0` + 2–5 số), kèm nhà mạng nếu suy được | `last_reported_at DESC` |
 
-Mỗi trang có bản `/en/...`, 30 số/trang, `?page=` 1–9999.
+Mỗi trang có bản `/en/...`; trang danh sách số 30 số/trang, `?page=` 1–9999. `/loai/<slug>`, `/dau-so/<prefix>` có link quay về trang tổng; footer và mục "Theo loại" ở trang chủ link tới `/loai`, `/dau-so`.
 
 ## Code map
 
 - `src/app/[locale]/page.tsx` — trang chủ, JSON-LD `WebSite` + `SearchAction` trỏ `/tim?q=`.
-- `src/app/[locale]/moi-nhat/page.tsx`, `bao-nhieu-nhat/page.tsx`, `loai/[category]/page.tsx`, `dau-so/[prefix]/page.tsx` — mỗi trang một `load` (React `cache`) dùng chung cho metadata và nội dung.
+- `src/app/[locale]/moi-nhat/page.tsx`, `bao-nhieu-nhat/page.tsx`, `loai/[category]/page.tsx`, `dau-so/[prefix]/page.tsx`, `loai/page.tsx`, `dau-so/page.tsx` — mỗi trang một `load` (React `cache`) dùng chung cho metadata và nội dung.
 - `src/components/list-page.tsx` — `ListPage` (khung), `listMetadata` (tiêu đề có "Trang n", canonical có `?page=`, `noindex` khi rỗng).
 - `src/components/phone-list.tsx` — dòng số + `RiskBadge`.
 - `src/components/pagination.tsx` — nút trước/sau, ẩn khi chỉ một trang.
-- `src/lib/phones.ts` — `listPhones(filter, page, perPage)`, `PHONES_PER_PAGE = 30`, `parsePage`.
+- `src/lib/phones.ts` — `listPhones(filter, page, perPage)`, `PHONES_PER_PAGE = 30`, `parsePage`, `categoryPhoneCounts()`, `prefixPhoneCounts()` (đếm cho trang tổng).
 - `src/lib/call-types.ts` — `getCatalog()`; trang loại tìm theo `call_types.slug` (cả loại đã ẩn), trang chủ và sitemap chỉ liệt kê loại `active`, gom theo nhóm.
 
 ## Luồng xử lý

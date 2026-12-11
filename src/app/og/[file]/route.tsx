@@ -65,7 +65,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ file
     comments ? t("ogReports", { count: row?.report_count ?? 0 }) : "",
     comments ? t("ogRisk", { score }) : "",
     cats.join(" · "),
-    "spamcheck",
+    "SpamCheck",
   ];
   const font = await loadFont(lines.join(""));
   const accent = PALETTE[level];
@@ -84,7 +84,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ file
           fontFamily: font ? "Inter" : undefined,
         }}
       >
-        <div style={{ display: "flex", fontSize: 36, color: color["fg-muted"] }}>spamcheck</div>
+        <div style={{ display: "flex", fontSize: 36, color: color["fg-muted"] }}>SpamCheck</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ display: "flex", fontSize: 104, letterSpacing: -2 }}>{phone.display}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 40 }}>

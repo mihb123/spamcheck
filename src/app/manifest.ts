@@ -3,8 +3,8 @@ import { darkPalette as color } from "@/lib/palette";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "spamcheck",
-    short_name: "spamcheck",
+    name: "SpamCheck",
+    short_name: "SpamCheck",
     description: "Tra cứu và báo cáo số điện thoại spam, lừa đảo.",
     start_url: "/",
     display: "standalone",

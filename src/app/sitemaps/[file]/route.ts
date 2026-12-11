@@ -6,7 +6,7 @@ import { sitemapArticles } from "@/lib/articles";
 
 export const dynamic = "force-dynamic";
 
-const STATIC_PATHS = ["/", "/moi-nhat", "/bao-nhieu-nhat", "/bai-viet", "/gioi-thieu", "/dieu-khoan", "/yeu-cau-go-so"];
+const STATIC_PATHS = ["/", "/moi-nhat", "/bao-nhieu-nhat", "/loai", "/dau-so", "/bai-viet", "/gioi-thieu", "/dieu-khoan", "/yeu-cau-go-so"];
 
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;

@@ -1,6 +1,6 @@
 {
   "Metadata": {
-    "title": "spamcheck – Tra cứu số điện thoại spam, lừa đảo",
+    "title": "Tra cứu số điện thoại spam, lừa đảo",
     "description": "Tra cứu và báo cáo số điện thoại spam, lừa đảo, quảng cáo, đòi nợ. Xem bình luận của cộng đồng trước khi nghe máy."
   },
   "Header": {
@@ -24,6 +24,8 @@
     "en": "English"
   },
   "Footer": {
+    "categories": "Loại cuộc gọi",
+    "prefixes": "Đầu số",
     "about": "Giới thiệu",
     "takedown": "Yêu cầu gỡ số",
     "terms": "Điều khoản",
@@ -48,7 +50,7 @@
   },
   "About": {
     "title": "Giới thiệu",
-    "body": "spamcheck là nơi cộng đồng chia sẻ thông tin về các số điện thoại spam, lừa đảo, quảng cáo và đòi nợ."
+    "body": "SpamCheck là nơi cộng đồng chia sẻ thông tin về các số điện thoại spam, lừa đảo, quảng cáo và đòi nợ."
   },
   "Takedown": {
     "title": "Yêu cầu gỡ số",
@@ -158,6 +160,16 @@
     "categoryEmpty": "Không có loại phù hợp"
   },
   "List": {
+    "categoriesTitle": "Số điện thoại theo loại cuộc gọi",
+    "categoriesDescription": "Danh sách số điện thoại bị cộng đồng báo cáo theo từng loại: lừa đảo, quảng cáo, đòi nợ, vay tiền, bảo hiểm…",
+    "prefixesTitle": "Số điện thoại theo đầu số",
+    "prefixesDescription": "Các đầu số di động và cố định có số điện thoại bị cộng đồng báo cáo spam, lừa đảo.",
+    "mobilePrefixes": "Di động",
+    "fixedPrefixes": "Cố định",
+    "otherPrefixes": "Khác",
+    "phoneCount": "{count, plural, other {# số}}",
+    "allCategories": "Tất cả loại cuộc gọi",
+    "allPrefixes": "Tất cả đầu số",
     "latestTitle": "Số mới bị báo cáo",
     "latestDescription": "Các số điện thoại vừa được cộng đồng báo cáo spam, lừa đảo, quảng cáo.",
     "mostTitle": "Số bị báo cáo nhiều nhất",
@@ -310,28 +322,28 @@
   },
   "Email": {
     "tagline": "Cộng đồng báo cáo số điện thoại spam, lừa đảo.",
-    "otpSubject": "Mã xác thực spamcheck: {code}",
+    "otpSubject": "Mã xác thực SpamCheck: {code}",
     "otpTitle": "Xác thực email",
-    "otpIntro": "Dùng mã dưới đây để xác thực email cho tài khoản spamcheck của bạn.",
-    "otpIgnore": "Nếu bạn không đăng ký tài khoản spamcheck, hãy bỏ qua email này.",
-    "takedownSubject": "Xác nhận yêu cầu gỡ số spamcheck: {code}",
+    "otpIntro": "Dùng mã dưới đây để xác thực email cho tài khoản SpamCheck của bạn.",
+    "otpIgnore": "Nếu bạn không đăng ký tài khoản SpamCheck, hãy bỏ qua email này.",
+    "takedownSubject": "Xác nhận yêu cầu gỡ số SpamCheck: {code}",
     "takedownTitle": "Xác nhận yêu cầu gỡ số",
     "takedownIntro": "Dùng mã dưới đây để xác nhận yêu cầu gỡ số điện thoại bạn vừa gửi.",
     "takedownIgnore": "Nếu bạn không gửi yêu cầu gỡ số, hãy bỏ qua email này.",
-    "resetSubject": "Mã đặt lại mật khẩu spamcheck: {code}",
+    "resetSubject": "Mã đặt lại mật khẩu SpamCheck: {code}",
     "resetTitle": "Đặt lại mật khẩu",
-    "resetIntro": "Dùng mã dưới đây để đặt lại mật khẩu tài khoản spamcheck của bạn.",
+    "resetIntro": "Dùng mã dưới đây để đặt lại mật khẩu tài khoản SpamCheck của bạn.",
     "resetIgnore": "Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này. Mật khẩu hiện tại vẫn giữ nguyên.",
     "codeLabel": "Mã của bạn",
     "codeExpires": "Mã có hiệu lực trong {minutes} phút. Không chia sẻ mã này với bất kỳ ai.",
-    "passwordSubject": "Mật khẩu tài khoản spamcheck của bạn",
+    "passwordSubject": "Mật khẩu tài khoản SpamCheck của bạn",
     "passwordTitle": "Tài khoản đã sẵn sàng",
-    "passwordIntro": "Tài khoản spamcheck của bạn đã được tạo bằng Google. Bạn cũng có thể đăng nhập bằng email và mật khẩu dưới đây.",
+    "passwordIntro": "Tài khoản SpamCheck của bạn đã được tạo bằng Google. Bạn cũng có thể đăng nhập bằng email và mật khẩu dưới đây.",
     "emailLabel": "Email",
     "passwordLabel": "Mật khẩu",
     "passwordNote": "Hãy đổi mật khẩu sau khi đăng nhập.",
     "signIn": "Đăng nhập",
-    "footer": "Email tự động từ spamcheck, vui lòng không trả lời."
+    "footer": "Email tự động từ SpamCheck, vui lòng không trả lời."
   },
   "Report": {
     "button": "Báo sai",
@@ -809,7 +821,7 @@
     "description": "Cảnh báo thủ đoạn lừa đảo mới, cách nhận biết và phòng tránh cuộc gọi, tin nhắn lừa đảo.",
     "page": "Trang {page}",
     "empty": "Chưa có bài viết nào.",
-    "author": "Ban biên tập spamcheck",
+    "author": "Ban biên tập SpamCheck",
     "published": "Đăng ngày {date}",
     "readTime": "{minutes} phút đọc",
     "sources": "Nguồn tham khảo",

@@ -89,6 +89,24 @@ export async function listPhones(filter: PhoneFilter, page: number, perPage = PH
   return { items: results.slice(0, perPage), page, hasNext: results.length > perPage };
 }
 
+export async function categoryPhoneCounts(): Promise<Map<string, number>> {
+  const { results } = await db()
+    .prepare(
+      "SELECT top_category AS k, COUNT(*) AS n FROM phones WHERE status = 'active' AND comment_count > 0 AND top_category IS NOT NULL GROUP BY top_category",
+    )
+    .all<{ k: string; n: number }>();
+  return new Map(results.map((r) => [r.k, r.n]));
+}
+
+export async function prefixPhoneCounts(): Promise<{ prefix: string; count: number }[]> {
+  const { results } = await db()
+    .prepare(
+      "SELECT substr(national, 1, 4) AS prefix, COUNT(*) AS count FROM phones WHERE status = 'active' AND comment_count > 0 AND country = 'VN' AND national LIKE '0%' GROUP BY prefix ORDER BY prefix",
+    )
+    .all<{ prefix: string; count: number }>();
+  return results;
+}
+
 export async function sitemapChunkCount(): Promise<number> {
   const row = await db().prepare("SELECT MAX(id) AS max_id FROM phones").first<{ max_id: number | null }>();
   return Math.max(1, Math.ceil((row?.max_id ?? 0) / SITEMAP_CHUNK));

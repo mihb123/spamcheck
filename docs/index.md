@@ -1,6 +1,6 @@
 # Tài liệu spamcheck
 
-spamcheck là website công khai để báo cáo và tra cứu số điện thoại spam/lừa đảo, song ngữ vi/en, tối ưu cho người tìm số trên Google. Chạy hoàn toàn trên Cloudflare Workers + D1, code kiểu Next.js App Router build bằng vinext.
+SpamCheck là website công khai để báo cáo và tra cứu số điện thoại spam/lừa đảo, song ngữ vi/en, tối ưu cho người tìm số trên Google. Chạy hoàn toàn trên Cloudflare Workers + D1, code kiểu Next.js App Router build bằng vinext.
 
 ## Bắt đầu từ đâu
 
