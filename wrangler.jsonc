@@ -15,6 +15,7 @@
   "vars": {
     "SITE_URL": "http://localhost:5173",
     "ADMIN_EMAILS": "",
+    "EMAIL_DOMAIN": "",
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
     "GOOGLE_CLIENT_ID": ""
   },

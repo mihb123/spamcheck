@@ -23,7 +23,7 @@ scripts/ship.sh merge                  # chờ CI xanh, squash merge, deploy (ch
 - Màu: chỉ dùng token trong `src/styles/tokens.css` qua class theme (`bg-background`, `text-muted-foreground`, `text-risk-high`…); không mã màu cứng trong component.
 - UI: shadcn/ui (base-ui) trong `src/components/ui`, thêm bằng `pnpm dlx shadcn@latest add <tên>`; icon `lucide-react`.
 - Chuỗi giao diện: `messages/{vi,en}.json` (next-intl). Thêm trang = `src/app/[locale]/<slug>/page.tsx` với `setRequestLocale`, `generateMetadata` dùng `alternates(href, locale)` từ `@/lib/site`.
-- Domain chỉ ở `SITE_URL`; code lấy origin qua `siteUrl()` (`@/lib/site`). Không ghi domain cứng trong `src/` hay `wrangler.jsonc`.
+- Domain chỉ ở `SITE_URL`; code lấy origin qua `siteUrl()` (`@/lib/site`). Không ghi domain cứng trong `src/` hay `wrangler.jsonc`. Email gửi từ `noreply@<EMAIL_DOMAIN>` (production: `mihb.site`, đã đăng ký Email Service), rỗng thì dùng host của `SITE_URL`.
 - DB: D1 binding `DB`, gọi `db()` từ `@/lib/db` (chỉ ở server). Đổi schema = thêm file `migrations/NNNN_<tên>.sql`, không sửa migration đã merge.
 
 ## Production và DB backup

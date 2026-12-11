@@ -101,6 +101,7 @@ cmd_deploy() {
     .d1_databases[0].database_id = $id | .d1_databases[0].database_name = $name
     | .vars.SITE_URL = $url
     | .vars.ADMIN_EMAILS = envor("ADMIN_EMAILS"; .vars.ADMIN_EMAILS)
+    | .vars.EMAIL_DOMAIN = envor("EMAIL_DOMAIN"; .vars.EMAIL_DOMAIN)
     | .vars.TURNSTILE_SITE_KEY = envor("TURNSTILE_SITE_KEY"; .vars.TURNSTILE_SITE_KEY)
     | .vars.GOOGLE_CLIENT_ID = envor("GOOGLE_CLIENT_ID"; .vars.GOOGLE_CLIENT_ID)
     | .routes = [{ pattern: $host, custom_domain: true }]' "$cfg" >"$cfg.tmp"

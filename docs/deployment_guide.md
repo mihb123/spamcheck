@@ -39,6 +39,7 @@ Biến runtime của Worker (`env.*`, khai báo trong `wrangler.jsonc` → `vars
 |---|---|---|
 | `SITE_URL` | `http://localhost:5173` | origin duy nhất của site; **bắt buộc** khi deploy. Host localhost/127.* thì OTP in console |
 | `ADMIN_EMAILS` | rỗng | danh sách email admin, phân tách dấu phẩy |
+| `EMAIL_DOMAIN` | rỗng (= host của `SITE_URL`) | domain gửi email `noreply@<domain>`, phải đăng ký trong Cloudflare Email Service |
 | `TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` (test) | site key Turnstile hiển thị ở form |
 | `GOOGLE_CLIENT_ID` | rỗng | OAuth Client ID (Web) của Google; rỗng thì ẩn nút đăng nhập Google |
 | `TURNSTILE_SECRET_KEY` | — (secret) | bắt buộc khi dùng site key thật: `pnpm wrangler secret put TURNSTILE_SECRET_KEY`; thiếu mà site key là test key thì dùng test secret |
@@ -54,7 +55,7 @@ Biến của `scripts/ship.sh deploy`, đọc từ `~/.config/spamcheck/.env.dep
 | `CLOUDFLARE_ACCOUNT_ID` | — | tài khoản Cloudflare |
 | `D1_DATABASE_NAME` | `spamcheck` | tên D1 remote, chưa có thì tự tạo |
 | `D1_DATABASE_ID` | tự tra theo tên | id D1 remote |
-| `ADMIN_EMAILS`, `TURNSTILE_SITE_KEY`, `GOOGLE_CLIENT_ID` | giữ giá trị trong `wrangler.jsonc` | ghi đè var tương ứng nếu khác rỗng |
+| `ADMIN_EMAILS`, `EMAIL_DOMAIN`, `TURNSTILE_SITE_KEY`, `GOOGLE_CLIENT_ID` | giữ giá trị trong `wrangler.jsonc` | ghi đè var tương ứng nếu khác rỗng |
 | `TURNSTILE_SECRET_KEY` | — | có thì upload làm secret của Worker mỗi lần deploy |
 
 Biến của `scripts/check.sh`: `CHECK_ALL=1` (chạy mọi bước dù không đổi file app), `CHECK_FORCE=1` (bỏ qua dấu đã xanh ở `~/.cache/spamcheck-check`), `CHECK_FILES` (danh sách file đổi, CI tự đặt).
