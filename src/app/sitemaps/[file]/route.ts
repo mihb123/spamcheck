@@ -1,0 +1,28 @@
+import { CATEGORIES, CATEGORY_SLUGS } from "@/lib/categories";
+import { phoneFromE164, phonePath } from "@/lib/phone";
+import { sitemapChunkCount, sitemapPhones } from "@/lib/phones";
+import { urlset, xmlResponse, type SitemapEntry } from "@/lib/sitemap";
+
+export const dynamic = "force-dynamic";
+
+const STATIC_PATHS = ["/", "/moi-nhat", "/bao-nhieu-nhat", "/gioi-thieu", "/dieu-khoan", "/yeu-cau-go-so"];
+
+export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
+  const { file } = await params;
+  if (file === "static.xml") {
+    const entries: SitemapEntry[] = [
+      ...STATIC_PATHS.map((href) => ({ href })),
+      ...CATEGORIES.map((c) => ({ href: `/loai/${CATEGORY_SLUGS[c]}` })),
+    ];
+    return xmlResponse(urlset(entries));
+  }
+  const m = file.match(/^phones-([1-9]\d{0,5})\.xml$/);
+  const chunk = m ? Number(m[1]) : 0;
+  if (!chunk || chunk > (await sitemapChunkCount())) return new Response("not found", { status: 404 });
+  const entries: SitemapEntry[] = [];
+  for (const row of await sitemapPhones(chunk)) {
+    const phone = phoneFromE164(row.e164);
+    if (phone) entries.push({ href: phonePath(phone), lastmod: row.updated_at });
+  }
+  return xmlResponse(urlset(entries));
+}

@@ -30,12 +30,17 @@
   },
   "Home": {
     "title": "Is this number spam?",
-    "subtitle": "Look up an unknown number, see what the community says and report numbers that bother you."
+    "subtitle": "Look up an unknown number, see what the community says and report numbers that bother you.",
+    "latest": "Recently reported",
+    "most": "Most reported",
+    "viewAll": "View all",
+    "categories": "By category",
+    "empty": "No reports yet. Look up a number to add the first report."
   },
   "SearchPage": {
     "title": "Search results",
     "empty": "Enter a phone number to search.",
-    "pending": "Phone number pages are under construction: {query}"
+    "invalid": "\"{query}\" is not a valid phone number. Enter a number with its country code, e.g. +1 415 555 0123."
   },
   "About": {
     "title": "About",
@@ -48,5 +53,98 @@
   "Terms": {
     "title": "Terms of use",
     "body": "Comments are contributed by users. Do not post other people's personal information. Detailed terms will be published later."
+  },
+  "Category": {
+    "scam": "Scam",
+    "loan": "Loan",
+    "ads": "Telemarketing",
+    "insurance": "Insurance",
+    "real_estate": "Real estate",
+    "debt": "Debt collection",
+    "survey": "Survey",
+    "safe": "Safe",
+    "other": "Other"
+  },
+  "Risk": {
+    "none": "Not rated",
+    "low": "Low risk",
+    "medium": "Medium risk",
+    "high": "High risk",
+    "score": "Risk score"
+  },
+  "Phone": {
+    "reports": "{count, plural, one {# report} other {# reports}}",
+    "comments": "{count, plural, one {# comment} other {# comments}}",
+    "firstReported": "First reported",
+    "lastReported": "Last reported",
+    "carrier": "Carrier",
+    "lineType": "Line type",
+    "country": "Country",
+    "mobile": "Mobile",
+    "fixed": "Landline",
+    "service": "Hotline",
+    "variants": "Other formats",
+    "breakdown": "Report breakdown",
+    "commentsTitle": "Comments",
+    "sortHelpful": "Most helpful",
+    "sortNew": "Newest",
+    "noComments": "Nobody has reported this number yet.",
+    "beFirst": "Just got a call from this number? Be the first to share.",
+    "reportTitle": "Report this number",
+    "addComment": "Add a comment",
+    "removedTitle": "This number has been removed",
+    "removedBody": "The page for {number} was removed on request and no longer accepts reports.",
+    "prefix": "Prefix {prefix}",
+    "breadcrumbHome": "Home"
+  },
+  "Comment": {
+    "username": "Display name",
+    "usernamePlaceholder": "e.g. Alex",
+    "category": "Call type",
+    "content": "Comment",
+    "contentPlaceholder": "What did the caller say? E.g. claimed to be from your bank and asked for an OTP…",
+    "contentHint": "Do not post personal information. Other phone numbers and emails are masked automatically.",
+    "submit": "Post comment",
+    "submitting": "Posting…",
+    "verifying": "Checking you are not a robot…",
+    "success": "Comment posted. Thank you!",
+    "helpful": "Helpful",
+    "unhelpful": "Not helpful",
+    "anonymous": "Anonymous",
+    "errors": {
+      "invalid_username": "Display name must be 2–40 characters.",
+      "invalid_content": "Comment must be 5–2000 characters.",
+      "invalid_category": "Choose a call type.",
+      "phone_locked": "This number is locked and no longer accepts comments.",
+      "rate_limited": "You are posting too fast. Try again in a few minutes.",
+      "captcha_failed": "Bot check failed. Please try again.",
+      "invalid_phone": "Invalid phone number.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "List": {
+    "latestTitle": "Recently reported numbers",
+    "latestDescription": "Phone numbers the community just reported as spam, scam or telemarketing.",
+    "mostTitle": "Most reported numbers",
+    "mostDescription": "Phone numbers with the most spam and scam reports.",
+    "categoryTitle": "{category} phone numbers",
+    "categoryDescription": "Phone numbers the community reported as {category}.",
+    "prefixTitle": "Phone numbers starting with {prefix}",
+    "prefixDescription": "Spam and scam reports for phone numbers starting with {prefix}.",
+    "prefixCarrier": "Prefix {prefix} belongs to {carrier}.",
+    "empty": "No numbers in this list yet.",
+    "page": "Page {page}",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "Seo": {
+    "phoneTitle": "{number} – {categories} – {count, plural, one {# report} other {# reports}}",
+    "phoneTitleSafe": "{number} – {count, plural, one {# comment} other {# comments}}",
+    "phoneTitleEmpty": "{number} – Who called me? No reports yet",
+    "phoneDescription": "{number}{carrier} has {count, plural, one {# report} other {# reports}}: {categories}. {risk} ({score}/100). Read community comments before you pick up.",
+    "phoneDescriptionEmpty": "{number}{carrier} has no reports yet. Just got a call from this number? Share it to warn others.",
+    "phoneRemoved": "{number} – Removed",
+    "ogReports": "{count, plural, one {# report} other {# reports}}",
+    "ogRisk": "Risk score {score}/100"
   }
 }

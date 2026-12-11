@@ -1,0 +1,184 @@
+import { revalidatePath } from "next/cache";
+import { CATEGORY_WEIGHTS, isCategory, type Category } from "@/lib/categories";
+import type { ClientInfo } from "@/lib/client-info";
+import { db } from "@/lib/db";
+import { parsePhone, phoneFromE164, type Phone } from "@/lib/phone";
+
+export type CommentInput = {
+  phone: Phone;
+  username: string;
+  category: string;
+  content: string;
+  userId?: number | null;
+  apiKeyId?: number | null;
+};
+
+export type CommentError = "invalid_username" | "invalid_content" | "invalid_category" | "phone_locked";
+
+export type CreateCommentResult = { ok: true; commentId: number; phoneId: number } | { ok: false; error: CommentError };
+
+export type VoteError = "not_found" | "invalid_value";
+
+export type VoteResult = { ok: true; helpful: number; unhelpful: number; value: number } | { ok: false; error: VoteError };
+
+const PHONE_CANDIDATE = /\+?\d[\d\s.\-()]{6,}\d/g;
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+
+export function maskContacts(text: string, ownE164?: string): string {
+  return text
+    .replace(EMAIL, "***@***")
+    .replace(PHONE_CANDIDATE, (match) => {
+      const d = match.replace(/\D/g, "");
+      if (d.length < 8 || d.length > 15) return match;
+      const parsed = parsePhone(match);
+      if (parsed && parsed.e164 === ownE164) return match;
+      if (!parsed && !/^(0|84)/.test(d)) return match;
+      return `${d.slice(0, 3)}${"*".repeat(d.length - 3)}`;
+    });
+}
+
+function cleanText(s: unknown, max: number): string {
+  if (typeof s !== "string") return "";
+  return s
+    .replace(/\r\n?/g, "\n")
+    .replace(/[^\P{Cc}\n\t]/gu, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, max + 1);
+}
+
+export async function refreshPhoneStats(phoneId: number): Promise<void> {
+  const { results } = await db()
+    .prepare(
+      `SELECT category, COUNT(*) AS n,
+         SUM(MAX(0.25, MIN(2.0, (1.0 + helpful_count) / (1.0 + unhelpful_count)))) AS m,
+         MIN(created_at) AS first_at, MAX(created_at) AS last_at
+       FROM comments WHERE phone_id = ? AND status = 'visible' GROUP BY category`,
+    )
+    .bind(phoneId)
+    .all<{ category: Category; n: number; m: number; first_at: number; last_at: number }>();
+  let total = 0;
+  let weighted = 0;
+  let mass = 0;
+  let first: number | null = null;
+  let last: number | null = null;
+  const counts: Partial<Record<Category, number>> = {};
+  for (const r of results) {
+    if (!isCategory(r.category)) continue;
+    counts[r.category] = r.n;
+    total += r.n;
+    weighted += CATEGORY_WEIGHTS[r.category] * r.m;
+    mass += r.m;
+    first = first === null ? r.first_at : Math.min(first, r.first_at);
+    last = last === null ? r.last_at : Math.max(last, r.last_at);
+  }
+  const severity = mass > 0 ? weighted / mass : 0;
+  const risk = total ? Math.min(100, Math.round(100 * severity * (0.4 + 0.6 * (1 - Math.exp(-total / 5))))) : 0;
+  const bad = (Object.entries(counts) as [Category, number][])
+    .filter(([c]) => c !== "safe")
+    .toSorted((a, b) => b[1] - a[1] || CATEGORY_WEIGHTS[b[0]] - CATEGORY_WEIGHTS[a[0]]);
+  const top: Category | null = bad[0]?.[0] ?? (counts.safe ? "safe" : null);
+  await db()
+    .prepare(
+      `UPDATE phones SET comment_count = ?2, report_count = ?3, risk_score = ?4, top_category = ?5,
+         category_counts = ?6, first_reported_at = ?7, last_reported_at = ?8, updated_at = unixepoch()
+       WHERE id = ?1`,
+    )
+    .bind(phoneId, total, total - (counts.safe ?? 0), risk, top, JSON.stringify(counts), first, last)
+    .run();
+}
+
+export function purgePhoneCache(slug: string): void {
+  const paths = [`/${slug}`, `/vi/${slug}`, `/en/${slug}`, `/og/${slug}.png`, "/", "/vi", "/en", "/moi-nhat", "/vi/moi-nhat", "/en/moi-nhat"];
+  for (const p of paths) {
+    try {
+      revalidatePath(p);
+    } catch {}
+  }
+}
+
+export async function createComment(input: CommentInput, client: ClientInfo): Promise<CreateCommentResult> {
+  const { phone } = input;
+  const username = maskContacts(cleanText(input.username, 40).replace(/\s+/g, " "));
+  if (username.length < 2 || username.length > 40) return { ok: false, error: "invalid_username" };
+  const content = maskContacts(cleanText(input.content, 2000), phone.e164);
+  if (content.length < 5 || content.length > 2000) return { ok: false, error: "invalid_content" };
+  if (!isCategory(input.category)) return { ok: false, error: "invalid_category" };
+
+  const row = await db()
+    .prepare(
+      `INSERT INTO phones (e164, country, national, carrier) VALUES (?1, ?2, ?3, ?4)
+       ON CONFLICT(e164) DO UPDATE SET carrier = COALESCE(phones.carrier, excluded.carrier)
+       RETURNING id, status`,
+    )
+    .bind(phone.e164, phone.country, phone.national, phone.carrier)
+    .first<{ id: number; status: string }>();
+  if (!row) throw new Error("phone upsert failed");
+  if (row.status !== "active") return { ok: false, error: "phone_locked" };
+
+  const inserted = await db()
+    .prepare(
+      `INSERT INTO comments (phone_id, user_id, api_key_id, username, category, content, footprint, ip, user_agent,
+         browser, browser_version, os, device_id, country)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14) RETURNING id`,
+    )
+    .bind(
+      row.id,
+      input.userId ?? null,
+      input.apiKeyId ?? null,
+      username,
+      input.category,
+      content,
+      client.footprint,
+      client.ip,
+      client.userAgent,
+      client.browser,
+      client.browserVersion,
+      client.os,
+      client.deviceId,
+      client.country,
+    )
+    .first<{ id: number }>();
+  if (!inserted) throw new Error("comment insert failed");
+  await refreshPhoneStats(row.id);
+  purgePhoneCache(phone.slug);
+  return { ok: true, commentId: inserted.id, phoneId: row.id };
+}
+
+export async function voteComment(commentId: number, value: number, client: ClientInfo, userId?: number | null): Promise<VoteResult> {
+  if (value !== 1 && value !== -1 && value !== 0) return { ok: false, error: "invalid_value" };
+  const target = await db()
+    .prepare(
+      `SELECT c.phone_id, p.e164 FROM comments c JOIN phones p ON p.id = c.phone_id
+       WHERE c.id = ? AND c.status = 'visible' AND p.status = 'active'`,
+    )
+    .bind(commentId)
+    .first<{ phone_id: number; e164: string }>();
+  if (!target) return { ok: false, error: "not_found" };
+
+  const write =
+    value === 0
+      ? db().prepare("DELETE FROM comment_votes WHERE comment_id = ? AND footprint = ?").bind(commentId, client.footprint)
+      : db()
+          .prepare(
+            `INSERT INTO comment_votes (comment_id, footprint, value, user_id, ip, user_agent, device_id, country)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+             ON CONFLICT(comment_id, footprint) DO UPDATE SET value = excluded.value, updated_at = unixepoch()`,
+          )
+          .bind(commentId, client.footprint, value, userId ?? null, client.ip, client.userAgent, client.deviceId, client.country);
+  const recount = db()
+    .prepare(
+      `UPDATE comments SET
+         helpful_count = (SELECT COUNT(*) FROM comment_votes WHERE comment_id = ?1 AND value = 1),
+         unhelpful_count = (SELECT COUNT(*) FROM comment_votes WHERE comment_id = ?1 AND value = -1),
+         updated_at = unixepoch()
+       WHERE id = ?1 RETURNING helpful_count, unhelpful_count`,
+    )
+    .bind(commentId);
+  const [, counted] = await db().batch<{ helpful_count: number; unhelpful_count: number }>([write, recount]);
+  const counts = counted?.results[0];
+  await refreshPhoneStats(target.phone_id);
+  const phone = phoneFromE164(target.e164);
+  if (phone) purgePhoneCache(phone.slug);
+  return { ok: true, helpful: counts?.helpful_count ?? 0, unhelpful: counts?.unhelpful_count ?? 0, value };
+}

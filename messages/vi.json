@@ -30,12 +30,17 @@
   },
   "Home": {
     "title": "Số này có phải spam không?",
-    "subtitle": "Tra cứu số điện thoại lạ, xem cộng đồng nói gì và báo cáo số làm phiền bạn."
+    "subtitle": "Tra cứu số điện thoại lạ, xem cộng đồng nói gì và báo cáo số làm phiền bạn.",
+    "latest": "Mới báo cáo",
+    "most": "Bị báo nhiều nhất",
+    "viewAll": "Xem tất cả",
+    "categories": "Theo loại",
+    "empty": "Chưa có báo cáo nào. Hãy tra cứu một số để báo cáo đầu tiên."
   },
   "SearchPage": {
     "title": "Kết quả tra cứu",
     "empty": "Nhập số điện thoại để tra cứu.",
-    "pending": "Trang số điện thoại đang được xây dựng: {query}"
+    "invalid": "\"{query}\" không phải số điện thoại hợp lệ. Nhập số có 9–11 chữ số, vd 0912 345 678 hoặc +1 415 555 0123."
   },
   "About": {
     "title": "Giới thiệu",
@@ -48,5 +53,98 @@
   "Terms": {
     "title": "Điều khoản sử dụng",
     "body": "Nội dung bình luận do người dùng đóng góp. Không đăng thông tin cá nhân của người khác. Điều khoản chi tiết sẽ được cập nhật."
+  },
+  "Category": {
+    "scam": "Lừa đảo",
+    "loan": "Vay tiền",
+    "ads": "Quảng cáo",
+    "insurance": "Bảo hiểm",
+    "real_estate": "Bất động sản",
+    "debt": "Đòi nợ",
+    "survey": "Khảo sát",
+    "safe": "An toàn",
+    "other": "Khác"
+  },
+  "Risk": {
+    "none": "Chưa có đánh giá",
+    "low": "Nguy hiểm thấp",
+    "medium": "Nguy hiểm vừa",
+    "high": "Nguy hiểm cao",
+    "score": "Điểm nguy hiểm"
+  },
+  "Phone": {
+    "reports": "{count, plural, other {# báo cáo}}",
+    "comments": "{count, plural, other {# bình luận}}",
+    "firstReported": "Báo cáo đầu tiên",
+    "lastReported": "Báo cáo gần nhất",
+    "carrier": "Nhà mạng",
+    "lineType": "Loại số",
+    "country": "Quốc gia",
+    "mobile": "Di động",
+    "fixed": "Cố định",
+    "service": "Tổng đài",
+    "variants": "Các cách viết khác",
+    "breakdown": "Phân loại báo cáo",
+    "commentsTitle": "Bình luận",
+    "sortHelpful": "Hữu ích nhất",
+    "sortNew": "Mới nhất",
+    "noComments": "Chưa có ai báo cáo số này.",
+    "beFirst": "Bạn vừa nhận cuộc gọi từ số này? Hãy là người đầu tiên chia sẻ.",
+    "reportTitle": "Báo cáo số này",
+    "addComment": "Thêm bình luận",
+    "removedTitle": "Số này đã bị gỡ",
+    "removedBody": "Trang của số {number} đã được gỡ theo yêu cầu và không nhận báo cáo mới.",
+    "prefix": "Đầu số {prefix}",
+    "breadcrumbHome": "Trang chủ"
+  },
+  "Comment": {
+    "username": "Tên hiển thị",
+    "usernamePlaceholder": "vd Minh",
+    "category": "Loại cuộc gọi",
+    "content": "Nội dung",
+    "contentPlaceholder": "Số này gọi tới nói gì? Ví dụ: tự xưng nhân viên ngân hàng, đòi mã OTP…",
+    "contentHint": "Không đăng thông tin cá nhân. Số điện thoại và email khác trong nội dung sẽ tự được che.",
+    "submit": "Đăng bình luận",
+    "submitting": "Đang gửi…",
+    "verifying": "Đang xác minh bạn không phải robot…",
+    "success": "Đã đăng bình luận. Cảm ơn bạn!",
+    "helpful": "Hữu ích",
+    "unhelpful": "Không hữu ích",
+    "anonymous": "Ẩn danh",
+    "errors": {
+      "invalid_username": "Tên hiển thị cần 2–40 ký tự.",
+      "invalid_content": "Nội dung cần 5–2000 ký tự.",
+      "invalid_category": "Hãy chọn loại cuộc gọi.",
+      "phone_locked": "Số này đã bị khoá, không nhận bình luận mới.",
+      "rate_limited": "Bạn gửi quá nhanh. Hãy thử lại sau ít phút.",
+      "captcha_failed": "Xác minh chống robot thất bại. Hãy thử lại.",
+      "invalid_phone": "Số điện thoại không hợp lệ.",
+      "unknown": "Có lỗi xảy ra. Hãy thử lại."
+    }
+  },
+  "List": {
+    "latestTitle": "Số mới bị báo cáo",
+    "latestDescription": "Các số điện thoại vừa được cộng đồng báo cáo spam, lừa đảo, quảng cáo.",
+    "mostTitle": "Số bị báo cáo nhiều nhất",
+    "mostDescription": "Các số điện thoại có nhiều báo cáo spam, lừa đảo nhất.",
+    "categoryTitle": "Số điện thoại {category}",
+    "categoryDescription": "Danh sách số điện thoại bị cộng đồng báo cáo là {category}.",
+    "prefixTitle": "Số điện thoại đầu số {prefix}",
+    "prefixDescription": "Các số điện thoại đầu số {prefix} bị báo cáo spam, lừa đảo.",
+    "prefixCarrier": "Đầu số {prefix} thuộc nhà mạng {carrier}.",
+    "empty": "Chưa có số nào trong danh sách này.",
+    "page": "Trang {page}",
+    "prev": "Trang trước",
+    "next": "Trang sau"
+  },
+  "Seo": {
+    "phoneTitle": "{number} – {categories} – {count, plural, other {# báo cáo}}",
+    "phoneTitleSafe": "{number} – {count, plural, other {# bình luận}}",
+    "phoneTitleEmpty": "{number} – Số này của ai? Chưa có báo cáo",
+    "phoneDescription": "Số {number}{carrier} có {count, plural, other {# báo cáo}}: {categories}. {risk} ({score}/100). Xem bình luận của cộng đồng trước khi nghe máy.",
+    "phoneDescriptionEmpty": "Số {number}{carrier} chưa có báo cáo. Bạn vừa nhận cuộc gọi từ số này? Chia sẻ để cảnh báo người khác.",
+    "phoneRemoved": "{number} – Đã gỡ",
+    "ogReports": "{count, plural, other {# báo cáo}}",
+    "ogRisk": "Điểm nguy hiểm {score}/100"
   }
 }
