@@ -209,6 +209,8 @@
     "alreadyVerified": "{email} is already verified.",
     "continue": "Continue",
     "or": "or",
+    "googleSignIn": "Sign in with Google",
+    "googleSignUp": "Sign up with Google",
     "forgotLink": "Forgot password?",
     "forgotTitle": "Forgot password",
     "forgotDescription": "Enter your account email and we'll send a 6-digit code to set a new password.",

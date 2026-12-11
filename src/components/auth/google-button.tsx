@@ -1,101 +1,95 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { useTheme } from "next-themes";
-import { useCallback, useState } from "react";
+import { Loader2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { FieldError, FieldSeparator } from "@/components/ui/field";
 import { useRouter } from "@/i18n/navigation";
 import { safeNext } from "@/lib/auth/input";
-import { googleLogin } from "@/lib/client/api";
-import { dpopThumbprint } from "@/lib/client/dpop";
+import { googleId, setGoogleHandler } from "@/lib/client/google-id";
+import { cn } from "@/lib/utils";
+import { GoogleLogo } from "./google-logo";
 import { useErrorMessage } from "./use-error-message";
-
-const GSI_SRC = "https://accounts.google.com/gsi/client";
-
-type GoogleId = {
-  initialize: (opts: Record<string, unknown>) => void;
-  renderButton: (el: HTMLElement, opts: Record<string, unknown>) => void;
-};
-
-declare global {
-  interface Window {
-    google?: { accounts: { id: GoogleId } };
-  }
-}
-
-let loading: Promise<GoogleId> | null = null;
-
-function loadGsi(): Promise<GoogleId> {
-  if (window.google?.accounts?.id) return Promise.resolve(window.google.accounts.id);
-  loading ??= new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = GSI_SRC;
-    s.async = true;
-    s.addEventListener("load", () => (window.google?.accounts?.id ? resolve(window.google.accounts.id) : reject(new Error("gsi"))));
-    s.addEventListener("error", () => {
-      loading = null;
-      reject(new Error("gsi"));
-    });
-    document.head.appendChild(s);
-  });
-  return loading;
-}
 
 export function GoogleButton({ clientId, next, mode }: { clientId: string; next?: string; mode: "signin" | "signup" }) {
   const t = useTranslations("Auth");
   const errorMessage = useErrorMessage();
   const router = useRouter();
-  const locale = useLocale();
-  const { resolvedTheme } = useTheme();
+  const [status, setStatus] = useState<"loading" | "ready" | "pending" | "failed">("loading");
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(
+    () =>
+      setGoogleHandler("page", {
+        onStart: () => {
+          setError(null);
+          setStatus("pending");
+        },
+        onSuccess: () => {
+          router.replace(safeNext(next));
+          router.refresh();
+        },
+        onError: (err) => {
+          setError(errorMessage(err));
+          setStatus("ready");
+        },
+      }),
+    [next, router, errorMessage],
+  );
 
   const ref = useCallback(
     (el: HTMLDivElement | null) => {
       if (!el) return;
       let alive = true;
-      Promise.all([loadGsi(), dpopThumbprint()])
-        .then(([gsi, nonce]) => {
+      googleId(clientId)
+        .then((gsi) => {
           if (!alive) return;
-          gsi.initialize({
-            client_id: clientId,
-            nonce,
-            ux_mode: "popup",
-            context: mode,
-            callback: async ({ credential }: { credential: string }) => {
-              setError(null);
-              try {
-                await googleLogin({ credential, locale });
-                router.replace(safeNext(next));
-                router.refresh();
-              } catch (err) {
-                setError(errorMessage(err));
-              }
-            },
-          });
           el.replaceChildren();
           gsi.renderButton(el, {
             type: "standard",
-            theme: resolvedTheme === "dark" ? "filled_black" : "outline",
             size: "large",
-            shape: "rectangular",
             text: mode === "signup" ? "signup_with" : "signin_with",
-            logo_alignment: "center",
             width: Math.min(400, Math.max(200, Math.floor(el.clientWidth))),
-            locale,
           });
+          const frame = el.querySelector("iframe");
+          if (!frame) return setStatus("ready");
+          frame.addEventListener("load", () => alive && setStatus("ready"), { once: true });
+          setTimeout(() => alive && setStatus((s) => (s === "loading" ? "ready" : s)), 4000);
         })
-        .catch(() => alive && setError(t("errors.google_unavailable")));
+        .catch(() => {
+          if (!alive) return;
+          setStatus("failed");
+          setError(t("errors.google_unavailable"));
+        });
       return () => {
         alive = false;
       };
     },
-    [clientId, next, mode, locale, resolvedTheme, router, errorMessage, t],
+    [clientId, mode, t],
   );
+
+  const busy = status === "loading" || status === "pending";
 
   return (
     <>
       <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">{t("or")}</FieldSeparator>
-      <div className="flex min-h-10 w-full justify-center [color-scheme:light]" ref={ref} />
+      <div
+        aria-busy={busy}
+        className={cn(
+          buttonVariants({ variant: "outline", size: "lg" }),
+          "relative h-10 w-full gap-2.5 overflow-hidden focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
+          busy && "cursor-progress text-muted-foreground",
+          status === "failed" && "opacity-50",
+        )}
+      >
+        {busy ? <Loader2Icon className="animate-spin" /> : <GoogleLogo className="size-[18px]" />}
+        <span>{mode === "signup" ? t("googleSignUp") : t("googleSignIn")}</span>
+        <div
+          ref={ref}
+          className={cn("absolute inset-0 flex items-center justify-center opacity-0 [color-scheme:light]", status !== "ready" && "pointer-events-none")}
+        />
+      </div>
       {error && <FieldError>{error}</FieldError>}
     </>
   );

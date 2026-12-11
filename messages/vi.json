@@ -209,6 +209,8 @@
     "alreadyVerified": "Email {email} đã được xác thực.",
     "continue": "Tiếp tục",
     "or": "hoặc",
+    "googleSignIn": "Đăng nhập bằng Google",
+    "googleSignUp": "Đăng ký bằng Google",
     "forgotLink": "Quên mật khẩu?",
     "forgotTitle": "Quên mật khẩu",
     "forgotDescription": "Nhập email tài khoản, chúng tôi sẽ gửi mã 6 số để đặt mật khẩu mới.",

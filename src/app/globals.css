@@ -56,6 +56,10 @@
   --color-risk-high: var(--risk-high);
   --color-code: var(--code-bg);
   --color-code-foreground: var(--code-fg);
+  --color-google-blue: var(--google-blue);
+  --color-google-red: var(--google-red);
+  --color-google-yellow: var(--google-yellow);
+  --color-google-green: var(--google-green);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

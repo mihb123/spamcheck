@@ -4,10 +4,12 @@ import { Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { GoogleOneTap } from "@/components/auth/google-one-tap";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { routing } from "@/i18n/routing";
+import { googleClientId } from "@/lib/auth/google";
 import { siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +36,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  const googleId = googleClientId();
   return (
     <html lang={locale} className={cn("font-sans", inter.variable)} suppressHydrationWarning>
       <body className="flex min-h-svh flex-col">
@@ -42,6 +45,7 @@ export default async function LocaleLayout({
             <SiteHeader />
             <main className="flex-1">{children}</main>
             <SiteFooter />
+            {googleId && <GoogleOneTap clientId={googleId} />}
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>
