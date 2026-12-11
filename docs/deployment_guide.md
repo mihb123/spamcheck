@@ -53,6 +53,7 @@ Biến của `scripts/ship.sh deploy`, đọc từ `~/.config/spamcheck/.env.dep
 | `D1_DATABASE_NAME` | `spamcheck` | tên D1 remote, chưa có thì tự tạo |
 | `D1_DATABASE_ID` | tự tra theo tên | id D1 remote |
 | `ADMIN_EMAILS`, `TURNSTILE_SITE_KEY` | giữ giá trị trong `wrangler.jsonc` | ghi đè var tương ứng nếu khác rỗng |
+| `TURNSTILE_SECRET_KEY` | — | có thì upload làm secret của Worker mỗi lần deploy |
 
 Biến của `scripts/check.sh`: `CHECK_ALL=1` (chạy mọi bước dù không đổi file app), `CHECK_FORCE=1` (bỏ qua dấu đã xanh ở `~/.cache/spamcheck-check`), `CHECK_FILES` (danh sách file đổi, CI tự đặt).
 
@@ -83,6 +84,18 @@ Sửa `SITE_URL` trong `~/.config/spamcheck/.env.deploy` rồi `make deploy`. Kh
 ## 5. Lần đầu lên production
 
 1. `make deploy-env`, điền `SITE_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (+ `ADMIN_EMAILS`).
-2. Tạo Turnstile widget cho domain, điền `TURNSTILE_SITE_KEY`; `pnpm wrangler secret put TURNSTILE_SECRET_KEY` (sau lần deploy đầu, khi Worker đã tồn tại).
+2. Tạo Turnstile widget cho domain, điền `TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY` vào file deploy (deploy tự upload secret).
 3. Bật Cloudflare Email Service cho domain.
 4. `make deploy`, rồi gửi `https://<domain>/sitemap.xml` lên Google Search Console.
+
+## 6. Backup DB về Postgres local
+
+Postgres 18 local (port 5433), thông tin trong `.env` của repo (không commit). Lần đầu tạo role (cần sudo):
+
+```bash
+sudo -u postgres psql -p 5433 -c "CREATE ROLE spamcheck LOGIN CREATEDB PASSWORD '<PGPASSWORD trong .env>'"
+```
+
+`make backup`: export D1 production ra `$BACKUP_DIR/d1-prod-<giờ>.sql.gz` (giữ 30 ngày), nạp vào DB `spamcheck`, chép thành `spamcheck_dev` để dev. `make backup FILE=<dump.sql.gz>` nạp một bản cũ.
+
+Khôi phục D1: ưu tiên `pnpm wrangler d1 time-travel restore` (30 ngày gần nhất); ngoài ra giải nén một file `.sql.gz` rồi `pnpm wrangler d1 execute DB --remote --file <file.sql>` vào D1 trống.

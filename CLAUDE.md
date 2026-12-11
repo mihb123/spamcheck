@@ -26,6 +26,14 @@ scripts/ship.sh merge                  # chờ CI xanh, squash merge, deploy (ch
 - Domain chỉ ở `SITE_URL`; code lấy origin qua `siteUrl()` (`@/lib/site`). Không ghi domain cứng trong `src/` hay `wrangler.jsonc`.
 - DB: D1 binding `DB`, gọi `db()` từ `@/lib/db` (chỉ ở server). Đổi schema = thêm file `migrations/NNNN_<tên>.sql`, không sửa migration đã merge.
 
+## Production và DB backup
+
+- Production: `SITE_URL` trong `~/.config/spamcheck/.env.deploy` (dòng đầu nạp credential Cloudflare dùng chung `~/.config/cloudflare-credentials/credentials.env`). `make deploy` / `ship.sh merge` tự deploy.
+- App chỉ dùng D1. Postgres local chỉ để backup: thông tin kết nối ở `.env` (`PGHOST=127.0.0.1`, `PGPORT=5433`, user `spamcheck`, `DATABASE_URL`, `DEV_DATABASE_URL`).
+- `spamcheck` = bản backup D1 production; `spamcheck_dev` = bản sao của nó để dev/thử truy vấn, bị ghi đè mỗi lần backup.
+- `make backup` (`scripts/db-backup.sh`): export D1 prod → `$BACKUP_DIR/d1-prod-*.sql.gz` (giữ 30 ngày) → nạp `spamcheck` → chép sang `spamcheck_dev`.
+- Khôi phục D1 từ file `.sql.gz` (giải nén rồi `npx wrangler d1 execute DB --remote --file <file.sql>` vào D1 trống); sự cố trong 30 ngày thì ưu tiên `wrangler d1 time-travel restore`.
+
 ## Issue và label
 
 Phát hiện lỗi ngoài phạm vi thì tạo issue, không sửa lan man:

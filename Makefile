@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install setup dev preview build migrate check lint typecheck types sql deploy-env deploy health
+.PHONY: help install setup dev preview build migrate check lint typecheck types sql deploy-env deploy health backup
 
 DEPLOY_ENV ?= $(or $(SPAMCHECK_ENV_FILE),$(HOME)/.config/spamcheck/.env.deploy)
 PORT ?= 8787
@@ -54,3 +54,6 @@ deploy: ## Deploy origin/main lên Cloudflare (D1 migrate --remote + wrangler de
 
 health: ## Chờ tối đa 60s tới khi <URL>/healthz trả ok (mặc định dev; URL=https://... cho production)
 	@for i in $$(seq 1 60); do [ "$$(curl -fsS $(URL)/healthz 2>/dev/null)" = ok ] && { echo "OK $(URL)"; exit 0; }; sleep 1; done; echo "healthz lỗi: $(URL)/healthz"; exit 1
+
+backup: ## Backup D1 production → Postgres local (spamcheck) + làm mới spamcheck_dev; FILE=<dump.sql[.gz]> để nạp file có sẵn
+	scripts/db-backup.sh $(FILE)
