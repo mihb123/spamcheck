@@ -27,6 +27,8 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      - name: tạo sẵn pnpm store (PR chỉ đổi docs không chạy pnpm install)
+        run: mkdir -p "$(pnpm store path --silent)"
       - name: file đổi so với main
         if: github.event_name == 'pull_request'
         run: |
