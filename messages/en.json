@@ -294,7 +294,9 @@
     "otpSubject": "Your spamcheck code: {code}",
     "otpBody": "Your email verification code is {code}. It is valid for {minutes} minutes.\n\nIf you did not sign up at {site}, ignore this email.",
     "takedownSubject": "Confirm your spamcheck removal request: {code}",
-    "takedownBody": "Your removal request confirmation code is {code}. It is valid for {minutes} minutes.\n\nIf you did not request a number removal at {site}, ignore this email."
+    "takedownBody": "Your removal request confirmation code is {code}. It is valid for {minutes} minutes.\n\nIf you did not request a number removal at {site}, ignore this email.",
+    "passwordSubject": "Your spamcheck account password",
+    "passwordBody": "Your spamcheck account was created with Google.\n\nYou can also sign in with email and password:\nEmail: {email}\nPassword: {password}\n\nPlease change this password after signing in. Sign in at {site}/en/dang-nhap"
   },
   "Report": {
     "button": "Report",

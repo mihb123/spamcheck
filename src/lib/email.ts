@@ -33,3 +33,18 @@ export async function sendOtpEmail(
     text: t(kind === "takedown" ? "takedownBody" : "otpBody", { code, minutes, site: siteUrl() }),
   });
 }
+
+export async function sendPasswordEmail(to: string, password: string, locale: Locale): Promise<void> {
+  const host = new URL(siteUrl()).hostname;
+  if (isLocalSite(host) || !env.EMAIL) {
+    console.log(`[password] ${to}: ${password}`);
+    return;
+  }
+  const t = createTranslator({ locale, messages: locale === "en" ? en : vi, namespace: "Email" });
+  await env.EMAIL.send({
+    from: { name: "spamcheck", email: `noreply@${host}` },
+    to,
+    subject: t("passwordSubject"),
+    text: t("passwordBody", { email: to, password, site: siteUrl() }),
+  });
+}

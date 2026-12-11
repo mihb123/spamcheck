@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { db } from "@/lib/db";
 import { ApiError } from "@/lib/http";
-import { now } from "./crypto";
+import { hashPassword, now, randomPassword } from "./crypto";
 import type { UserRow } from "./user";
 
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
@@ -38,18 +38,20 @@ function displayName(p: GoogleProfile): string {
   return name.length >= 2 ? name : p.email.split("@")[0].slice(0, 40);
 }
 
-export async function upsertGoogleUser(p: GoogleProfile): Promise<{ user: UserRow; created: boolean }> {
+export async function upsertGoogleUser(p: GoogleProfile): Promise<{ user: UserRow; created: boolean; password?: string }> {
   const bySub = await db().prepare(`SELECT ${USER_COLS} FROM users WHERE google_sub = ?`).bind(p.sub).first<UserRow>();
   if (bySub) return { user: bySub, created: false };
   const t = now();
+  const password = randomPassword(12);
+  const hash = await hashPassword(password);
   const inserted = await db()
     .prepare(
-      `INSERT INTO users (email, password_hash, display_name, email_verified_at, google_sub) VALUES (?, '', ?, ?, ?)
+      `INSERT INTO users (email, password_hash, display_name, email_verified_at, google_sub) VALUES (?, ?, ?, ?, ?)
        ON CONFLICT (email) DO NOTHING RETURNING ${USER_COLS}`,
     )
-    .bind(p.email, displayName(p), t, p.sub)
+    .bind(p.email, hash, displayName(p), t, p.sub)
     .first<UserRow>();
-  if (inserted) return { user: inserted, created: true };
+  if (inserted) return { user: inserted, created: true, password };
   const existing = await db()
     .prepare(`SELECT ${USER_COLS} FROM users WHERE email = ? AND google_sub IS NULL`)
     .bind(p.email)
@@ -59,14 +61,15 @@ export async function upsertGoogleUser(p: GoogleProfile): Promise<{ user: UserRo
     db()
       .prepare(
         `UPDATE users SET google_sub = ?, email_verified_at = COALESCE(email_verified_at, ?),
-           password_hash = CASE WHEN email_verified_at IS NULL THEN '' ELSE password_hash END, updated_at = ?
+           password_hash = CASE WHEN email_verified_at IS NULL THEN ? ELSE password_hash END, updated_at = ?
          WHERE id = ? AND google_sub IS NULL`,
       )
-      .bind(p.sub, t, t, existing.id),
+      .bind(p.sub, t, hash, t, existing.id),
   ];
   if (existing.email_verified_at === null) {
     stmts.unshift(db().prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL").bind(t, existing.id));
   }
   await db().batch(stmts);
-  return { user: { ...existing, email_verified_at: existing.email_verified_at ?? t }, created: false };
+  const user = { ...existing, email_verified_at: existing.email_verified_at ?? t };
+  return { user, created: false, password: existing.email_verified_at === null ? password : undefined };
 }
