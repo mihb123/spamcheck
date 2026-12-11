@@ -1,0 +1,52 @@
+{
+  "Metadata": {
+    "title": "spamcheck – Look up spam and scam phone numbers",
+    "description": "Look up and report spam, scam, telemarketing and debt collection phone numbers. Read community comments before you pick up."
+  },
+  "Header": {
+    "home": "Home"
+  },
+  "Search": {
+    "label": "Phone number",
+    "placeholder": "Enter a phone number, e.g. +1 415 555 0123",
+    "submit": "Search"
+  },
+  "Theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "Locale": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "Footer": {
+    "about": "About",
+    "takedown": "Number removal request",
+    "terms": "Terms",
+    "tagline": "Community reports of spam and scam phone numbers."
+  },
+  "Home": {
+    "title": "Is this number spam?",
+    "subtitle": "Look up an unknown number, see what the community says and report numbers that bother you."
+  },
+  "SearchPage": {
+    "title": "Search results",
+    "empty": "Enter a phone number to search.",
+    "pending": "Phone number pages are under construction: {query}"
+  },
+  "About": {
+    "title": "About",
+    "body": "spamcheck is where the community shares information about spam, scam, telemarketing and debt collection phone numbers."
+  },
+  "Takedown": {
+    "title": "Number removal request",
+    "body": "If you own a phone number and want its page removed, the request form will be available here soon."
+  },
+  "Terms": {
+    "title": "Terms of use",
+    "body": "Comments are contributed by users. Do not post other people's personal information. Detailed terms will be published later."
+  }
+}

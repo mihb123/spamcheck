@@ -1,0 +1,52 @@
+{
+  "Metadata": {
+    "title": "spamcheck – Tra cứu số điện thoại spam, lừa đảo",
+    "description": "Tra cứu và báo cáo số điện thoại spam, lừa đảo, quảng cáo, đòi nợ. Xem bình luận của cộng đồng trước khi nghe máy."
+  },
+  "Header": {
+    "home": "Trang chủ"
+  },
+  "Search": {
+    "label": "Số điện thoại",
+    "placeholder": "Nhập số điện thoại, vd 0202 090 9801",
+    "submit": "Tra cứu"
+  },
+  "Theme": {
+    "label": "Giao diện",
+    "system": "Theo hệ thống",
+    "light": "Sáng",
+    "dark": "Tối"
+  },
+  "Locale": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "Footer": {
+    "about": "Giới thiệu",
+    "takedown": "Yêu cầu gỡ số",
+    "terms": "Điều khoản",
+    "tagline": "Cộng đồng báo cáo số điện thoại spam, lừa đảo."
+  },
+  "Home": {
+    "title": "Số này có phải spam không?",
+    "subtitle": "Tra cứu số điện thoại lạ, xem cộng đồng nói gì và báo cáo số làm phiền bạn."
+  },
+  "SearchPage": {
+    "title": "Kết quả tra cứu",
+    "empty": "Nhập số điện thoại để tra cứu.",
+    "pending": "Trang số điện thoại đang được xây dựng: {query}"
+  },
+  "About": {
+    "title": "Giới thiệu",
+    "body": "spamcheck là nơi cộng đồng chia sẻ thông tin về các số điện thoại spam, lừa đảo, quảng cáo và đòi nợ."
+  },
+  "Takedown": {
+    "title": "Yêu cầu gỡ số",
+    "body": "Nếu bạn là chủ số điện thoại và muốn gỡ trang của số, biểu mẫu yêu cầu sẽ sớm có tại đây."
+  },
+  "Terms": {
+    "title": "Điều khoản sử dụng",
+    "body": "Nội dung bình luận do người dùng đóng góp. Không đăng thông tin cá nhân của người khác. Điều khoản chi tiết sẽ được cập nhật."
+  }
+}

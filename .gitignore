@@ -1,6 +1,11 @@
 node_modules/
 .wrangler/
+.vinext/
+.next/
+next-env.d.ts
 dist/
 .env*
 !.env*.example
 .dev.vars
+*.tsbuildinfo
+worker-configuration.d.ts
