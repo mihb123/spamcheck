@@ -1,6 +1,6 @@
-import { ApiError, json, route } from "@/lib/api-route";
+import { ApiError, ok, route } from "@/lib/http";
 import { phoneParam } from "@/lib/api-phone";
-import { rateLimit } from "@/lib/auth/rate-limit";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { authenticate } from "@/lib/auth/session";
 import { parseCategoryCounts } from "@/lib/categories";
 import { phonePath } from "@/lib/phone";
@@ -11,19 +11,20 @@ export const dynamic = "force-dynamic";
 
 export const GET = route<{ params: Promise<{ phone: string }> }>(async (req, { params }) => {
   const { apiKeyId } = await authenticate(req, { apiKey: "only" });
-  await rateLimit(`api:read:key:${apiKeyId}`, 120, 60);
+  await enforceRateLimit(`api:read:key:${apiKeyId}`, 120, 60);
   const phone = phoneParam((await params).phone);
   const q = new URL(req.url).searchParams;
   const page = parsePage(q.get("page") ?? undefined);
   if (page === null) throw new ApiError(400, "invalid_page", "page must be 1-9999");
   const sort = q.get("sort") === "new" ? "new" : "helpful";
   const row = await getPhoneRow(phone.e164);
-  if (row?.status === "takedown") throw new ApiError(410, "phone_removed", "This number was removed at its owner's request");
+  if (row && row.status !== "active") throw new ApiError(410, "phone_removed", "This number was removed at its owner's request");
   const comments = row ? await listComments(row.id, sort, page) : { items: [], page, hasNext: false };
-  return json({
+  return ok({
     phone: {
       e164: phone.e164,
-      national: phone.display,
+      national: phone.national,
+      display: phone.display,
       country: phone.country,
       carrier: phone.carrier,
       status: row?.status ?? "active",

@@ -45,4 +45,6 @@ mkdir -p ~/.config/spamcheck && cp .env.deploy.example ~/.config/spamcheck/.env.
 scripts/ship.sh deploy
 ```
 
+Turnstile thật: đổi `TURNSTILE_SITE_KEY` rồi `pnpm wrangler secret put TURNSTILE_SECRET_KEY` (local dùng test key, không cần secret).
+
 `deploy` checkout sạch `origin/main` vào `../spamcheck-wt/.deploy`, build, tìm/tạo D1 `spamcheck`, `wrangler d1 migrations apply --remote`, `wrangler deploy` (custom domain theo `SITE_URL`), rồi kiểm `$SITE_URL/healthz`. Thiếu `CLOUDFLARE_API_TOKEN` thì chỉ cảnh báo và thoát 0. `ship.sh merge` tự gọi `deploy`.

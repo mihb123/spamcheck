@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/lib/db";
-import { ApiError, clientIp, json, userAgent } from "@/lib/api-route";
+import { clientIp } from "@/lib/client-info";
+import { ApiError, ok, userAgent } from "@/lib/http";
 import { siteUrl } from "@/lib/site";
 import { authenticateApiKey, API_KEY_PREFIX } from "./api-keys";
 import { now, randomToken, sha256Hex } from "./crypto";
@@ -45,7 +46,7 @@ export async function createSession(req: Request, userId: number, jkt: string): 
       `INSERT INTO sessions (id, user_id, refresh_token_hash, jkt, ip, user_agent, expires_at, last_used_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .bind(id, userId, await sha256Hex(refreshToken), jkt, clientIp(req), userAgent(req), now() + REFRESH_TTL, now())
+    .bind(id, userId, await sha256Hex(refreshToken), jkt, clientIp(req.headers), userAgent(req), now() + REFRESH_TTL, now())
     .run();
   return { accessToken: await signAccessToken({ userId, sessionId: id, jkt }), refreshToken, expiresIn: ACCESS_TTL };
 }
@@ -68,7 +69,7 @@ export async function rotateSession(req: Request, refreshToken: string, jkt: str
       `UPDATE sessions SET refresh_token_hash = ?, ip = ?, user_agent = ?, last_used_at = ?, expires_at = ?
        WHERE id = ? AND refresh_token_hash = ? AND revoked_at IS NULL`,
     )
-    .bind(await sha256Hex(next), clientIp(req), userAgent(req), now(), now() + REFRESH_TTL, row.sid, hash)
+    .bind(await sha256Hex(next), clientIp(req.headers), userAgent(req), now(), now() + REFRESH_TTL, row.sid, hash)
     .run();
   if (!res.meta.changes) throw fail;
   return {
@@ -136,7 +137,7 @@ export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
 });
 
 export function authResponse(s: IssuedSession, user: AuthUser, status = 200): Response {
-  return json(
+  return ok(
     { access_token: s.accessToken, token_type: "DPoP", expires_in: s.expiresIn, user: publicUser(user) },
     status,
     { "set-cookie": refreshCookie(s.refreshToken) },

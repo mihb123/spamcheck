@@ -1,6 +1,6 @@
 import { calculateJwkThumbprint, EmbeddedJWK, jwtVerify, SignJWT, type JWK } from "jose";
 import { db } from "@/lib/db";
-import { ApiError } from "@/lib/api-route";
+import { ApiError } from "@/lib/http";
 import { siteUrl } from "@/lib/site";
 import { b64url, now, randomToken, sha256 } from "./crypto";
 
@@ -85,5 +85,6 @@ export async function verifyDpopProof(req: Request, accessToken?: string): Promi
     .bind(payload.jti, t + PROOF_MAX_AGE * 2)
     .run();
   if (!res.meta.changes) throw dpopError("dpop_replay", "DPoP proof already used");
+  if (Math.random() < 0.01) await db().prepare("DELETE FROM dpop_jtis WHERE expires_at < ?").bind(t).run();
   return calculateJwkThumbprint(jwk);
 }

@@ -41,7 +41,8 @@ export default async function ApiDocsPage({ params }: { params: Promise<{ locale
   "data": {
     "phone": {
       "e164": "+842020909801",
-      "national": "0202 090 9801",
+      "national": "02020909801",
+      "display": "0202 090 9801",
       "country": "VN",
       "carrier": null,
       "status": "active",

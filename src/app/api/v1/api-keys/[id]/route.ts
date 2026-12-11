@@ -1,6 +1,6 @@
 import { revokeApiKey } from "@/lib/auth/api-keys";
 import { authenticate } from "@/lib/auth/session";
-import { invalid, noContent, route } from "@/lib/api-route";
+import { invalid, noContent, route } from "@/lib/http";
 
 export const DELETE = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
   const { user } = await authenticate(req, { apiKey: "deny" });

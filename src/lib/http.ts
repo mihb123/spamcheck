@@ -1,3 +1,17 @@
+export function json(data: unknown, status = 200): Response {
+  return Response.json(data, { status, headers: { "cache-control": "no-store" } });
+}
+
+export async function readJson(request: Request): Promise<Record<string, unknown> | null> {
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return null;
+  try {
+    const body: unknown = await request.json();
+    return body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -11,7 +25,7 @@ export class ApiError extends Error {
 
 const noStore = { "cache-control": "no-store" };
 
-export function json(data: unknown, status = 200, headers?: HeadersInit): Response {
+export function ok(data: unknown, status = 200, headers?: HeadersInit): Response {
   const h = new Headers(headers);
   for (const [k, v] of Object.entries(noStore)) h.set(k, v);
   return Response.json({ data }, { status, headers: h });
@@ -45,8 +59,8 @@ export function route<C>(fn: (req: Request, ctx: C) => Promise<Response>) {
 }
 
 export async function readBody(req: Request): Promise<Record<string, unknown>> {
-  const body: unknown = await req.json().catch(() => null);
-  if (body && typeof body === "object" && !Array.isArray(body)) return body as Record<string, unknown>;
+  const body = await readJson(req);
+  if (body) return body;
   throw new ApiError(400, "invalid_body", "Request body must be a JSON object");
 }
 
@@ -57,10 +71,6 @@ export function str(body: Record<string, unknown>, key: string): string {
 
 export function invalid(field: string, message: string): ApiError {
   return new ApiError(400, `invalid_${field}`, message);
-}
-
-export function clientIp(req: Request): string {
-  return req.headers.get("cf-connecting-ip") ?? "";
 }
 
 export function userAgent(req: Request): string {

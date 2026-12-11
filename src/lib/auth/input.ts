@@ -1,4 +1,4 @@
-import { invalid, str } from "@/lib/api-route";
+import { invalid, str } from "@/lib/http";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

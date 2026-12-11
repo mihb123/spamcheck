@@ -2,7 +2,7 @@ import type { Locale } from "@/i18n/routing";
 import { sendOtpEmail } from "@/lib/email";
 import { db } from "@/lib/db";
 import { now, randomDigits, safeEqual, sha256Hex } from "./crypto";
-import { rateLimit } from "./rate-limit";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export type OtpPurpose = "register" | "login" | "reset_password" | "takedown";
 export type OtpResult = "ok" | "invalid" | "expired" | "blocked";
@@ -16,6 +16,7 @@ export async function createOtp(email: string, purpose: OtpPurpose, ip: string):
   const code = randomDigits(6);
   const t = now();
   await db().batch([
+    db().prepare("DELETE FROM email_otps WHERE expires_at < ?").bind(t - 86400),
     db()
       .prepare("UPDATE email_otps SET used_at = ? WHERE email = ? AND purpose = ? AND used_at IS NULL")
       .bind(t, email, purpose),
@@ -49,8 +50,8 @@ export async function verifyOtp(email: string, purpose: OtpPurpose, code: string
 }
 
 export async function sendVerificationOtp(user: { id: number; email: string }, ip: string, locale: Locale): Promise<void> {
-  await rateLimit(`otp-send:user:${user.id}:min`, 1, 60);
-  await rateLimit(`otp-send:user:${user.id}:hour`, 5, 3600);
+  await enforceRateLimit(`otp-send:user:${user.id}:min`, 1, 60);
+  await enforceRateLimit(`otp-send:user:${user.id}:hour`, 5, 3600);
   const code = await createOtp(user.email, "register", ip);
   await sendOtpEmail(user.email, code, locale, OTP_TTL / 60);
 }

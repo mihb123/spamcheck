@@ -3,17 +3,18 @@ import { hashPassword } from "@/lib/auth/crypto";
 import { verifyDpopProof } from "@/lib/auth/dpop";
 import { displayNameInput, emailInput, passwordInput } from "@/lib/auth/input";
 import { sendVerificationOtp } from "@/lib/auth/otp";
-import { rateLimit } from "@/lib/auth/rate-limit";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { authResponse, createSession } from "@/lib/auth/session";
 import { toAuthUser, type UserRow } from "@/lib/auth/user";
 import { pickLocale } from "@/lib/email";
-import { ApiError, clientIp, readBody, route } from "@/lib/api-route";
+import { clientIp } from "@/lib/client-info";
+import { ApiError, readBody, route } from "@/lib/http";
 
 const taken = () => new ApiError(409, "email_taken", "Email already registered");
 
 export const POST = route(async (req) => {
-  const ip = clientIp(req);
-  await rateLimit(`register:ip:${ip}`, 5, 3600);
+  const ip = clientIp(req.headers);
+  await enforceRateLimit(`register:ip:${ip}`, 5, 3600);
   const body = await readBody(req);
   const email = emailInput(body);
   const password = passwordInput(body, true);

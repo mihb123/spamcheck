@@ -2,17 +2,18 @@ import { db } from "@/lib/db";
 import { verifyPassword } from "@/lib/auth/crypto";
 import { verifyDpopProof } from "@/lib/auth/dpop";
 import { emailInput, passwordInput } from "@/lib/auth/input";
-import { rateLimit } from "@/lib/auth/rate-limit";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { authResponse, createSession } from "@/lib/auth/session";
 import { toAuthUser, type UserRow } from "@/lib/auth/user";
-import { ApiError, clientIp, readBody, route } from "@/lib/api-route";
+import { clientIp } from "@/lib/client-info";
+import { ApiError, readBody, route } from "@/lib/http";
 
 export const POST = route(async (req) => {
-  await rateLimit(`login:ip:${clientIp(req)}`, 10, 300);
+  await enforceRateLimit(`login:ip:${clientIp(req.headers)}`, 10, 300);
   const body = await readBody(req);
   const email = emailInput(body);
   const password = passwordInput(body, false);
-  await rateLimit(`login:email:${email}`, 10, 900);
+  await enforceRateLimit(`login:email:${email}`, 10, 900);
   const jkt = await verifyDpopProof(req);
   const row = await db()
     .prepare("SELECT id, email, display_name, email_verified_at, status, password_hash FROM users WHERE email = ?")

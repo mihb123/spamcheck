@@ -1,6 +1,6 @@
-import { ApiError, json, readBody, route, str } from "@/lib/api-route";
+import { ApiError, ok, readBody, route, str } from "@/lib/http";
 import { phoneParam } from "@/lib/api-phone";
-import { rateLimit } from "@/lib/auth/rate-limit";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { authenticate } from "@/lib/auth/session";
 import { clientInfo } from "@/lib/client-info";
 import { createComment } from "@/lib/comments";
@@ -18,8 +18,8 @@ const MESSAGES = {
 
 export const POST = route<{ params: Promise<{ phone: string }> }>(async (req, { params }) => {
   const { user, apiKeyId } = await authenticate(req, { apiKey: "only" });
-  await rateLimit(`api:comment:key:${apiKeyId}:min`, 10, 60);
-  await rateLimit(`api:comment:key:${apiKeyId}:day`, 200, 86400);
+  await enforceRateLimit(`api:comment:key:${apiKeyId}:min`, 10, 60);
+  await enforceRateLimit(`api:comment:key:${apiKeyId}:day`, 200, 86400);
   const phone = phoneParam((await params).phone);
   const body = await readBody(req);
   const result = await createComment(
@@ -34,5 +34,5 @@ export const POST = route<{ params: Promise<{ phone: string }> }>(async (req, { 
     await clientInfo(req.headers, null),
   );
   if (!result.ok) throw new ApiError(result.error === "phone_locked" ? 410 : 400, result.error, MESSAGES[result.error]);
-  return json({ id: result.commentId, url: siteUrl(phonePath(phone)) }, 201);
+  return ok({ id: result.commentId, url: siteUrl(phonePath(phone)) }, 201);
 });

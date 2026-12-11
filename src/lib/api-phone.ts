@@ -1,4 +1,4 @@
-import { ApiError } from "@/lib/api-route";
+import { ApiError } from "@/lib/http";
 import { phoneFromSlug, type Phone } from "@/lib/phone";
 
 export function phoneParam(raw: string): Phone {

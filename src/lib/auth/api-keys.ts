@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { ApiError } from "@/lib/api-route";
+import { ApiError } from "@/lib/http";
 import { now, randomToken, sha256Hex } from "./crypto";
 import { toAuthUser, type AuthUser, type UserRow } from "./user";
 

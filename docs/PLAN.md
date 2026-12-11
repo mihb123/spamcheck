@@ -55,13 +55,21 @@ scripts/ship.sh issue "[bug] …" "type:bug,area:…,P2" "<mô tả>"
 - [x] `CLAUDE.md` (+ `AGENTS.md` symlink), `README.md`, `docs/getting_started.md` ngắn; route `/healthz`
 
 ### P1 — Số điện thoại, bình luận, SEO (area: phone, comment, seo)
-- [ ] `src/lib/phone.ts`: parse/chuẩn hoá E.164, slug URL, các biến thể, nhà mạng VN theo đầu số
-- [ ] Trang chủ: ô tìm/thêm số lớn, số mới báo cáo, số bị báo nhiều nhất
-- [ ] Trang `/[phone]`: số + biến thể, nhãn loại tổng hợp, điểm nguy hiểm, số báo cáo, danh sách bình luận (sắp theo hữu ích/mới), form bình luận; số chưa có thì form "báo cáo số này"; slug không chuẩn → 301 về slug chuẩn
-- [ ] Form bình luận: username (nhớ localStorage), chọn loại (lừa đảo, vay tiền, quảng cáo, bảo hiểm, BĐS, đòi nợ, khảo sát, an toàn, khác), nội dung, Turnstile; server: rate limit IP, lưu footprint, che SĐT/email khác trong nội dung
-- [ ] Vote 👍/👎 bình luận (1 vote / footprint)
-- [ ] Trang danh sách: `/moi-nhat`, `/bao-nhieu-nhat`, `/loai/[category]`, `/dau-so/[prefix]` (+ bản `/en/...`), phân trang
-- [ ] SEO: `generateMetadata` theo dữ liệu số (title kiểu `0202 090 9801 – Lừa đảo, vay tiền – 12 báo cáo`), canonical, hreflang vi/en/x-default, JSON-LD (`WebPage` + `Comment`/`Review` hợp lệ + `BreadcrumbList`), OG image động theo số, `robots.txt`, sitemap index chia nhỏ (≤50k URL/file), cache edge (`s-maxage` + purge khi có bình luận mới), Core Web Vitals (ít JS ở trang số)
+- [x] `src/lib/phone.ts`: parse/chuẩn hoá E.164, slug URL, các biến thể, nhà mạng VN theo đầu số
+- [x] Trang chủ: ô tìm/thêm số lớn, số mới báo cáo, số bị báo nhiều nhất
+- [x] Trang `/[phone]`: số + biến thể, nhãn loại tổng hợp, điểm nguy hiểm, số báo cáo, danh sách bình luận (sắp theo hữu ích/mới), form bình luận; số chưa có thì form "báo cáo số này"; slug không chuẩn → 301 về slug chuẩn
+- [x] Form bình luận: username (nhớ localStorage), chọn loại (lừa đảo, vay tiền, quảng cáo, bảo hiểm, BĐS, đòi nợ, khảo sát, an toàn, khác), nội dung, Turnstile; server: rate limit IP, lưu footprint, che SĐT/email khác trong nội dung
+- [x] Vote 👍/👎 bình luận (1 vote / footprint)
+- [x] Trang danh sách: `/moi-nhat`, `/bao-nhieu-nhat`, `/loai/[category]`, `/dau-so/[prefix]` (+ bản `/en/...`), phân trang
+- [x] SEO: `generateMetadata` theo dữ liệu số (title kiểu `0202 090 9801 – Lừa đảo, vay tiền – 12 báo cáo`), canonical, hreflang vi/en/x-default, JSON-LD (`WebPage` + `Comment`/`Review` hợp lệ + `BreadcrumbList`), OG image động theo số, `robots.txt`, sitemap index chia nhỏ (≤50k URL/file), cache edge (`s-maxage` + purge khi có bình luận mới), Core Web Vitals (ít JS ở trang số)
+
+Ghi chú P1 (dùng lại ở P2/P3):
+- Tạo bình luận: `createComment(input, client)` (`src/lib/comments.ts`), `client = await clientInfo(request.headers, deviceId)` (`src/lib/client-info.ts`); trả `{ ok, commentId }` hoặc `{ ok: false, error }`. Vote: `voteComment(id, value, client)`. Số liệu tổng hợp: `refreshPhoneStats(phoneId)` (gọi lại sau khi ẩn/xoá bình luận). Bỏ cache trang số: `purgePhoneCache(slug)`.
+- Footprint = `sha256(device_id + "|" + ip + "|" + user_agent)` cắt 32 ký tự hex; `device_id` là UUID localStorage (`spamcheck:device-id`), thiếu thì để rỗng.
+- Risk 0–100: mỗi bình luận hiện có trọng số loại (lừa đảo 1, đòi nợ 0.8, vay 0.7, BĐS/bảo hiểm/quảng cáo/khác 0.5, khảo sát 0.4, an toàn 0) × hệ số vote `clamp((1+👍)/(1+👎), 0.25, 2)`; `risk = 100 × trung bình trọng số × (0.4 + 0.6 × (1 − e^(−n/5)))`; ≥70 cao, ≥40 vừa. `report_count` = bình luận hiện khác "an toàn".
+- Endpoint form: `POST /api/comments` (Turnstile, rate limit IP 5/10 phút + 30/ngày), `POST /api/comments/{id}/vote` (60/10 phút). Rate limit chung: `rateLimit(key, limit, windowSec)` (`src/lib/rate-limit.ts`), Turnstile: `verifyTurnstile(token, ip)` (secret `TURNSTILE_SECRET_KEY`; thiếu secret mà site key là test key thì dùng test secret).
+- Số `locked`/`takedown`: `src/proxy.ts` trả 410, trang không có form, sitemap/danh sách tự bỏ (lọc `status = 'active'`). Slug lạ → 301 ở proxy.
+- Cache: `next.config.ts` `headers()` đặt `s-maxage` cho trang số (1h) và danh sách (5 phút); `revalidatePath` khi có bình luận/vote chỉ purge edge khi bật CDN adapter của vinext (`workersCacheCdnAdapter`, việc P4).
 
 ### P2 — Tài khoản, API key (area: auth, api) — song song với P1
 - [x] Đăng ký/đăng nhập/OTP/refresh/logout/me theo luồng quanly-phongtro (DPoP, rate limit), trang `/dang-nhap`, `/dang-ky`, `/xac-thuc`
@@ -85,4 +93,5 @@ scripts/ship.sh issue "[bug] …" "type:bug,area:…,P2" "<mô tả>"
 
 - 11/12: chốt spec, tạo repo, bắt đầu P0
 - 11/12: xong P0 — khung vinext + shadcn + next-intl + next-themes, D1 `0001_init.sql`, `scripts/{ship,check}.sh`, CI ubuntu-latest
+- 11/12: xong P1 — trang số + bình luận/vote, danh sách, SEO (metadata, JSON-LD, OG động, robots, sitemap index)
 - 11/12: xong P2 — auth email/mật khẩu + OTP + access/refresh gắn DPoP (`src/lib/auth/*`), API key `spc_`, API công khai `/api/v1/phones/*`, `/docs/api`; helper `isAdmin`/`requireAdmin`/`authenticateAdmin` cho P3
