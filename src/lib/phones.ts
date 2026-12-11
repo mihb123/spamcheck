@@ -26,6 +26,7 @@ export type CommentRow = {
   helpful_count: number;
   unhelpful_count: number;
   created_at: number;
+  is_anonymous: number;
   avatar_url: string | null;
 };
 
@@ -53,7 +54,7 @@ export async function listComments(phoneId: number, sort: CommentSort, page: num
   const order = sort === "new" ? "created_at DESC, id DESC" : "helpful_count DESC, created_at DESC, id DESC";
   const { results } = await db()
     .prepare(
-      `SELECT id, username, category, category_detail, content, helpful_count, unhelpful_count, created_at,
+      `SELECT id, username, category, category_detail, content, helpful_count, unhelpful_count, created_at, is_anonymous,
          (SELECT u.avatar_url FROM users u WHERE u.id = comments.user_id AND comments.is_anonymous = 0) AS avatar_url FROM comments
        WHERE phone_id = ? AND status = 'visible' ORDER BY ${order} LIMIT ? OFFSET ?`,
     )

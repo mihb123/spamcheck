@@ -10,6 +10,7 @@ Nguồn chuẩn: `migrations/*.sql` (wrangler d1 migrations, bảng theo dõi `d
 | `0004_google_login.sql` | cột `users.google_sub` + unique index `idx_users_google_sub` |
 | `0005_call_types.sql` | `call_groups`, `call_types` (seed 9 loại cũ vào 4 nhóm); dựng lại `comments` bỏ CHECK `category`, thêm `category_detail` (`comment_votes`, `comment_reports` được sao lưu rồi tạo lại để tránh xoá theo FK) |
 | `0006_avatar_anonymous.sql` | cột `users.avatar_url` (ảnh Google), `comments.is_anonymous` |
+| `0008_anon_name.sql` | cột `users.anon_name` + unique index `idx_users_anon_name`; gán mã cho user đã có bình luận ẩn danh và ghi vào `comments.username` |
 
 ## Quy ước chung
 
@@ -48,7 +49,7 @@ Các cột tổng hợp chỉ được ghi bởi `refreshPhoneStats(phoneId)`; g
 |---|---|
 | `phone_id` | FK `phones`, xoá theo |
 | `user_id`, `api_key_id` | NULL khi đăng ẩn danh; có `api_key_id` khi đăng qua API |
-| `username` | 2–40 ký tự; người đã đăng nhập thì là `display_name`; rỗng khi `is_anonymous = 1` (hiện "Ẩn danh") |
+| `username` | 2–40 ký tự; người đã đăng nhập thì là `display_name`; khi `is_anonymous = 1` là `users.anon_name` (hiện "Ẩn danh #<mã>") |
 | `is_anonymous` | 1 = người đã đăng nhập chọn báo cáo ẩn danh: công khai không hiện tên/avatar, vẫn lưu `user_id` để admin thấy tài khoản |
 | `category` | `call_types.key` (không FK; ứng dụng chỉ nhận loại đang `active`) |
 | `category_detail` | chi tiết người dùng ghi khi loại có `needs_detail = 1` (vd "Khác"), 2–80 ký tự, đã che SĐT/email; NULL với loại khác |
@@ -84,7 +85,7 @@ Dùng bởi kiểm duyệt ([feature/moderation.md](feature/moderation.md)).
 
 ### `users`
 
-`email` UNIQUE NOCASE, `password_hash` dạng `pbkdf2-sha256$100000$<salt>$<hash>`, `display_name` 2–40 ký tự, `email_verified_at` (NULL = chưa xác thực), `status` `active` · `disabled`, `google_sub` (id Google, NULL = chưa liên kết), `avatar_url` (ảnh Google, cập nhật mỗi lần đăng nhập Google). `password_hash = ''` = tài khoản Google cũ chưa có mật khẩu (tài khoản Google mới được mật khẩu ngẫu nhiên).
+`email` UNIQUE NOCASE, `password_hash` dạng `pbkdf2-sha256$100000$<salt>$<hash>`, `display_name` 2–40 ký tự, `email_verified_at` (NULL = chưa xác thực), `status` `active` · `disabled`, `google_sub` (id Google, NULL = chưa liên kết), `avatar_url` (ảnh Google, cập nhật mỗi lần đăng nhập Google), `anon_name` (mã biệt danh ẩn danh 4–6 ký tự, UNIQUE, tạo ở lần báo cáo ẩn danh đầu tiên, không đổi). `password_hash = ''` = tài khoản Google cũ chưa có mật khẩu (tài khoản Google mới được mật khẩu ngẫu nhiên).
 
 ### `sessions`
 

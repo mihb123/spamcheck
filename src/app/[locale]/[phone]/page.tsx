@@ -16,7 +16,7 @@ import { getCatalog } from "@/lib/call-types";
 import { categoryLabel, formGroups, isSafe, parseCategoryCounts, riskLevel, sortedCategories, typeIndex, typeName } from "@/lib/categories";
 import { formatDate, isoDate } from "@/lib/format";
 import { phoneFromSlug, phonePath, phoneVariants, type Phone } from "@/lib/phone";
-import { getPhoneRow, listComments, parsePage, type CommentSort, type PhoneRow } from "@/lib/phones";
+import { getPhoneRow, listComments, parsePage, type CommentRow, type CommentSort, type PhoneRow } from "@/lib/phones";
 import { alternates, localeUrl, siteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -124,6 +124,7 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
   const tc = (key: string) => typeName(index, key, locale);
   const tr = await getTranslations("Risk");
   const tcm = await getTranslations("Comment");
+  const author = (c: CommentRow) => (c.is_anonymous ? (c.username ? tcm("anonymousNamed", { code: c.username }) : tcm("anonymous")) : c.username);
   const path = phonePath(phone);
   const prefix = phone.country === "VN" && phone.national.startsWith("0") ? phone.national.slice(0, 4) : null;
 
@@ -191,7 +192,7 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
                 "@id": `${url}#c${c.id}`,
                 text: c.content,
                 dateCreated: isoDate(c.created_at),
-                author: { "@type": "Person", name: c.username || tcm("anonymous") },
+                author: { "@type": "Person", name: author(c) },
                 upvoteCount: c.helpful_count,
                 downvoteCount: c.unhelpful_count,
               })),
@@ -326,7 +327,7 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
                       <AvatarFallback>{c.username.slice(0, 1).toUpperCase()}</AvatarFallback>
                     </Avatar>
                   )}
-                  <span className="font-medium">{c.username || tcm("anonymous")}</span>
+                  <span className="font-medium">{author(c)}</span>
                   <span
                     className={cn(
                       "rounded-full px-2 py-0.5 text-xs break-words",

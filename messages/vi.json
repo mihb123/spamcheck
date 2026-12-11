@@ -149,7 +149,11 @@
     },
     "asAccount": "Bình luận sẽ hiện tên tài khoản của bạn.",
     "postAnonymous": "Báo cáo ẩn danh",
-    "anonymousHint": "Mọi người chỉ thấy “Ẩn danh”. Quản trị viên vẫn biết tài khoản của bạn để kiểm duyệt."
+    "anonymousHint": "Hiện là “Ẩn danh #mã” — mã riêng, cố định cho tài khoản của bạn. Quản trị viên vẫn biết tài khoản để kiểm duyệt.",
+    "anonymousNamed": "Ẩn danh #{code}",
+    "categoryPlaceholder": "Chọn loại cuộc gọi",
+    "categorySearch": "Tìm loại cuộc gọi…",
+    "categoryEmpty": "Không có loại phù hợp"
   },
   "List": {
     "latestTitle": "Số mới bị báo cáo",
