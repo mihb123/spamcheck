@@ -22,7 +22,7 @@ Backend:
 - `src/app/api/comments/[id]/report/route.ts` — báo sai (form web).
 - `src/app/api/takedown/route.ts`, `src/app/api/takedown/verify/route.ts` — gửi yêu cầu, xác nhận OTP.
 - `src/app/api/v1/admin/{comments,comments/[id]/reports,takedowns,takedowns/[id],phones,phones/[phone]}/route.ts` — API admin, `authenticateAdmin`.
-- `src/lib/email.ts` — `sendOtpEmail(..., "takedown")`, tiêu đề/nội dung riêng (`Email.takedownSubject/takedownBody`).
+- `src/lib/email.ts` — `sendOtpEmail(..., "takedown")`, email HTML + text, chuỗi riêng `Email.takedown{Subject,Title,Intro,Ignore}`.
 - `migrations/0003_moderation.sql` — index cho hàng chờ, báo cáo theo IP, yêu cầu theo email.
 
 Frontend:

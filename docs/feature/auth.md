@@ -25,7 +25,7 @@ Backend:
 - `src/lib/auth/input.ts` — kiểm email, mật khẩu, tên hiển thị, `safeNext`.
 - `src/lib/auth/google.ts` — `verifyGoogleCredential` (jose + JWKS Google, kiểm `aud`, `iss`, `nonce`, `email_verified`), `upsertGoogleUser`.
 - `src/lib/auth/user.ts` — `isAdmin`, `publicUser`.
-- `src/lib/email.ts` — `sendPasswordEmail(to, password, locale)`, `sendOtpEmail(to, code, locale, minutes, kind)` (Email Service hoặc console; `kind` `account` · `takedown` · `reset`).
+- `src/lib/email.ts` — `sendPasswordEmail(to, password, locale)`, `sendOtpEmail(to, code, locale, minutes, kind)` (Email Service gửi HTML + text, khung chung `layout()`; localhost thì in ra console; `kind` `account` · `takedown` · `reset`).
 
 Frontend:
 - `src/lib/client/dpop.ts` — tạo/lưu cặp khoá ES256 (IndexedDB `spamcheck.dpop-key`), `dpopProof`.
