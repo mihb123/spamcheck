@@ -109,6 +109,14 @@ export async function googleLogin(input: { credential: string; locale: string })
   return accept(await parse<AuthPayload>(await send("/api/v1/auth/google", "POST", input, null)));
 }
 
+export async function forgotPassword(input: { email: string; locale: string }): Promise<void> {
+  await parse<unknown>(await send("/api/v1/auth/password/forgot", "POST", input, null));
+}
+
+export async function resetPassword(input: { email: string; otp: string; new_password: string }): Promise<MeUser> {
+  return accept(await parse<AuthPayload>(await send("/api/v1/auth/password/reset", "POST", input, null)));
+}
+
 export async function logout(): Promise<void> {
   await fetch("/api/v1/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => null);
   accessToken = null;

@@ -209,6 +209,20 @@
     "alreadyVerified": "{email} is already verified.",
     "continue": "Continue",
     "or": "or",
+    "forgotLink": "Forgot password?",
+    "forgotTitle": "Forgot password",
+    "forgotDescription": "Enter your account email and we'll send a 6-digit code to set a new password.",
+    "sendCode": "Send code",
+    "resetSent": "If {email} has an account, a code has been sent to it. It is valid for 10 minutes.",
+    "newPassword": "New password",
+    "submitReset": "Set new password",
+    "useDifferentEmail": "Use a different email",
+    "backToLogin": "Back to sign in",
+    "changePasswordTitle": "Change password",
+    "changePasswordDescription": "Changing your password signs you out on other devices.",
+    "currentPassword": "Current password",
+    "submitChange": "Change password",
+    "passwordChanged": "Password changed.",
     "errors": {
       "invalid_credentials": "Wrong email or password.",
       "email_taken": "This email is already registered.",
@@ -227,6 +241,7 @@
       "unauthorized": "Your session has ended, please sign in again.",
       "invalid_refresh_token": "Your session has ended, please sign in again.",
       "network": "Cannot reach the server.",
+      "wrong_password": "Current password is incorrect.",
       "google_unavailable": "Couldn't load Google sign-in, try again later.",
       "invalid_google_token": "Google sign-in failed, please try again.",
       "google_email_unverified": "Your Google email is not verified.",
@@ -238,6 +253,7 @@
   "Account": {
     "menu": "Account",
     "apiKeys": "API keys",
+    "changePassword": "Change password",
     "verifyEmail": "Verify email",
     "unverified": "Unverified",
     "signOut": "Sign out",
@@ -296,7 +312,9 @@
     "takedownSubject": "Confirm your spamcheck removal request: {code}",
     "takedownBody": "Your removal request confirmation code is {code}. It is valid for {minutes} minutes.\n\nIf you did not request a number removal at {site}, ignore this email.",
     "passwordSubject": "Your spamcheck account password",
-    "passwordBody": "Your spamcheck account was created with Google.\n\nYou can also sign in with email and password:\nEmail: {email}\nPassword: {password}\n\nPlease change this password after signing in. Sign in at {site}/en/dang-nhap"
+    "passwordBody": "Your spamcheck account was created with Google.\n\nYou can also sign in with email and password:\nEmail: {email}\nPassword: {password}\n\nPlease change this password after signing in. Sign in at {site}/en/dang-nhap",
+    "resetSubject": "Your spamcheck password reset code: {code}",
+    "resetBody": "Your password reset code is {code}. It is valid for {minutes} minutes.\n\nIf you did not request a password reset at {site}, ignore this email."
   },
   "Report": {
     "button": "Report",

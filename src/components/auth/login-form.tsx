@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { safeNext } from "@/lib/auth/input";
 import { login } from "@/lib/client/api";
 import { GoogleButton } from "./google-button";
@@ -42,7 +42,12 @@ export function LoginForm({ next, googleClientId }: { next?: string; googleClien
           <Input id="email" name="email" type="email" autoComplete="email" required />
         </Field>
         <Field>
-          <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
+          <div className="flex items-center">
+            <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
+            <Link href="/quen-mat-khau" className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              {t("forgotLink")}
+            </Link>
+          </div>
           <Input id="password" name="password" type="password" autoComplete="current-password" required />
         </Field>
         {error && <FieldError>{error}</FieldError>}

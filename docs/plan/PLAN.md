@@ -100,3 +100,4 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - 11/12: xong P3 — báo sai (tự ẩn khi ≥3 thiết bị và ≥3 IP/tài khoản đã xác thực, Turnstile + rate limit IP), `/yeu-cau-go-so` (OTP email), `/admin` (hàng chờ bình luận, yêu cầu gỡ, khoá/gỡ số → 410)
 - 11/12: viết bộ tài liệu `docs/` (index, kiến trúc, DB, API, deploy, feature, frontend) + `Makefile`; chuyển plan vào `docs/plan/`, `getting_started.md` → `deployment_guide.md`
 - 11/12: đăng nhập Google — `POST /api/v1/auth/google`, migration `0004_google_login.sql`, nút Google ở `/dang-nhap`, `/dang-ky`
+- 11/12: đổi mật khẩu `/tai-khoan/mat-khau`, quên mật khẩu `/quen-mat-khau` (OTP email), `POST /api/v1/auth/password{,/forgot,/reset}`
