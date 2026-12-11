@@ -18,8 +18,9 @@ src/
   components/               component trang (server trừ khi có "use client")
   components/ui/            shadcn (base-ui, style base-nova) — thêm bằng shadcn CLI, không sửa tay
   components/auth/, account/ form đăng nhập/đăng ký/OTP, menu tài khoản, quản lý API key
+  components/admin/         trang /admin (tab bình luận, yêu cầu gỡ, số)
   i18n/                     routing (vi mặc định, en), Link/redirect/getPathname có locale
-  lib/client/, lib/device.ts code chỉ chạy trên browser
+  lib/client/, lib/device.ts code chỉ chạy trên browser (gọi API DPoP, useMe, useTurnstile)
 messages/vi.json, en.json   chuỗi giao diện, cùng bộ khoá
 ```
 

@@ -80,9 +80,9 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - [x] Bình luận của người đã đăng nhập hiện tên tài khoản
 
 ### P3 — Kiểm duyệt, admin (area: moderation, admin) — sau P1 + P2
-- [ ] Nút "Báo sai" trên bình luận; ≥3 footprint khác nhau → `hidden_pending`
-- [ ] Trang `/yeu-cau-go-so`: số + lý do + email (OTP xác nhận email), Turnstile
-- [ ] Admin `/admin` (ADMIN_EMAILS): hàng chờ bình luận bị báo, ẩn/hiện/xoá, xem footprint, duyệt yêu cầu gỡ → số bị khoá, trang trả 410, bỏ khỏi sitemap
+- [x] Nút "Báo sai" trên bình luận; ≥3 footprint khác nhau → `hidden_pending`
+- [x] Trang `/yeu-cau-go-so`: số + lý do + email (OTP xác nhận email), Turnstile
+- [x] Admin `/admin` (ADMIN_EMAILS): hàng chờ bình luận bị báo, ẩn/hiện/xoá, xem footprint, duyệt yêu cầu gỡ → số bị khoá, trang trả 410, bỏ khỏi sitemap
 
 ### P4 — Lên production (cần user)
 - [ ] User cấp `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (quyền Workers, D1, DNS mihb.site, Email Service, Turnstile) vào `~/.config/spamcheck/.env.deploy`
@@ -95,4 +95,5 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - 11/12: xong P0 — khung vinext + shadcn + next-intl + next-themes, D1 `0001_init.sql`, `scripts/{ship,check}.sh`, CI ubuntu-latest
 - 11/12: xong P1 — trang số + bình luận/vote, danh sách, SEO (metadata, JSON-LD, OG động, robots, sitemap index)
 - 11/12: xong P2 — auth email/mật khẩu + OTP + access/refresh gắn DPoP (`src/lib/auth/*`), API key `spc_`, API công khai `/api/v1/phones/*`, `/docs/api`; helper `isAdmin`/`requireAdmin`/`authenticateAdmin` cho P3
+- 11/12: xong P3 — báo sai (tự ẩn khi ≥3 thiết bị và ≥3 IP/tài khoản đã xác thực, Turnstile + rate limit IP), `/yeu-cau-go-so` (OTP email), `/admin` (hàng chờ bình luận, yêu cầu gỡ, khoá/gỡ số → 410)
 - 11/12: viết bộ tài liệu `docs/` (index, kiến trúc, DB, API, deploy, feature, frontend) + `Makefile`; chuyển plan vào `docs/plan/`, `getting_started.md` → `deployment_guide.md`

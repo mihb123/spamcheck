@@ -11,7 +11,8 @@ Ai cũng báo được một số spam mà không cần tài khoản, nhưng v�
 - Tự che số điện thoại/email khác trong nội dung và username.
 - Vote 👍/👎 mỗi bình luận, bấm lại để bỏ; một phiếu mỗi footprint.
 - Đăng qua API key: [api-keys.md](api-keys.md).
-- Chưa có: báo sai, ẩn/xoá, sửa bình luận, trang admin.
+- Báo sai, tự ẩn, admin ẩn/xoá: [moderation.md](moderation.md).
+- Chưa có: sửa/xoá bình luận bởi chính người đăng.
 
 ## Code map
 
@@ -24,7 +25,7 @@ Backend:
 - `src/lib/rate-limit.ts` — `rateLimit`, `enforceRateLimit`.
 
 Frontend:
-- `src/components/comment-form.tsx` — form, nạp Turnstile khi người dùng focus vào form lần đầu.
+- `src/components/comment-form.tsx` — form; chỉ gắn widget Turnstile (`useTurnstile`, `src/lib/client/turnstile.ts`) khi người dùng focus vào form lần đầu.
 - `src/components/vote-buttons.tsx` — nút vote, nhớ phiếu ở `spamcheck:votes`.
 - `src/lib/device.ts` — `deviceId()` (UUID ở `spamcheck:device-id`), `readStored`, `writeStored`.
 
@@ -71,5 +72,5 @@ Vote: kiểm `value ∈ {1, -1, 0}` → bình luận phải `visible` và số `
 
 ## Còn để lại
 
-- P3: "Báo sai" (`comment_reports`, ≥ 3 footprint khác nhau → `hidden_pending`), hàng chờ admin, xem footprint ([plan](../plan/PLAN.md)). Cân nhắc điểm yếu footprint ở trên khi chọn ngưỡng.
+- Vote chỉ chặn bằng footprint + rate limit IP, nên một người đổi `deviceId` vẫn vote được nhiều lần (ngưỡng báo sai đã tính tới điểm này, vote thì chưa).
 - Envelope lỗi của `/api/comments*` khác `/api/v1` (`{ error: "code" }`).

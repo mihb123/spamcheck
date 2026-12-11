@@ -9,7 +9,7 @@ Một số điện thoại có đúng một trang với URL ổn định, dù ng
 - Parse mọi dạng nhập về E.164, mặc định quốc gia VN.
 - URL: số VN dùng dạng quốc gia (`/02020909801`), số nước ngoài dùng E.164 (`/+14155550123`).
 - Slug không chuẩn → 301 về slug chuẩn (giữ `/en`).
-- Số bị khoá/gỡ (`locked`, `takedown`) → trang trả 410.
+- Số bị khoá/gỡ (`locked`, `takedown`, do admin đặt: [moderation.md](moderation.md)) → trang trả 410.
 - Liệt kê biến thể của số trên trang để khớp tìm kiếm.
 - Suy nhà mạng VN theo đầu số và loại đường dây (di động, cố định, tổng đài 1800/1900).
 - Ô tìm kiếm ở header và trang chủ → `/tim?q=` → chuyển tới trang số.

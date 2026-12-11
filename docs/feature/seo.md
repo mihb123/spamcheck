@@ -28,7 +28,7 @@ Người tìm một số trên Google thấy trang spamcheck với tiêu đề n
 
 ## Luồng xử lý
 
-- `noindex`: số chưa có bình luận (`follow` vẫn bật), số bị gỡ, trang danh sách rỗng, `/tim`, trang đăng nhập/đăng ký/xác thực/tài khoản.
+- `noindex`: số chưa có bình luận (`follow` vẫn bật), số bị gỡ, trang danh sách rỗng, `/tim`, trang đăng nhập/đăng ký/xác thực/tài khoản, `/admin`.
 - Ảnh OG: `/og/<slug>.png`, `?l=en` cho tiếng Anh. Tải font Inter từ Google Fonts chỉ với các ký tự cần vẽ (cache trong bộ nhớ isolate, tối đa ~200 bộ); lỗi thì vẽ bằng font mặc định. Header `max-age=3600, s-maxage=86400`.
 - Sitemap: `/sitemap.xml` liệt kê `/sitemaps/static.xml` + `/sitemaps/phones-1..N.xml`, N = `ceil(MAX(phones.id) / 20000)`. Mỗi khối chứa số `active` có bình luận với id trong khoảng; mỗi số sinh 2 `<url>` (vi, en) kèm `xhtml:link` hreflang và `lastmod = updated_at` → tối đa 40 000 URL/file. Header `s-maxage=3600`.
 - `static.xml`: `/`, `/moi-nhat`, `/bao-nhieu-nhat`, `/gioi-thieu`, `/dieu-khoan`, `/yeu-cau-go-so`, 9 trang `/loai/*`.

@@ -13,6 +13,7 @@ Website công khai để báo cáo và tra cứu số điện thoại spam, lừ
 - **SEO**: metadata theo dữ liệu, hreflang, JSON-LD, ảnh OG động, sitemap. Xem [seo](docs/feature/seo.md).
 - **Tài khoản**: email + mật khẩu, OTP email, phiên gắn DPoP. Xem [auth](docs/feature/auth.md).
 - **API key + API công khai**: `spc_…`, tra cứu và báo số. Xem [api-keys](docs/feature/api-keys.md).
+- **Kiểm duyệt**: báo sai bình luận (tự ẩn khi đủ người báo), yêu cầu gỡ số qua OTP email, trang `/admin`. Xem [moderation](docs/feature/moderation.md).
 
 ## Stack
 

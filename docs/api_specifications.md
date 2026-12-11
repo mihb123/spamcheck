@@ -4,7 +4,7 @@ Tất cả endpoint cùng origin với site (`SITE_URL`), body JSON (`Content-Ty
 
 | Nhóm | Envelope thành công | Envelope lỗi | Helper |
 |---|---|---|---|
-| `/api/v1/*` | `{ "data": … }` (204 không body) | `{ "error": { "code", "message" } }` | `route`, `ok`, `ApiError` trong `src/lib/http.ts` |
+| `/api/v1/*`, `/api/takedown*` | `{ "data": … }` (204 không body) | `{ "error": { "code", "message" } }` | `route`, `ok`, `ApiError` trong `src/lib/http.ts` |
 | `/api/comments*` (form web) | object trực tiếp | `{ "error": "<code>" }` | `json` trong `src/lib/http.ts` |
 
 Lỗi chung của `/api/v1`: `invalid_body` 400 (không phải JSON object), `invalid_<field>` 400, `rate_limited` 429 (kèm `retry-after`), `internal` 500.
@@ -15,8 +15,8 @@ Trang mô tả API cho người dùng cuối (vi/en, ví dụ curl): `/docs/api`
 
 | Kiểu | Header | Dùng cho |
 |---|---|---|
-| Không | — (form có Turnstile) | `/api/comments*`, `/healthz` |
-| Phiên DPoP | `Authorization: DPoP <access_token>` + `DPoP: <proof>` | `/api/v1/auth/*`, `/api/v1/api-keys*` |
+| Không | — (form có Turnstile) | `/api/comments*`, `/api/takedown*`, `/healthz` |
+| Phiên DPoP | `Authorization: DPoP <access_token>` + `DPoP: <proof>` | `/api/v1/auth/*`, `/api/v1/api-keys*`, `/api/v1/admin/*` (thêm điều kiện admin) |
 | Chỉ DPoP proof (chưa có token) | `DPoP: <proof>` | `register`, `login`, `token` |
 | Refresh cookie | cookie `sc_rt` | `token`, `logout` |
 | API key | `Authorization: Bearer spc_…` | `/api/v1/phones/*`; `me` cũng nhận |
@@ -35,8 +35,9 @@ Trang mô tả API cho người dùng cuối (vi/en, ví dụ curl): `/docs/api`
 |---|---|---|---|---|
 | POST | `/api/comments` | `phone`, `username`, `category`, `content`, `deviceId`, `turnstileToken` | 201 `{ id, slug }` | 5/10 phút + 30/ngày mỗi IP |
 | POST | `/api/comments/{id}/vote` | `value` (1, -1, 0 = bỏ), `deviceId` | 200 `{ helpful, unhelpful, value }` | 60/10 phút mỗi IP |
+| POST | `/api/comments/{id}/report` | `reason` (tuỳ chọn, ≤ 500), `deviceId`, `turnstileToken` | 200 `{ reported: true }` | 10/10 phút + 50/ngày mỗi IP |
 
-Mã lỗi: `invalid_request`, `invalid_phone`, `invalid_username`, `invalid_content`, `invalid_category`, `invalid_value` (400); `captcha_failed` (403); `not_found` (404); `phone_locked` (410); `rate_limited` (429). Có cookie `sc_rt` hợp lệ thì `username` bị thay bằng tên tài khoản và lưu `user_id`. Quy tắc nội dung: [feature/comments.md](feature/comments.md).
+Mã lỗi: `invalid_request`, `invalid_phone`, `invalid_username`, `invalid_content`, `invalid_category`, `invalid_value` (400); `captcha_failed` (403); `not_found` (404, cả khi báo sai bình luận không còn hiện); `phone_locked` (410); `rate_limited` (429). Có cookie `sc_rt` hợp lệ thì `username` bị thay bằng tên tài khoản và lưu `user_id` (bình luận, báo sai). Quy tắc: [feature/comments.md](feature/comments.md), [feature/moderation.md](feature/moderation.md).
 
 ## 4. Tài khoản — `src/app/api/v1/auth`
 
@@ -51,6 +52,15 @@ Mã lỗi: `invalid_request`, `invalid_phone`, `invalid_username`, `invalid_cont
 | POST | `/api/v1/auth/verify-email/otp` | phiên | `otp` 6 số; 400 `invalid_otp`/`otp_expired`, 429 `otp_blocked` | 10/10 phút mỗi IP |
 
 `register`, `login`, `token` trả `{ access_token, token_type: "DPoP", expires_in: 900, user }` và đặt cookie `sc_rt`.
+
+## 4b. Yêu cầu gỡ số — `src/app/api/takedown`
+
+Envelope như `/api/v1` (`{ data }` / `{ error: { code, message } }`), không cần đăng nhập.
+
+| Method | Path | Body | Phản hồi | Giới hạn |
+|---|---|---|---|---|
+| POST | `/api/takedown` | `phone`, `email`, `reason` (10–1000), `locale`, `deviceId`, `turnstileToken` | 202 `{ sent: true }`, gửi OTP; 403 `captcha_failed` | IP 5/giờ + 20/ngày; email 1/phút + 5/giờ |
+| POST | `/api/takedown/verify` | `email`, `otp` | 200 `{ verified: true }`; 400 `invalid_otp`/`otp_expired`, 429 `otp_blocked` | 10/10 phút mỗi IP |
 
 ## 5. API key — `src/app/api/v1/api-keys`
 
@@ -83,3 +93,17 @@ Số chưa có trong DB vẫn trả 200 với số liệu 0 và `comments: []`.
 | GET | `/og/{slug}.png?l=en` | ảnh 1200×630 |
 
 Chi tiết: [feature/seo.md](feature/seo.md).
+
+## 8. Admin — `src/app/api/v1/admin`
+
+Chỉ phiên DPoP của admin (`authenticateAdmin`): API key → 403 `session_only`, không phải admin → 404 `not_found`. Danh sách nhận `page` (1–10000), `per_page` 25 \| 50 \| 100, `q` (≤ 100 ký tự; là số điện thoại thì lọc đúng số) và trả `{ items, total, page, per_page }`.
+
+| Method | Path | Query / body | Ghi chú |
+|---|---|---|---|
+| GET | `/api/v1/admin/comments` | `status` `queue` (mặc định) · `hidden_pending` · `reported` · `visible` · `hidden` · `deleted` · `all`; `footprint` (32 hex), `ip` | kèm footprint, IP, UA, email người đăng, `same_footprint`, `same_ip` |
+| PATCH | `/api/v1/admin/comments` | `ids` (1–100 id), `status` `visible` · `hidden` · `deleted` | `{ updated }` |
+| GET | `/api/v1/admin/comments/{id}/reports` | — | tối đa 200 báo cáo mới nhất |
+| GET | `/api/v1/admin/takedowns` | `status` `pending` (mặc định) · `pending_email` · `approved` · `rejected` · `all` | `q` không phải số thì tìm theo email |
+| PATCH | `/api/v1/admin/takedowns/{id}` | `action` `approve` · `reject`, `note` (≤ 500) | 404 `not_found`, 409 `not_pending` |
+| GET | `/api/v1/admin/phones` | `status` `blocked` (mặc định, khác active) · `locked` · `takedown` · `active` · `all` | thêm `lookup` (e164 nếu `q` là số), `hidden_count` |
+| PATCH | `/api/v1/admin/phones/{phone}` | `status` `active` · `locked` · `takedown` | tạo dòng `phones` nếu chưa có |

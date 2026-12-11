@@ -9,7 +9,7 @@ Tài khoản không bắt buộc để bình luận; nó để hiện tên thậ
 - Đăng ký email + mật khẩu + tên hiển thị, tự đăng nhập, gửi OTP 6 số xác thực email.
 - Đăng nhập, làm mới token im lặng, đăng xuất.
 - Trang `/dang-ky`, `/dang-nhap` (`?next=`), `/xac-thuc` (`?sent=1`), menu tài khoản ở header.
-- Admin = email trong `ADMIN_EMAILS` và đã xác thực; có sẵn `isAdmin`, `requireAdmin` (trang), `authenticateAdmin` (API) cho P3.
+- Admin = email trong `ADMIN_EMAILS` và đã xác thực; `isAdmin`, `requireAdmin` (trang `/admin`), `authenticateAdmin` (`/api/v1/admin/*`), menu tài khoản hiện mục quản trị. Tính năng admin: [moderation.md](moderation.md).
 - Chưa có: quên mật khẩu, đổi mật khẩu/email, danh sách phiên, khoá tài khoản từ giao diện.
 
 ## Code map
@@ -22,7 +22,7 @@ Backend:
 - `src/lib/auth/crypto.ts` — PBKDF2 (100 000 vòng), `randomToken`, `randomDigits`, `safeEqual`.
 - `src/lib/auth/input.ts` — kiểm email, mật khẩu, tên hiển thị, `safeNext`.
 - `src/lib/auth/user.ts` — `isAdmin`, `publicUser`.
-- `src/lib/email.ts` — `sendOtpEmail` (Email Service hoặc console).
+- `src/lib/email.ts` — `sendOtpEmail(to, code, locale, minutes, kind)` (Email Service hoặc console; `kind` `account` · `takedown`).
 
 Frontend:
 - `src/lib/client/dpop.ts` — tạo/lưu cặp khoá ES256 (IndexedDB `spamcheck.dpop-key`), `dpopProof`.
@@ -68,7 +68,7 @@ sequenceDiagram
 - Cookie `sc_rt`: `Path=/; HttpOnly; SameSite=Lax`, thêm `Secure` khi `SITE_URL` là https.
 - Mật khẩu sai và email không tồn tại cùng trả `invalid_credentials`, và vẫn chạy PBKDF2 trên hash giả để thời gian như nhau.
 - OTP: mã mới vô hiệu mã cũ cùng email/purpose; sai 5 lần → `otp_blocked`, phải xin mã mới. Gửi lại tối đa 1/phút, 5/giờ mỗi user.
-- Email OTP gửi từ `noreply@<host SITE_URL>`; host localhost/127.* hoặc thiếu binding `EMAIL` thì in `[otp] <email>: <mã>` ra log.
+- Email OTP gửi từ `noreply@<host SITE_URL>`; host localhost/127.* hoặc thiếu binding `EMAIL` thì in `[otp] <email>: <mã>` (gỡ số: `[otp:takedown]`) ra log.
 - `safeNext` chỉ chấp nhận đường dẫn nội bộ (bắt đầu `/`, không `//`, không `/\`).
 - `GET /api/v1/auth/verify-email` cũng gửi OTP (GET có tác dụng phụ), giữ để tương thích; client dùng POST.
 
@@ -76,4 +76,3 @@ sequenceDiagram
 
 - Quên/đổi mật khẩu (`email_otps.purpose = 'reset_password'` đã có trong schema).
 - Dọn `sessions` hết hạn; trang quản lý phiên.
-- Trang `/admin` dùng `requireAdmin` (P3).

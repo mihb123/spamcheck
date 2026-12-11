@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleUserIcon, KeyRoundIcon, LogInIcon, LogOutIcon, MailCheckIcon } from "lucide-react";
+import { CircleUserIcon, KeyRoundIcon, LogInIcon, LogOutIcon, MailCheckIcon, ShieldCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -63,6 +63,12 @@ export function AccountMenu() {
             <KeyRoundIcon />
             {t("apiKeys")}
           </DropdownMenuItem>
+          {user.is_admin && (
+            <DropdownMenuItem render={<Link href="/admin" />}>
+              <ShieldCheckIcon />
+              {t("admin")}
+            </DropdownMenuItem>
+          )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem

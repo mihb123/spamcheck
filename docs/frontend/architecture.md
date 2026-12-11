@@ -14,14 +14,15 @@ flowchart TD
 
 - `layout.tsx` kiểm `locale` hợp lệ (không thì 404) và gọi `setRequestLocale`; `generateStaticParams` trả `vi`, `en`.
 - Trang server đọc D1 trực tiếp qua `src/lib/*`; HTML gửi xuống đã đủ nội dung cho SEO.
-- Client component chỉ ở chỗ có tương tác: form bình luận, nút vote, menu tài khoản, đổi theme/ngôn ngữ, form auth, quản lý API key.
+- Client component chỉ ở chỗ có tương tác: form bình luận, nút vote/báo sai, form gỡ số, menu tài khoản, đổi theme/ngôn ngữ, form auth, quản lý API key, trang admin. Hộp thoại báo sai nạp lười (`React.lazy`).
 
 ## 2. Data layer
 
 | Dữ liệu | Đọc | Ghi |
 |---|---|---|
 | Số, bình luận, danh sách | RSC gọi `getPhoneRow`, `listComments`, `listPhones` | `fetch("/api/comments")`, `fetch("/api/comments/{id}/vote")` rồi `router.refresh()` hoặc cập nhật state cục bộ |
-| Tài khoản, API key | `useMe()` / `api()` (`src/lib/client/api.ts`) | `api()` với DPoP |
+| Tài khoản, API key, admin | `useMe()` / `api()` (`src/lib/client/api.ts`) | `api()` với DPoP |
+| Báo sai, yêu cầu gỡ số | — | `fetch` tới `/api/comments/{id}/report`, `/api/takedown*` kèm token Turnstile (`useTurnstile`) |
 | Người dùng hiện tại ở server | `getCurrentUser()` (cookie `sc_rt`) | — |
 
 Không có thư viện cache phía client (React Query, SWR…). Sau khi ghi, form gọi `router.refresh()` để RSC render lại.
@@ -33,6 +34,8 @@ Không có thư viện cache phía client (React Query, SWR…). Sau khi ghi, fo
 | Device id | localStorage `spamcheck:device-id` (`deviceId()` trong `src/lib/device.ts`) |
 | Username lần trước | localStorage `spamcheck:username` |
 | Phiếu đã vote | localStorage `spamcheck:votes`, đọc bằng `useSyncExternalStore` |
+| Bình luận đã báo sai | localStorage `spamcheck:reports` |
+| Bộ lọc trang admin | URL query (`history.replaceState` trong `admin-console.tsx`) |
 | Cờ đã đăng nhập | localStorage `spamcheck.signed-in`; đổi thì phát `spamcheck:auth` |
 | Access token | biến module trong `src/lib/client/api.ts` (mất khi tải lại, lấy lại bằng refresh) |
 | Khoá DPoP | IndexedDB `spamcheck.dpop-key` (idb-keyval) |
@@ -44,7 +47,7 @@ Không có thư viện cache phía client (React Query, SWR…). Sau khi ghi, fo
 - `api(path, { method, body })`: chưa có token thì `refresh()`; mỗi request ký proof mới (`dpopProof(method, htu, token)`); 401 với `token_expired`/`invalid_token`/`unauthorized` thì refresh một lần và gửi lại.
 - `refresh()` gộp các lần gọi đồng thời thành một promise.
 - `logout()` gọi `POST /api/v1/auth/logout` (không cần DPoP), xoá token và cờ.
-- Trang cần đăng nhập (`/tai-khoan/api`, `/xac-thuc`) kiểm ở server bằng `getCurrentUser()` và `redirect` sang `/dang-nhap?next=…`.
+- Trang cần đăng nhập (`/tai-khoan/api`, `/xac-thuc`, `/admin`) kiểm ở server bằng `getCurrentUser()` và `redirect` sang `/dang-nhap?next=…`; `/admin` thêm `requireAdmin()` (404 nếu không phải admin).
 
 Luồng server: [../feature/auth.md](../feature/auth.md).
 

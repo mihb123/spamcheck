@@ -25,6 +25,7 @@ Chạy `make dev` (hoặc `make preview` để giống production) rồi đi the
 | SEO | xem `<head>` trang số (canonical, hreflang, JSON-LD), `/og/02020909801.png`, `/sitemap.xml` | [feature/seo.md](feature/seo.md) |
 | Tài khoản | `/dang-ky` → OTP trong log → `/xac-thuc`; đăng xuất/đăng nhập lại | [feature/auth.md](feature/auth.md) |
 | API key, API công khai | tạo key ở `/tai-khoan/api`, gọi `curl -H "Authorization: Bearer spc_…" localhost:5173/api/v1/phones/02020909801` | [feature/api-keys.md](feature/api-keys.md) |
+| Kiểm duyệt | báo sai một bình luận (local mọi lần cùng IP nên không đủ ngưỡng tự ẩn); `/yeu-cau-go-so` → OTP `[otp:takedown]` trong log; đăng nhập admin (`ADMIN_EMAILS` trong `.dev.vars`) → `/admin` duyệt → trang số 410 | [feature/moderation.md](feature/moderation.md) |
 
 Kiểm số 410: `make sql Q="update phones set status='locked' where e164='+842020909801'"` rồi mở trang số.
 

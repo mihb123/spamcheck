@@ -8,14 +8,14 @@ Mọi trang có bản tiếng Anh ở `/en/...`. File trang nằm trong `src/app
 |---|---|---|---|
 | `/` | `page.tsx` | `PhoneSearch`, `PhoneList` | [lists.md](../feature/lists.md) |
 | `/tim?q=` | `tim/page.tsx` | `PhoneSearch`, `SimplePage` | [phone-numbers.md](../feature/phone-numbers.md) |
-| `/<số>` | `[phone]/page.tsx` | `RiskBadge`, `VoteButtons`, `CommentForm`, `Pagination`, `JsonLd` | [phone-page.md](../feature/phone-page.md), [comments.md](../feature/comments.md) |
+| `/<số>` | `[phone]/page.tsx` | `RiskBadge`, `VoteButtons`, `ReportButton`, `CommentForm`, `Pagination`, `JsonLd` | [phone-page.md](../feature/phone-page.md), [comments.md](../feature/comments.md) |
 | `/moi-nhat` | `moi-nhat/page.tsx` | `ListPage` | [lists.md](../feature/lists.md) |
 | `/bao-nhieu-nhat` | `bao-nhieu-nhat/page.tsx` | `ListPage` | [lists.md](../feature/lists.md) |
 | `/loai/<slug>` | `loai/[category]/page.tsx` | `ListPage` | [lists.md](../feature/lists.md) |
 | `/dau-so/<prefix>` | `dau-so/[prefix]/page.tsx` | `ListPage` | [lists.md](../feature/lists.md) |
 | `/gioi-thieu` | `gioi-thieu/page.tsx` | `SimplePage` (namespace `About`) | — |
 | `/dieu-khoan` | `dieu-khoan/page.tsx` | `SimplePage` (namespace `Terms`) | — |
-| `/yeu-cau-go-so` | `yeu-cau-go-so/page.tsx` | `SimplePage`, mới là đoạn giới thiệu (form ở P3) | [plan](../plan/PLAN.md) |
+| `/yeu-cau-go-so?so=` | `yeu-cau-go-so/page.tsx` | `TakedownForm` (form → OTP → xong) | [moderation.md](../feature/moderation.md) |
 | `/docs/api` | `docs/api/page.tsx` | bảng loại, ví dụ curl | [api-keys.md](../feature/api-keys.md) |
 
 ## Tài khoản
@@ -26,6 +26,7 @@ Mọi trang có bản tiếng Anh ở `/en/...`. File trang nằm trong `src/app
 | `/dang-nhap?next=` | `dang-nhap/page.tsx` | `AuthCard`, `LoginForm` | [auth.md](../feature/auth.md) |
 | `/xac-thuc?sent=1` | `xac-thuc/page.tsx` | `AuthCard`, `VerifyEmailForm` | [auth.md](../feature/auth.md) |
 | `/tai-khoan/api` | `tai-khoan/api/page.tsx` | `ApiKeysManager` | [api-keys.md](../feature/api-keys.md) |
+| `/admin?tab=&status=&q=&page=` | `admin/page.tsx` | `AdminConsole` → `CommentsPanel`, `TakedownsPanel`, `PhonesPanel` | [moderation.md](../feature/moderation.md) |
 
 ## Khung chung
 

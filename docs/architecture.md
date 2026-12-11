@@ -34,9 +34,9 @@ flowchart LR
 src/
   proxy.ts            middleware: chuẩn hoá slug số, 410, next-intl
   app/[locale]/       trang (vi ở gốc, en ở /en)
-  app/api/            API form nội bộ (/api/comments…) và API v1 (/api/v1/…)
+  app/api/            API form nội bộ (/api/comments…, /api/takedown…) và API v1 (/api/v1/…, gồm /api/v1/admin)
   app/og, sitemap.xml, sitemaps, robots.ts, healthz
-  components/         component trang; ui/ là shadcn (không sửa tay, thêm bằng shadcn CLI)
+  components/         component trang; admin/ là trang quản trị; ui/ là shadcn (không sửa tay, thêm bằng shadcn CLI)
   lib/                nghiệp vụ + truy cập D1 (chỉ server, trừ lib/client và lib/device)
   lib/auth/           mật khẩu, OTP, phiên, DPoP, API key
   lib/client/         chạy trong browser: gọi API có DPoP, hook useMe
@@ -75,6 +75,8 @@ Cache: `next.config.ts` đặt `Cache-Control` `s-maxage=3600` cho trang số v�
 | Tính điểm nguy hiểm | `refreshPhoneStats` ghi `phones.risk_score`, `report_count`… | [feature/phone-page.md](feature/phone-page.md) |
 | Đăng ký / đăng nhập / làm mới token | `createSession`, `rotateSession` | [feature/auth.md](feature/auth.md) |
 | Tạo / thu hồi API key | `createApiKey`, `revokeApiKey` | [feature/api-keys.md](feature/api-keys.md) |
+| Báo sai bình luận, tự ẩn | `reportComment` (`src/lib/moderation.ts`) | [feature/moderation.md](feature/moderation.md) |
+| Yêu cầu gỡ số, admin duyệt/khoá số, ẩn/xoá bình luận | `requestTakedown`, `reviewTakedown`, `setPhoneStatus`, `moderateComments` (`src/lib/admin.ts`) | [feature/moderation.md](feature/moderation.md) |
 
 Số điện thoại chỉ được tạo trong DB khi có bình luận đầu tiên; trang của số chưa có dòng vẫn hiển thị (form "báo cáo số này", `noindex`).
 
@@ -90,10 +92,10 @@ Số điện thoại chỉ được tạo trong DB khi có bình luận đầu t
 
 ## 6. Bảo mật
 
-- Bình luận ẩn danh: Turnstile + rate limit theo IP; lưu footprint (IP, UA, trình duyệt, OS, device id, quốc gia) chỉ để kiểm duyệt; tự che SĐT/email khác trong nội dung.
+- Bình luận/báo sai/yêu cầu gỡ ẩn danh: Turnstile + rate limit theo IP; lưu footprint (IP, UA, trình duyệt, OS, device id, quốc gia) chỉ admin xem; tự che SĐT/email khác trong nội dung.
 - Tài khoản: mật khẩu PBKDF2-SHA256 100 000 vòng; access token 15 phút gắn khoá DPoP của trình duyệt; refresh token 30 ngày trong cookie HttpOnly `sc_rt`, xoay vòng mỗi lần dùng. Chi tiết: [feature/auth.md](feature/auth.md).
 - API key: chỉ lưu SHA-256; key không gọi được endpoint quản lý tài khoản/key.
-- Admin: email nằm trong `ADMIN_EMAILS` **và** đã xác thực (`isAdmin`); trang admin chưa làm.
+- Admin: email nằm trong `ADMIN_EMAILS` **và** đã xác thực (`isAdmin`); trang `/admin` và `/api/v1/admin/*` trả 404 cho người khác.
 - Mọi phản hồi API đặt `cache-control: no-store`; lỗi 500 không lộ chi tiết (`route()` trong `src/lib/http.ts`).
 
 ## 7. Môi trường chạy

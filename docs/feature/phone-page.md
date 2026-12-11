@@ -10,7 +10,9 @@ Trang `/<số>` cho người vừa nhận cuộc gọi lạ biết nhanh số đ
 - Ô điểm 0–100 + biểu đồ thanh theo loại (link sang `/loai/<slug>`).
 - Thông tin: nhà mạng, loại đường dây, quốc gia (nước ngoài), lần báo đầu/cuối, các biến thể số.
 - Danh sách bình luận 20/trang, sắp theo hữu ích (mặc định) hoặc mới nhất (`?sort=new`), phân trang `?page=`.
+- Nút "Báo sai" trên mỗi bình luận ([moderation.md](moderation.md)).
 - Form bình luận ở cuối (`#binh-luan`); số chưa có bình luận thì hiện "Báo cáo số này" và trang `noindex`.
+- Link "chủ số" tới `/yeu-cau-go-so?so=<slug>` (`rel=nofollow`).
 - Số bị gỡ: chỉ hiện thông báo, HTTP 410, `noindex`.
 - Breadcrumb: Trang chủ → Đầu số (4 số đầu, VN) → số.
 
@@ -21,7 +23,7 @@ Trang `/<số>` cho người vừa nhận cuộc gọi lạ biết nhanh số đ
 - `src/lib/categories.ts` — `CATEGORIES`, `CATEGORY_SLUGS`, `CATEGORY_WEIGHTS`, `riskLevel`, `parseCategoryCounts`, `sortedCategories`.
 - `src/lib/phones.ts` — `getPhoneRow`, `listComments`, `parsePage`, `COMMENTS_PER_PAGE = 20`.
 - `src/components/risk-badge.tsx` — `RiskBadge`, `RISK_TEXT` (class màu theo mức).
-- `src/components/vote-buttons.tsx`, `src/components/comment-form.tsx` — xem [comments.md](comments.md).
+- `src/components/vote-buttons.tsx`, `src/components/comment-form.tsx` — xem [comments.md](comments.md); `src/components/report-button.tsx` — xem [moderation.md](moderation.md).
 - `src/components/pagination.tsx` — phân trang chung.
 
 ## Luồng xử lý
@@ -54,12 +56,11 @@ Cũng ghi: `comment_count = n`, `report_count = n − số bình luận safe`, `
 
 ## Quy tắc & lưu ý
 
-- Mọi thay đổi ảnh hưởng tới bình luận `visible` (thêm, vote, ẩn/xoá sau này) phải gọi `refreshPhoneStats` rồi `purgePhoneCache`.
+- Mọi thay đổi ảnh hưởng tới bình luận `visible` (thêm, vote, tự ẩn, admin ẩn/hiện/xoá) phải gọi `refreshPhoneStats` rồi `purgePhoneCache`; các đường hiện có đều đã làm.
 - Trang số được cache edge 1 giờ (`s-maxage=3600`); bình luận mới hiện ngay với người gửi nhờ `router.refresh()`, người khác có thể thấy bản cũ tới khi cache hết hạn ([seo.md](seo.md#cache)).
 - Đổi trọng số loại thì điểm cũ không tự tính lại; cần chạy `refreshPhoneStats` cho mọi số (chưa có script).
 - Màu mức nguy hiểm dùng token `--risk-low/medium/high` (`src/styles/tokens.css`).
 
 ## Còn để lại
 
-- Nút "Báo sai" và ẩn bình luận khi ≥ 3 footprint báo (P3, [plan](../plan/PLAN.md)).
 - Script tính lại điểm hàng loạt khi đổi công thức.

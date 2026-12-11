@@ -37,6 +37,7 @@ spamcheck là website công khai để báo cáo và tra cứu số điện tho�
 | [feature/seo.md](feature/seo.md) | metadata, hreflang, JSON-LD, ảnh OG, sitemap, cache |
 | [feature/auth.md](feature/auth.md) | đăng ký, OTP email, phiên DPoP, admin |
 | [feature/api-keys.md](feature/api-keys.md) | API key `spc_`, API công khai, `/docs/api` |
+| [feature/moderation.md](feature/moderation.md) | báo sai bình luận, yêu cầu gỡ số, trang `/admin` |
 
 ### Frontend
 
@@ -59,7 +60,7 @@ spamcheck là website công khai để báo cáo và tra cứu số điện tho�
 | P0 khung repo (vinext, shadcn, i18n, theme, D1, CI, ship.sh) | Xong |
 | P1 trang số, bình luận, vote, danh sách, SEO | Xong |
 | P2 tài khoản OTP + DPoP, API key, API công khai | Xong |
-| P3 báo sai bình luận, yêu cầu gỡ số, trang admin | Chưa làm (schema và helper admin đã có) |
+| P3 báo sai bình luận, yêu cầu gỡ số, trang admin | Xong |
 | P4 lên production (token Cloudflare, Turnstile thật, Email Service, Search Console) | Chờ user cấp `CLOUDFLARE_API_TOKEN` |
 | Purge cache edge khi có bình luận (CDN adapter vinext) | Chưa làm (P4) |
 | Test tự động | Chưa có (theo quy ước) |

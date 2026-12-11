@@ -37,7 +37,7 @@ export function maskContacts(text: string, ownE164?: string): string {
     });
 }
 
-function cleanText(s: unknown, max: number): string {
+export function cleanText(s: unknown, max: number): string {
   if (typeof s !== "string") return "";
   return s
     .replace(/\r\n?/g, "\n")
