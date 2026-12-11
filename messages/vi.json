@@ -96,6 +96,7 @@
     "score": "Điểm nguy hiểm"
   },
   "Phone": {
+    "summary": "Số {number} ({slug}) có {count, plural, other {# bình luận}} từ cộng đồng{categories, select, none {} other {, phần lớn báo cáo là {categories}}}. Đọc bình luận bên dưới để biết ai đang gọi trước khi nghe máy.",
     "reports": "{count, plural, other {# báo cáo}}",
     "comments": "{count, plural, other {# bình luận}}",
     "firstReported": "Báo cáo đầu tiên",

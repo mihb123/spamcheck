@@ -44,6 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const tr = await getTranslations({ locale, namespace: "Risk" });
   const path = phonePath(phone);
   const number = phone.display;
+  const titleNumber = phone.slug;
   if (isRemoved(row)) {
     return { title: t("phoneRemoved", { number }), robots: { index: false, follow: false } };
   }
@@ -58,10 +59,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   let title: string;
   let description: string;
   if (!commentCount) {
-    title = t("phoneTitleEmpty", { number });
+    title = t("phoneTitleEmpty", { number: titleNumber });
     description = t("phoneDescriptionEmpty", { number, carrier: carrierSuffix(phone) });
   } else if (!reportCount) {
-    title = t("phoneTitleSafe", { number, count: commentCount });
+    title = t("phoneTitleSafe", { number: titleNumber, count: commentCount });
     description = t("phoneDescription", {
       number,
       carrier: carrierSuffix(phone),
@@ -74,7 +75,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       score: row?.risk_score ?? 0,
     });
   } else {
-    title = t("phoneTitle", { number, categories, count: reportCount });
+    title = t("phoneTitle", { number: titleNumber, categories, count: reportCount });
     description = t("phoneDescription", {
       number,
       carrier: carrierSuffix(phone),
@@ -170,6 +171,12 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
   const level = riskLevel(row?.risk_score ?? 0, commentCount);
   const variants = phoneVariants(phone);
   const url = localeUrl(path, locale);
+  const summaryCategories =
+    counts
+      .filter(([c]) => !isSafe(index, c))
+      .slice(0, 2)
+      .map(([c]) => tc(c).toLowerCase())
+      .join(", ") || "none";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -232,6 +239,11 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
             {commentCount > 0 && <span>{t("reports", { count: row?.report_count ?? 0 })}</span>}
             {commentCount > 0 && <span>· {t("comments", { count: commentCount })}</span>}
           </div>
+          {commentCount > 0 && (
+            <p className="text-muted-foreground">
+              {t("summary", { number: phone.display, slug: phone.slug, count: commentCount, categories: summaryCategories })}
+            </p>
+          )}
         </div>
       </header>
 

@@ -96,6 +96,7 @@
     "score": "Risk score"
   },
   "Phone": {
+    "summary": "{number} ({slug}) has {count, plural, one {# comment} other {# comments}} from the community{categories, select, none {} other {, mostly reported as {categories}}}. Read the comments below to see who is calling before you pick up.",
     "reports": "{count, plural, one {# report} other {# reports}}",
     "comments": "{count, plural, one {# comment} other {# comments}}",
     "firstReported": "First reported",
