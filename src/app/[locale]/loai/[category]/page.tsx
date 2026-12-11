@@ -4,22 +4,26 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
 import { ListPage, listMetadata } from "@/components/list-page";
 import type { Locale } from "@/i18n/routing";
-import { categoryFromSlug, type Category } from "@/lib/categories";
+import { getCatalog } from "@/lib/call-types";
+import { localName } from "@/lib/categories";
 import { listPhones, parsePage } from "@/lib/phones";
 
 type Props = { params: Promise<{ locale: Locale; category: string }>; searchParams: Promise<{ page?: string }> };
 
-const load = cache((category: Category, page: number) => listPhones({ kind: "category", category }, page));
+const load = cache((category: string, page: number) => listPhones({ kind: "category", category }, page));
+
+async function typeFromSlug(slug: string) {
+  return (await getCatalog()).types.find((t) => t.slug === slug) ?? null;
+}
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale, category: slug } = await params;
-  const category = categoryFromSlug(slug);
-  if (!category) return {};
+  const type = await typeFromSlug(slug);
+  if (!type) return {};
   const page = parsePage((await searchParams).page) ?? 1;
   const t = await getTranslations({ locale, namespace: "List" });
-  const tc = await getTranslations({ locale, namespace: "Category" });
-  const name = tc(category);
-  const data = await load(category, page);
+  const name = localName(type, locale);
+  const data = await load(type.key, page);
   return listMetadata(
     `/loai/${slug}`,
     locale,
@@ -33,14 +37,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { locale, category: slug } = await params;
   setRequestLocale(locale);
-  const category = categoryFromSlug(slug);
+  const type = await typeFromSlug(slug);
   const page = parsePage((await searchParams).page);
-  if (!category || !page) notFound();
-  const data = await load(category, page);
+  if (!type || !page) notFound();
+  const data = await load(type.key, page);
   if (page > 1 && !data.items.length) notFound();
   const t = await getTranslations("List");
-  const tc = await getTranslations("Category");
-  const name = tc(category);
+  const name = localName(type, locale);
   return (
     <ListPage
       title={t("categoryTitle", { category: locale === "vi" ? name.toLowerCase() : name })}

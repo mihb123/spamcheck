@@ -58,11 +58,11 @@ export function useAction(reload: () => void) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const run = useCallback(
-    async (path: string, body: unknown) => {
+    async (path: string, body?: unknown, method = "PATCH") => {
       setBusy(true);
       setError(null);
       try {
-        await api(path, { method: "PATCH", body });
+        await api(path, { method, body });
         reload();
         return true;
       } catch (err) {

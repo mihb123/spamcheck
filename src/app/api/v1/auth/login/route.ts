@@ -16,7 +16,7 @@ export const POST = route(async (req) => {
   await enforceRateLimit(`login:email:${email}`, 10, 900);
   const jkt = await verifyDpopProof(req);
   const row = await db()
-    .prepare("SELECT id, email, display_name, email_verified_at, status, password_hash FROM users WHERE email = ?")
+    .prepare("SELECT id, email, display_name, avatar_url, email_verified_at, status, password_hash FROM users WHERE email = ?")
     .bind(email)
     .first<UserRow & { password_hash: string }>();
   const ok = await verifyPassword(password, row?.password_hash || null);

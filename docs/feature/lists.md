@@ -24,7 +24,7 @@ Mỗi trang có bản `/en/...`, 30 số/trang, `?page=` 1–9999.
 - `src/components/phone-list.tsx` — dòng số + `RiskBadge`.
 - `src/components/pagination.tsx` — nút trước/sau, ẩn khi chỉ một trang.
 - `src/lib/phones.ts` — `listPhones(filter, page, perPage)`, `PHONES_PER_PAGE = 30`, `parsePage`.
-- `src/lib/categories.ts` — `CATEGORY_SLUGS`, `categoryFromSlug`.
+- `src/lib/call-types.ts` — `getCatalog()`; trang loại tìm theo `call_types.slug` (cả loại đã ẩn), trang chủ và sitemap chỉ liệt kê loại `active`, gom theo nhóm.
 
 ## Luồng xử lý
 
@@ -39,7 +39,7 @@ Mỗi trang có bản `/en/...`, 30 số/trang, `?page=` 1–9999.
 
 ## Quy tắc & lưu ý
 
-- Slug loại (tiếng Việt không dấu, dùng cho cả `/en`): `lua-dao`, `vay-tien`, `quang-cao`, `bao-hiem`, `bat-dong-san`, `doi-no`, `khao-sat`, `an-toan`, `khac`. Đổi slug là đổi URL đã index.
+- Slug loại (tiếng Việt không dấu, dùng cho cả `/en`) lấy từ `call_types.slug`; mặc định `lua-dao`, `vay-tien`, `quang-cao`, `bao-hiem`, `bat-dong-san`, `doi-no`, `khao-sat`, `an-toan`, `khac`. Slug không sửa được sau khi tạo để giữ URL đã index.
 - Trang loại xếp theo `top_category`, nên một số chỉ hiện ở đúng một loại.
 - Cache edge 5 phút (`s-maxage=300`) cho `/`, các trang danh sách: [seo.md](seo.md#cache).
 - Trang chủ và danh sách không có sitemap riêng cho từng trang phân trang; `/loai/*` có trong `sitemaps/static.xml`, `/dau-so/*` thì không.

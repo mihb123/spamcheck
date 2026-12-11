@@ -8,6 +8,8 @@ Nguồn chuẩn: `migrations/*.sql` (wrangler d1 migrations, bảng theo dõi `d
 | `0002_auth_dpop.sql` | `app_secrets` (khoá ký access token), `dpop_jtis` (chống dùng lại DPoP proof) |
 | `0003_moderation.sql` | index `idx_comments_reported` (bình luận có báo cáo), `idx_comment_reports_ip`, `idx_takedown_email` |
 | `0004_google_login.sql` | cột `users.google_sub` + unique index `idx_users_google_sub` |
+| `0005_call_types.sql` | `call_groups`, `call_types` (seed 9 loại cũ vào 4 nhóm); dựng lại `comments` bỏ CHECK `category`, thêm `category_detail` (`comment_votes`, `comment_reports` được sao lưu rồi tạo lại để tránh xoá theo FK) |
+| `0006_avatar_anonymous.sql` | cột `users.avatar_url` (ảnh Google), `comments.is_anonymous` |
 
 ## Quy ước chung
 
@@ -33,7 +35,7 @@ Một dòng mỗi số đã từng có bình luận; tạo trong `createComment`
 | `comment_count` | số bình luận `visible` |
 | `report_count` | bình luận `visible` khác loại `safe` |
 | `risk_score` | 0–100, công thức ở [feature/phone-page.md](feature/phone-page.md) |
-| `top_category`, `category_counts` | loại nhiều nhất (bỏ qua `safe` trừ khi chỉ có `safe`); JSON `{category: count}` |
+| `top_category`, `category_counts` | loại nhiều nhất (bỏ qua loại `weight = 0` trừ khi chỉ có loại đó); JSON `{category: count}` |
 | `first_reported_at`, `last_reported_at` | bình luận `visible` cũ/mới nhất |
 | `takedown_at` | thời điểm bị gỡ; về `active` thì NULL |
 | `view_count` | chưa dùng |
@@ -46,8 +48,10 @@ Các cột tổng hợp chỉ được ghi bởi `refreshPhoneStats(phoneId)`; g
 |---|---|
 | `phone_id` | FK `phones`, xoá theo |
 | `user_id`, `api_key_id` | NULL khi đăng ẩn danh; có `api_key_id` khi đăng qua API |
-| `username` | 2–40 ký tự; người đã đăng nhập thì là `display_name` |
-| `category` | `scam` · `loan` · `ads` · `insurance` · `real_estate` · `debt` · `survey` · `safe` · `other` (`src/lib/categories.ts`) |
+| `username` | 2–40 ký tự; người đã đăng nhập thì là `display_name`; rỗng khi `is_anonymous = 1` (hiện "Ẩn danh") |
+| `is_anonymous` | 1 = người đã đăng nhập chọn báo cáo ẩn danh: công khai không hiện tên/avatar, vẫn lưu `user_id` để admin thấy tài khoản |
+| `category` | `call_types.key` (không FK; ứng dụng chỉ nhận loại đang `active`) |
+| `category_detail` | chi tiết người dùng ghi khi loại có `needs_detail = 1` (vd "Khác"), 2–80 ký tự, đã che SĐT/email; NULL với loại khác |
 | `content` | 5–2000 ký tự, đã che SĐT/email khác |
 | `status` | `visible` (mặc định) · `hidden_pending` (tự ẩn do đủ báo cáo) · `hidden`, `deleted` (admin); chỉ `visible` được hiển thị và tính điểm |
 | `helpful_count`, `unhelpful_count` | đếm lại từ `comment_votes` sau mỗi vote |
@@ -56,6 +60,14 @@ Các cột tổng hợp chỉ được ghi bởi `refreshPhoneStats(phoneId)`; g
 | `moderated_by`, `moderated_at` | admin xử lý gần nhất; báo cáo trước `moderated_at` không tính vào ngưỡng tự ẩn |
 
 Index: `(phone_id, status, created_at)`, `(phone_id, status, helpful_count)` cho 2 kiểu sắp xếp; `(status, created_at)`, `user_id`, `footprint`, `ip` cho kiểm duyệt.
+
+### `call_groups`, `call_types`
+
+Danh mục loại cuộc gọi, admin sửa ở tab "Loại cuộc gọi" ([feature/moderation.md](feature/moderation.md)).
+
+- `call_groups`: `name_vi`, `name_en`, `sort_order`. Xoá được khi không còn loại.
+- `call_types`: PK `key` (giá trị lưu ở `comments.category`, API), `slug` UNIQUE (URL `/loai/<slug>`), `group_id` FK `call_groups`, `name_vi`, `name_en`, `weight` 0–1 (trọng số điểm; 0 = an toàn, không tính là báo cáo), `needs_detail` 0/1, `active` 0/1 (0 = ẩn khỏi form/trang chủ/sitemap, vẫn hiện ở bình luận cũ), `sort_order`. Không xoá; `key`, `slug` không đổi sau khi tạo (`key` = slug thay `-` bằng `_`).
+- Server đọc qua `getCatalog()` (`src/lib/call-types.ts`), cache trong isolate 60 giây.
 
 ### `comment_votes`
 
@@ -72,7 +84,7 @@ Dùng bởi kiểm duyệt ([feature/moderation.md](feature/moderation.md)).
 
 ### `users`
 
-`email` UNIQUE NOCASE, `password_hash` dạng `pbkdf2-sha256$100000$<salt>$<hash>`, `display_name` 2–40 ký tự, `email_verified_at` (NULL = chưa xác thực), `status` `active` · `disabled`, `google_sub` (id Google, NULL = chưa liên kết). `password_hash = ''` = tài khoản Google cũ chưa có mật khẩu (tài khoản Google mới được mật khẩu ngẫu nhiên).
+`email` UNIQUE NOCASE, `password_hash` dạng `pbkdf2-sha256$100000$<salt>$<hash>`, `display_name` 2–40 ký tự, `email_verified_at` (NULL = chưa xác thực), `status` `active` · `disabled`, `google_sub` (id Google, NULL = chưa liên kết), `avatar_url` (ảnh Google, cập nhật mỗi lần đăng nhập Google). `password_hash = ''` = tài khoản Google cũ chưa có mật khẩu (tài khoản Google mới được mật khẩu ngẫu nhiên).
 
 ### `sessions`
 

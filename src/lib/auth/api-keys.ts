@@ -51,7 +51,7 @@ export async function revokeApiKey(userId: number, id: number): Promise<void> {
 export async function authenticateApiKey(key: string): Promise<{ user: AuthUser; apiKeyId: number } | null> {
   const row = await db()
     .prepare(
-      `SELECT k.id AS key_id, k.last_used_at, u.id, u.email, u.display_name, u.email_verified_at, u.status
+      `SELECT k.id AS key_id, k.last_used_at, u.id, u.email, u.display_name, u.avatar_url, u.email_verified_at, u.status
        FROM api_keys k JOIN users u ON u.id = k.user_id
        WHERE k.key_hash = ? AND k.revoked_at IS NULL`,
     )

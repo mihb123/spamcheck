@@ -1,4 +1,4 @@
-import { CATEGORIES, CATEGORY_SLUGS } from "@/lib/categories";
+import { getCatalog } from "@/lib/call-types";
 import { phoneFromE164, phonePath } from "@/lib/phone";
 import { sitemapChunkCount, sitemapPhones } from "@/lib/phones";
 import { urlset, xmlResponse, type SitemapEntry } from "@/lib/sitemap";
@@ -12,7 +12,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
   if (file === "static.xml") {
     const entries: SitemapEntry[] = [
       ...STATIC_PATHS.map((href) => ({ href })),
-      ...CATEGORIES.map((c) => ({ href: `/loai/${CATEGORY_SLUGS[c]}` })),
+      ...(await getCatalog()).types.filter((c) => c.active).map((c) => ({ href: `/loai/${c.slug}` })),
     ];
     return xmlResponse(urlset(entries));
   }

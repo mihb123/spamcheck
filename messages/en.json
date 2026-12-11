@@ -87,17 +87,6 @@
     "title": "Terms of use",
     "body": "Comments are contributed by users. Do not post other people's personal information. Detailed terms will be published later."
   },
-  "Category": {
-    "scam": "Scam",
-    "loan": "Loan",
-    "ads": "Telemarketing",
-    "insurance": "Insurance",
-    "real_estate": "Real estate",
-    "debt": "Debt collection",
-    "survey": "Survey",
-    "safe": "Safe",
-    "other": "Other"
-  },
   "Risk": {
     "none": "Not rated",
     "low": "Low risk",
@@ -135,6 +124,8 @@
     "username": "Display name",
     "usernamePlaceholder": "e.g. Alex",
     "category": "Call type",
+    "detail": "Call type details",
+    "detailPlaceholder": "e.g. course sales, recruiting collaborators…",
     "content": "Comment",
     "contentPlaceholder": "What did the caller say? E.g. claimed to be from your bank and asked for an OTP…",
     "contentHint": "Do not post personal information. Other phone numbers and emails are masked automatically.",
@@ -149,13 +140,16 @@
       "invalid_username": "Display name must be 2–40 characters.",
       "invalid_content": "Comment must be 5–2000 characters.",
       "invalid_category": "Choose a call type.",
+      "invalid_detail": "Please describe the call type (2–80 characters).",
       "phone_locked": "This number is locked and no longer accepts comments.",
       "rate_limited": "You are posting too fast. Try again in a few minutes.",
       "captcha_failed": "Bot check failed. Please try again.",
       "invalid_phone": "Invalid phone number.",
       "unknown": "Something went wrong. Please try again."
     },
-    "asAccount": "Your comment will show your account name."
+    "asAccount": "Your comment will show your account name.",
+    "postAnonymous": "Report anonymously",
+    "anonymousHint": "Others only see “Anonymous”. Moderators can still see your account to review it."
   },
   "List": {
     "latestTitle": "Recently reported numbers",
@@ -296,7 +290,7 @@
     "getPhoneTitle": "Look up a number",
     "getPhoneBody": "Returns the number's summary (report count, risk score, most reported category) and its visible comments. National numbers (0…) default to Vietnam; use +country code for other countries.",
     "postCommentTitle": "Post a comment",
-    "postCommentBody": "The comment shows the name of the account that owns the key. category is one of: {categories}. content is 5–2000 characters; other phone numbers and emails in it are masked.",
+    "postCommentBody": "The comment shows the name of the account that owns the key. category is one of: {categories}. For {detail}, also send category_detail (2–80 characters) describing it. content is 5–2000 characters; other phone numbers and emails in it are masked.",
     "errorsTitle": "Errors",
     "errorsBody": "Errors are returned as JSON with error.code and error.message, plus the matching HTTP status:",
     "errorStatus": "HTTP status",
@@ -358,6 +352,7 @@
     "tabComments": "Comments",
     "tabTakedowns": "Removal requests",
     "tabPhones": "Phone numbers",
+    "tabCallTypes": "Call types",
     "status": "Status",
     "search": "Search",
     "searchComments": "Content, name or phone number",
@@ -466,7 +461,44 @@
       "not_found": "Not found.",
       "unauthorized": "Your session expired, sign in again.",
       "network": "Cannot reach the server.",
-      "generic": "Something went wrong, try again later."
+      "generic": "Something went wrong, try again later.",
+      "invalid_name": "Names must be 2–40 characters.",
+      "invalid_slug": "Slug may only contain lowercase letters, digits and dashes.",
+      "invalid_weight": "Risk weight must be between 0 and 1.",
+      "invalid_sort_order": "Order must be an integer.",
+      "invalid_group": "Group not found.",
+      "duplicate": "This slug is already in use.",
+      "group_not_empty": "This group still has call types; move them to another group first."
+    },
+    "callTypes": {
+      "hint": "Call types are grouped on the comment form. Risk weight 0–1 feeds the risk score (0 = safe, not counted as a report); a new weight applies to a number on its next comment or vote. Call types cannot be deleted, to keep comment history; turn off \"In use\" to hide one from the form.",
+      "addGroup": "Add group",
+      "editGroup": "Edit group",
+      "deleteGroup": "Delete group",
+      "addType": "Add call type",
+      "editType": "Edit call type",
+      "emptyGroup": "No call types yet",
+      "colName": "Name",
+      "colSlug": "URL slug",
+      "colWeight": "Risk weight",
+      "colDetail": "Needs details",
+      "colStatus": "Status",
+      "colOrder": "Order",
+      "colActions": "Actions",
+      "active": "In use",
+      "inactive": "Hidden",
+      "group": "Group",
+      "nameVi": "Vietnamese name",
+      "nameEn": "English name",
+      "sortOrder": "Order",
+      "slug": "URL slug",
+      "slugHint": "Used for /loai/<slug>: lowercase ASCII letters, digits and dashes; cannot change after creation.",
+      "slugLocked": "API key: {key}. Slug and key cannot change.",
+      "weight": "Risk weight (0–1)",
+      "weightHint": "For reference: Scam 1, Debt collection 0.8, Telemarketing 0.5, Safe 0.",
+      "needsDetail": "Require users to describe it (like Other)",
+      "activeLabel": "In use (shown on the comment form)",
+      "save": "Save"
     }
   }
 }

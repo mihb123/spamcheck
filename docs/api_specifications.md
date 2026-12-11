@@ -33,11 +33,11 @@ Trang mô tả API cho người dùng cuối (vi/en, ví dụ curl): `/docs/api`
 
 | Method | Path | Body | Phản hồi | Giới hạn |
 |---|---|---|---|---|
-| POST | `/api/comments` | `phone`, `username`, `category`, `content`, `deviceId`, `turnstileToken` | 201 `{ id, slug }` | 5/10 phút + 30/ngày mỗi IP |
+| POST | `/api/comments` | `phone`, `username`, `category`, `categoryDetail` (bắt buộc khi loại có `needs_detail`), `content`, `anonymous` (tuỳ chọn, chỉ có tác dụng khi đã đăng nhập), `deviceId`, `turnstileToken` | 201 `{ id, slug }` | 5/10 phút + 30/ngày mỗi IP |
 | POST | `/api/comments/{id}/vote` | `value` (1, -1, 0 = bỏ), `deviceId` | 200 `{ helpful, unhelpful, value }` | 60/10 phút mỗi IP |
 | POST | `/api/comments/{id}/report` | `reason` (tuỳ chọn, ≤ 500), `deviceId`, `turnstileToken` | 200 `{ reported: true }` | 10/10 phút + 50/ngày mỗi IP |
 
-Mã lỗi: `invalid_request`, `invalid_phone`, `invalid_username`, `invalid_content`, `invalid_category`, `invalid_value` (400); `captcha_failed` (403); `not_found` (404, cả khi báo sai bình luận không còn hiện); `phone_locked` (410); `rate_limited` (429). Có cookie `sc_rt` hợp lệ thì `username` bị thay bằng tên tài khoản và lưu `user_id` (bình luận, báo sai). Quy tắc: [feature/comments.md](feature/comments.md), [feature/moderation.md](feature/moderation.md).
+Mã lỗi: `invalid_request`, `invalid_phone`, `invalid_username`, `invalid_content`, `invalid_category` (loại không có hoặc đã ẩn), `invalid_detail`, `invalid_value` (400); `captcha_failed` (403); `not_found` (404, cả khi báo sai bình luận không còn hiện); `phone_locked` (410); `rate_limited` (429). Có cookie `sc_rt` hợp lệ thì `username` bị thay bằng tên tài khoản và lưu `user_id` (bình luận, báo sai). Quy tắc: [feature/comments.md](feature/comments.md), [feature/moderation.md](feature/moderation.md).
 
 ## 4. Tài khoản — `src/app/api/v1/auth`
 
@@ -48,7 +48,7 @@ Mã lỗi: `invalid_request`, `invalid_phone`, `invalid_username`, `invalid_cont
 | POST | `/api/v1/auth/google` | DPoP proof | `credential` (ID token Google, `nonce` = thumbprint khoá DPoP), `locale`; 201 tạo mới (gửi email mật khẩu ngẫu nhiên) / 200 đăng nhập; 401 `invalid_google_token`, 403 `google_email_unverified`/`account_disabled`, 404 `google_disabled`, 409 `google_account_conflict` | 20/5 phút mỗi IP |
 | POST | `/api/v1/auth/token` | DPoP proof + cookie | xoay refresh token; 401 `invalid_refresh_token` | 60/phút mỗi IP |
 | POST | `/api/v1/auth/logout` | cookie | thu hồi phiên, xoá cookie; 204 | — |
-| GET | `/api/v1/auth/me` | phiên hoặc API key | `{ id, email, display_name, email_verified, is_admin }` | — |
+| GET | `/api/v1/auth/me` | phiên hoặc API key | `{ id, email, display_name, avatar_url, email_verified, is_admin }` | — |
 | GET, POST | `/api/v1/auth/verify-email?locale=` | phiên | gửi lại OTP; 201 `{ sent, expires_in }`; 409 `already_verified` | 1/phút + 5/giờ mỗi user |
 | POST | `/api/v1/auth/password` | phiên | `current_password`, `new_password` (8–128); 204, thu hồi phiên khác; 400 `wrong_password` | 10/15 phút mỗi user |
 | POST | `/api/v1/auth/password/forgot` | — | `email`, `locale`; luôn 200 `{ sent, expires_in }` | 10/giờ mỗi IP; gửi 1/phút + 5/giờ mỗi email |
@@ -83,7 +83,7 @@ Chỉ gọi bằng API key. `{phone}` nhận mọi dạng số mà `parsePhone` 
 | Method | Path | Body / query | Phản hồi | Giới hạn |
 |---|---|---|---|---|
 | GET | `/api/v1/phones/{phone}` | `page` 1–9999, `sort` `helpful` (mặc định) \| `new` | `{ phone: {e164, national, display, country, carrier, status, url, report_count, comment_count, risk_score, top_category, category_counts, first_reported_at, last_reported_at}, comments: [...], page, has_next }`; 20 bình luận/trang; 410 `phone_removed` | 120/phút mỗi key |
-| POST | `/api/v1/phones/{phone}/comments` | `category`, `content` | 201 `{ id, url }`; tên hiển thị = tên tài khoản; 410 `phone_locked` | 10/phút + 200/ngày mỗi key |
+| POST | `/api/v1/phones/{phone}/comments` | `category`, `category_detail` (2–80 ký tự, bắt buộc khi loại có `needs_detail`), `content` | 201 `{ id, url }`; tên hiển thị = tên tài khoản; 410 `phone_locked` | 10/phút + 200/ngày mỗi key |
 
 Số chưa có trong DB vẫn trả 200 với số liệu 0 và `comments: []`.
 
@@ -111,3 +111,10 @@ Chỉ phiên DPoP của admin (`authenticateAdmin`): API key → 403 `session_on
 | PATCH | `/api/v1/admin/takedowns/{id}` | `action` `approve` · `reject`, `note` (≤ 500) | 404 `not_found`, 409 `not_pending` |
 | GET | `/api/v1/admin/phones` | `status` `blocked` (mặc định, khác active) · `locked` · `takedown` · `active` · `all` | thêm `lookup` (e164 nếu `q` là số), `hidden_count` |
 | PATCH | `/api/v1/admin/phones/{phone}` | `status` `active` · `locked` · `takedown` | tạo dòng `phones` nếu chưa có |
+| GET | `/api/v1/admin/call-types` | — | `{ groups, types }` gồm cả loại đã ẩn (không cache) |
+| POST | `/api/v1/admin/call-types` | `slug`, `group_id`, `name_vi`, `name_en` (2–40), `weight` 0–1, `needs_detail`, `active`, `sort_order` | 201 `{ key }`; 409 `duplicate` |
+| PATCH | `/api/v1/admin/call-types/{key}` | như POST, trừ `slug` | 404 `not_found` |
+| POST | `/api/v1/admin/call-groups` | `name_vi`, `name_en`, `sort_order` | 201 `{ id }` |
+| PATCH / DELETE | `/api/v1/admin/call-groups/{id}` | như POST / — | DELETE: 409 `group_not_empty` khi còn loại |
+
+Lỗi danh mục: `invalid_name`, `invalid_slug`, `invalid_weight`, `invalid_sort_order`, `invalid_group` (400).

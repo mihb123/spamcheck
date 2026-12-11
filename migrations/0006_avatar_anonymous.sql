@@ -1,0 +1,2 @@
+ALTER TABLE users ADD COLUMN avatar_url TEXT;
+ALTER TABLE comments ADD COLUMN is_anonymous INTEGER NOT NULL DEFAULT 0;

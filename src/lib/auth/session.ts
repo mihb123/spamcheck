@@ -57,7 +57,7 @@ export async function rotateSession(req: Request, refreshToken: string, jkt: str
   const hash = await sha256Hex(refreshToken);
   const row = await db()
     .prepare(
-      `SELECT s.id AS sid, s.jkt, s.expires_at, s.revoked_at, u.id, u.email, u.display_name, u.email_verified_at, u.status
+      `SELECT s.id AS sid, s.jkt, s.expires_at, s.revoked_at, u.id, u.email, u.display_name, u.avatar_url, u.email_verified_at, u.status
        FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.refresh_token_hash = ?`,
     )
     .bind(hash)
@@ -91,7 +91,7 @@ export async function revokeSession(refreshToken: string): Promise<void> {
 async function sessionUser(sessionId: string, userId: number): Promise<AuthUser | null> {
   const row = await db()
     .prepare(
-      `SELECT u.id, u.email, u.display_name, u.email_verified_at, u.status
+      `SELECT u.id, u.email, u.display_name, u.avatar_url, u.email_verified_at, u.status
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.id = ? AND s.user_id = ? AND s.revoked_at IS NULL AND s.expires_at > ?`,
     )
@@ -127,7 +127,7 @@ export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
   if (!token) return null;
   const row = await db()
     .prepare(
-      `SELECT u.id, u.email, u.display_name, u.email_verified_at, u.status
+      `SELECT u.id, u.email, u.display_name, u.avatar_url, u.email_verified_at, u.status
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.refresh_token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ?`,
     )

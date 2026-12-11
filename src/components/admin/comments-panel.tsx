@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import type { AdminComment, AdminReport, CommentFilter, ModerationStatus } from "@/lib/admin";
+import { categoryLabel } from "@/lib/categories";
 import { api } from "@/lib/client/api";
 import { formatDateTime } from "@/lib/format";
 import {
@@ -208,15 +209,19 @@ export function CommentsPanel({ params, update }: PanelProps) {
 
 function CommentBody({ c }: { c: AdminComment }) {
   const t = useTranslations("Admin");
-  const tc = useTranslations("Category");
+  const locale = useLocale();
+  const name = (locale === "en" ? c.category_name_en : c.category_name_vi) ?? c.category;
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <Link href={`/${c.phone_slug}`} className="font-medium tabular-nums underline-offset-4 hover:underline">
           {c.phone_display}
         </Link>
-        <Badge variant="secondary">{tc.has(c.category) ? tc(c.category) : c.category}</Badge>
+        <Badge variant="secondary" className="h-auto max-w-full whitespace-normal break-words">
+          {categoryLabel(name, c.category_detail)}
+        </Badge>
         <StatusBadge status={c.status} label={t.has(`commentStatus.${c.status}`) ? t(`commentStatus.${c.status}`) : c.status} />
+        {c.is_anonymous ? <Badge variant="outline">{t("anonymous")}</Badge> : null}
         <span className="truncate text-muted-foreground">{c.user_email ?? c.username}</span>
       </div>
       <p className="line-clamp-3 text-sm break-words whitespace-pre-line">{c.content}</p>

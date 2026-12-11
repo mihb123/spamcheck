@@ -101,3 +101,4 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - 11/12: viết bộ tài liệu `docs/` (index, kiến trúc, DB, API, deploy, feature, frontend) + `Makefile`; chuyển plan vào `docs/plan/`, `getting_started.md` → `deployment_guide.md`
 - 11/12: đăng nhập Google — `POST /api/v1/auth/google`, migration `0004_google_login.sql`, nút Google ở `/dang-nhap`, `/dang-ky`
 - 11/12: đổi mật khẩu `/tai-khoan/mat-khau`, quên mật khẩu `/quen-mat-khau` (OTP email), `POST /api/v1/auth/password{,/forgot,/reset}`
+- 11/12: loại cuộc gọi cấu hình được — `call_groups`/`call_types` (`0005_call_types.sql`), tab admin "Loại cuộc gọi", form gom theo nhóm, loại "Khác" bắt buộc ghi chi tiết (`comments.category_detail`)

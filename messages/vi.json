@@ -87,17 +87,6 @@
     "title": "Điều khoản sử dụng",
     "body": "Nội dung bình luận do người dùng đóng góp. Không đăng thông tin cá nhân của người khác. Điều khoản chi tiết sẽ được cập nhật."
   },
-  "Category": {
-    "scam": "Lừa đảo",
-    "loan": "Vay tiền",
-    "ads": "Quảng cáo",
-    "insurance": "Bảo hiểm",
-    "real_estate": "Bất động sản",
-    "debt": "Đòi nợ",
-    "survey": "Khảo sát",
-    "safe": "An toàn",
-    "other": "Khác"
-  },
   "Risk": {
     "none": "Chưa có đánh giá",
     "low": "Nguy hiểm thấp",
@@ -135,6 +124,8 @@
     "username": "Tên hiển thị",
     "usernamePlaceholder": "vd Minh",
     "category": "Loại cuộc gọi",
+    "detail": "Chi tiết loại cuộc gọi",
+    "detailPlaceholder": "vd mời học khoá học, tuyển cộng tác viên…",
     "content": "Nội dung",
     "contentPlaceholder": "Số này gọi tới nói gì? Ví dụ: tự xưng nhân viên ngân hàng, đòi mã OTP…",
     "contentHint": "Không đăng thông tin cá nhân. Số điện thoại và email khác trong nội dung sẽ tự được che.",
@@ -149,13 +140,16 @@
       "invalid_username": "Tên hiển thị cần 2–40 ký tự.",
       "invalid_content": "Nội dung cần 5–2000 ký tự.",
       "invalid_category": "Hãy chọn loại cuộc gọi.",
+      "invalid_detail": "Hãy ghi chi tiết loại cuộc gọi (2–80 ký tự).",
       "phone_locked": "Số này đã bị khoá, không nhận bình luận mới.",
       "rate_limited": "Bạn gửi quá nhanh. Hãy thử lại sau ít phút.",
       "captcha_failed": "Xác minh chống robot thất bại. Hãy thử lại.",
       "invalid_phone": "Số điện thoại không hợp lệ.",
       "unknown": "Có lỗi xảy ra. Hãy thử lại."
     },
-    "asAccount": "Bình luận sẽ hiện tên tài khoản của bạn."
+    "asAccount": "Bình luận sẽ hiện tên tài khoản của bạn.",
+    "postAnonymous": "Báo cáo ẩn danh",
+    "anonymousHint": "Mọi người chỉ thấy “Ẩn danh”. Quản trị viên vẫn biết tài khoản của bạn để kiểm duyệt."
   },
   "List": {
     "latestTitle": "Số mới bị báo cáo",
@@ -296,7 +290,7 @@
     "getPhoneTitle": "Tra cứu số",
     "getPhoneBody": "Trả về tổng hợp của số (số báo cáo, điểm nguy hiểm, loại bị báo nhiều nhất) và các bình luận đang hiển thị. Số nhận dạng quốc gia (0…) mặc định là Việt Nam, số nước ngoài dùng dạng +mã nước.",
     "postCommentTitle": "Gửi bình luận",
-    "postCommentBody": "Bình luận hiện tên tài khoản sở hữu key. category là một trong: {categories}. content dài 5–2000 ký tự; số điện thoại/email khác trong nội dung sẽ bị che.",
+    "postCommentBody": "Bình luận hiện tên tài khoản sở hữu key. category là một trong: {categories}. Với {detail}, gửi thêm category_detail (2–80 ký tự) mô tả cụ thể. content dài 5–2000 ký tự; số điện thoại/email khác trong nội dung sẽ bị che.",
     "errorsTitle": "Lỗi",
     "errorsBody": "Lỗi trả về JSON có error.code và error.message, kèm mã HTTP tương ứng:",
     "errorStatus": "Mã HTTP",
@@ -358,6 +352,7 @@
     "tabComments": "Bình luận",
     "tabTakedowns": "Yêu cầu gỡ số",
     "tabPhones": "Số điện thoại",
+    "tabCallTypes": "Loại cuộc gọi",
     "status": "Trạng thái",
     "search": "Tìm",
     "searchComments": "Nội dung, tên hoặc số điện thoại",
@@ -466,7 +461,44 @@
       "not_found": "Không tìm thấy.",
       "unauthorized": "Phiên đăng nhập đã hết, hãy đăng nhập lại.",
       "network": "Không kết nối được máy chủ.",
-      "generic": "Có lỗi xảy ra, thử lại sau."
+      "generic": "Có lỗi xảy ra, thử lại sau.",
+      "invalid_name": "Tên cần 2–40 ký tự.",
+      "invalid_slug": "Slug chỉ gồm chữ thường không dấu, số và dấu gạch ngang.",
+      "invalid_weight": "Mức nguy hiểm phải từ 0 đến 1.",
+      "invalid_sort_order": "Thứ tự phải là số nguyên.",
+      "invalid_group": "Nhóm không tồn tại.",
+      "duplicate": "Slug này đã được dùng.",
+      "group_not_empty": "Nhóm còn loại cuộc gọi, hãy chuyển chúng sang nhóm khác trước."
+    },
+    "callTypes": {
+      "hint": "Loại cuộc gọi được gom theo nhóm trên form bình luận. Mức nguy hiểm 0–1 dùng để tính điểm (0 = an toàn, không tính là báo cáo); đổi mức chỉ áp dụng cho số khi có bình luận hoặc vote mới. Loại cuộc gọi không xoá được để giữ lịch sử bình luận; tắt \"Đang dùng\" để ẩn khỏi form.",
+      "addGroup": "Thêm nhóm",
+      "editGroup": "Sửa nhóm",
+      "deleteGroup": "Xoá nhóm",
+      "addType": "Thêm loại cuộc gọi",
+      "editType": "Sửa loại cuộc gọi",
+      "emptyGroup": "Chưa có loại nào",
+      "colName": "Tên",
+      "colSlug": "Slug URL",
+      "colWeight": "Mức nguy hiểm",
+      "colDetail": "Cần chi tiết",
+      "colStatus": "Trạng thái",
+      "colOrder": "Thứ tự",
+      "colActions": "Thao tác",
+      "active": "Đang dùng",
+      "inactive": "Đã ẩn",
+      "group": "Nhóm",
+      "nameVi": "Tên tiếng Việt",
+      "nameEn": "Tên tiếng Anh",
+      "sortOrder": "Thứ tự",
+      "slug": "Slug URL",
+      "slugHint": "Dùng cho trang /loai/<slug>, chữ thường không dấu và dấu gạch ngang; không đổi được sau khi tạo.",
+      "slugLocked": "Mã API: {key}. Slug và mã không đổi được.",
+      "weight": "Mức nguy hiểm (0–1)",
+      "weightHint": "Tham khảo: Lừa đảo 1, Đòi nợ 0,8, Quảng cáo 0,5, An toàn 0.",
+      "needsDetail": "Bắt buộc người dùng ghi chi tiết (như loại Khác)",
+      "activeLabel": "Đang dùng (hiện trên form bình luận)",
+      "save": "Lưu"
     }
   }
 }

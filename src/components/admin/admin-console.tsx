@@ -1,15 +1,19 @@
 "use client";
 
+import { MessageSquareTextIcon, PhoneIcon, ShieldOffIcon, TagsIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CallTypesPanel } from "./call-types-panel";
 import { CommentsPanel } from "./comments-panel";
 import { PhonesPanel } from "./phones-panel";
 import type { Params } from "./shared";
 import { TakedownsPanel } from "./takedowns-panel";
 
-const TABS = ["comments", "takedowns", "phones"] as const;
+const TABS = ["comments", "takedowns", "phones", "call-types"] as const;
 type Tab = (typeof TABS)[number];
+const TAB_LABELS = { comments: "tabComments", takedowns: "tabTakedowns", phones: "tabPhones", "call-types": "tabCallTypes" } as const;
+const TAB_ICONS = { comments: MessageSquareTextIcon, takedowns: ShieldOffIcon, phones: PhoneIcon, "call-types": TagsIcon } as const;
 
 export function AdminConsole({ initial }: { initial: Params }) {
   const t = useTranslations("Admin");
@@ -34,15 +38,22 @@ export function AdminConsole({ initial }: { initial: Params }) {
   return (
     <Tabs value={tab} onValueChange={(v) => switchTab(v as Tab)} className="gap-4">
       <TabsList className="w-full sm:w-fit">
-        <TabsTrigger value="comments">{t("tabComments")}</TabsTrigger>
-        <TabsTrigger value="takedowns">{t("tabTakedowns")}</TabsTrigger>
-        <TabsTrigger value="phones">{t("tabPhones")}</TabsTrigger>
+        {TABS.map((v) => {
+          const Icon = TAB_ICONS[v];
+          return (
+            <TabsTrigger key={v} value={v} aria-label={t(TAB_LABELS[v])} title={t(TAB_LABELS[v])}>
+              <Icon />
+              <span className="hidden sm:inline">{t(TAB_LABELS[v])}</span>
+            </TabsTrigger>
+          );
+        })}
       </TabsList>
       {tab === "comments" && <CommentsPanel key={params.q ?? ""} params={params} update={update} />}
       {tab === "takedowns" && <TakedownsPanel params={params} update={update} />}
       {tab === "phones" && (
         <PhonesPanel params={params} update={update} viewComments={(e164) => switchTab("comments", { status: "all", q: e164 })} />
       )}
+      {tab === "call-types" && <CallTypesPanel />}
     </Tabs>
   );
 }

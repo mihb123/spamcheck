@@ -20,7 +20,7 @@ Trang `/<số>` cho người vừa nhận cuộc gọi lạ biết nhanh số đ
 
 - `src/app/[locale]/[phone]/page.tsx` — `generateMetadata` (tiêu đề/mô tả theo dữ liệu, OG), `PhonePage` (giao diện, JSON-LD).
 - `src/lib/comments.ts` — `refreshPhoneStats(phoneId)`: tính lại mọi cột tổng hợp của `phones`.
-- `src/lib/categories.ts` — `CATEGORIES`, `CATEGORY_SLUGS`, `CATEGORY_WEIGHTS`, `riskLevel`, `parseCategoryCounts`, `sortedCategories`.
+- `src/lib/categories.ts` — kiểu `CallType`/`CallGroup`, `typeIndex`, `typeName`, `isSafe`, `formGroups`, `riskLevel`, `parseCategoryCounts`, `sortedCategories`; `src/lib/call-types.ts` — `getCatalog()` đọc `call_groups`/`call_types`.
 - `src/lib/phones.ts` — `getPhoneRow`, `listComments`, `parsePage`, `COMMENTS_PER_PAGE = 20`.
 - `src/components/risk-badge.tsx` — `RiskBadge`, `RISK_TEXT` (class màu theo mức).
 - `src/components/vote-buttons.tsx`, `src/components/comment-form.tsx` — xem [comments.md](comments.md); `src/components/report-button.tsx` — xem [moderation.md](moderation.md).
@@ -38,7 +38,7 @@ Trang `/<số>` cho người vừa nhận cuộc gọi lạ biết nhanh số đ
 
 Với các bình luận `visible` của số:
 
-- Trọng số loại `w`: `scam` 1 · `debt` 0.8 · `loan` 0.7 · `real_estate`, `insurance`, `ads`, `other` 0.5 · `survey` 0.4 · `safe` 0.
+- Trọng số loại `w` = `call_types.weight` (admin sửa; mặc định `scam` 1 · `debt` 0.8 · `loan` 0.7 · `real_estate`, `insurance`, `ads`, `other` 0.5 · `survey` 0.4 · `safe` 0; loại không còn trong danh mục tính 0.5).
 - Hệ số vote mỗi bình luận `m = clamp((1 + 👍) / (1 + 👎), 0.25, 2)`.
 - `severity = Σ(w·m) / Σm`, `n` = số bình luận.
 - `risk = min(100, round(100 × severity × (0.4 + 0.6 × (1 − e^(−n/5)))))`.
@@ -46,7 +46,7 @@ Với các bình luận `visible` của số:
 
 Ví dụ: 1 bình luận `scam` chưa vote → 51 (`medium`).
 
-Cũng ghi: `comment_count = n`, `report_count = n − số bình luận safe`, `top_category` (loại nhiều nhất trừ `safe`, hoà thì loại nặng hơn; chỉ có `safe` thì `safe`), `category_counts` (JSON), `first_reported_at`, `last_reported_at`.
+Cũng ghi: `comment_count = n`, `report_count = n − số bình luận thuộc loại weight 0`, `top_category` (loại nhiều nhất trừ loại weight 0, hoà thì loại nặng hơn; chỉ có loại weight 0 thì lấy loại đó), `category_counts` (JSON), `first_reported_at`, `last_reported_at`.
 
 ## Dữ liệu & API
 
@@ -58,7 +58,7 @@ Cũng ghi: `comment_count = n`, `report_count = n − số bình luận safe`, `
 
 - Mọi thay đổi ảnh hưởng tới bình luận `visible` (thêm, vote, tự ẩn, admin ẩn/hiện/xoá) phải gọi `refreshPhoneStats` rồi `purgePhoneCache`; các đường hiện có đều đã làm.
 - Trang số được cache edge 1 giờ (`s-maxage=3600`); bình luận mới hiện ngay với người gửi nhờ `router.refresh()`, người khác có thể thấy bản cũ tới khi cache hết hạn ([seo.md](seo.md#cache)).
-- Đổi trọng số loại thì điểm cũ không tự tính lại; cần chạy `refreshPhoneStats` cho mọi số (chưa có script).
+- Đổi trọng số loại ở admin thì điểm cũ không tự tính lại; số được tính lại khi có bình luận/vote/kiểm duyệt mới (chưa có script tính lại hàng loạt).
 - Màu mức nguy hiểm dùng token `--risk-low/medium/high` (`src/styles/tokens.css`).
 
 ## Còn để lại
