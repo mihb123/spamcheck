@@ -18,7 +18,7 @@ export default async function ApiKeysPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await getCurrentUser();
-  if (!user) redirect({ href: { pathname: "/dang-nhap", query: { next: "/tai-khoan/api" } }, locale });
+  if (!user) return redirect({ href: { pathname: "/dang-nhap", query: { next: "/tai-khoan/api" } }, locale });
   const t = await getTranslations("Account");
   return (
     <section className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-12 sm:px-6 sm:py-16">
@@ -31,7 +31,7 @@ export default async function ApiKeysPage({ params }: { params: Promise<{ locale
           </Link>
         </p>
       </header>
-      {!user!.emailVerified && (
+      {!user.emailVerified && (
         <Alert>
           <MailWarningIcon />
           <AlertDescription>
@@ -41,7 +41,7 @@ export default async function ApiKeysPage({ params }: { params: Promise<{ locale
           </AlertDescription>
         </Alert>
       )}
-      <ApiKeysManager canCreate={user!.emailVerified} />
+      <ApiKeysManager canCreate={user.emailVerified} />
     </section>
   );
 }

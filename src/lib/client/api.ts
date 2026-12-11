@@ -88,7 +88,7 @@ export function refresh(): Promise<boolean> {
 
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const method = init.method ?? "GET";
-  if (!accessToken) await refresh();
+  if (!accessToken && !(await refresh())) throw new ApiClientError(401, "unauthorized", "Not signed in");
   let res = await send(path, method, init.body, accessToken);
   if (res.status === 401) {
     const code = ((await res.clone().json().catch(() => null)) as { error?: { code?: string } } | null)?.error?.code ?? "";

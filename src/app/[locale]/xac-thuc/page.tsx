@@ -25,11 +25,11 @@ export default async function VerifyEmailPage({
   setRequestLocale(locale);
   const { sent } = await searchParams;
   const user = await getCurrentUser();
-  if (!user) redirect({ href: { pathname: "/dang-nhap", query: { next: "/xac-thuc" } }, locale });
+  if (!user) return redirect({ href: { pathname: "/dang-nhap", query: { next: "/xac-thuc" } }, locale });
   const t = await getTranslations("Auth");
-  if (user!.emailVerified) {
+  if (user.emailVerified) {
     return (
-      <AuthCard title={t("verifyTitle")} description={t("alreadyVerified", { email: user!.email })}>
+      <AuthCard title={t("verifyTitle")} description={t("alreadyVerified", { email: user.email })}>
         <Link href="/tai-khoan/api" className={buttonVariants({ size: "lg", className: "w-full" })}>
           {t("continue")}
         </Link>
@@ -37,7 +37,7 @@ export default async function VerifyEmailPage({
     );
   }
   return (
-    <AuthCard title={t("verifyTitle")} description={t("verifyDescription", { email: user!.email })}>
+    <AuthCard title={t("verifyTitle")} description={t("verifyDescription", { email: user.email })}>
       <VerifyEmailForm justSent={sent === "1"} />
     </AuthCard>
   );
