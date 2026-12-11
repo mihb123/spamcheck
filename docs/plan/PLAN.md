@@ -95,3 +95,4 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - 11/12: xong P0 — khung vinext + shadcn + next-intl + next-themes, D1 `0001_init.sql`, `scripts/{ship,check}.sh`, CI ubuntu-latest
 - 11/12: xong P1 — trang số + bình luận/vote, danh sách, SEO (metadata, JSON-LD, OG động, robots, sitemap index)
 - 11/12: xong P2 — auth email/mật khẩu + OTP + access/refresh gắn DPoP (`src/lib/auth/*`), API key `spc_`, API công khai `/api/v1/phones/*`, `/docs/api`; helper `isAdmin`/`requireAdmin`/`authenticateAdmin` cho P3
+- 11/12: viết bộ tài liệu `docs/` (index, kiến trúc, DB, API, deploy, feature, frontend) + `Makefile`; chuyển plan vào `docs/plan/`, `getting_started.md` → `deployment_guide.md`

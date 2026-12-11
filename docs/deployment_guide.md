@@ -1,0 +1,88 @@
+# Cài đặt và triển khai
+
+## Yêu cầu
+
+- Node 24 + pnpm (`make install` tự `corepack enable pnpm` nếu thiếu).
+- Chạy local không cần tài khoản Cloudflare.
+- Deploy: API token Cloudflare (quyền Workers, D1, DNS của domain, Email Service, Turnstile), `jq`, `curl`.
+- Ship PR: `gh` đã đăng nhập.
+
+## 1. Môi trường dev
+
+```bash
+make setup        # pnpm install + D1 local trong .wrangler/state
+make dev          # http://localhost:5173 (vi), /en (en), /healthz → ok
+```
+
+| Lệnh | Việc |
+|---|---|
+| `make dev` | dev server Vite + workerd, hot reload |
+| `make preview` | `vite build` rồi `wrangler dev` bản build trên :8787 (đổi bằng `PORT=`) |
+| `make migrate` | áp migration mới vào D1 local |
+| `make sql Q="select count(*) from phones"` | truy vấn D1 local |
+| `make check` | lint + typecheck + build như CI ([testing.md](testing.md)) |
+| `make types` | sinh lại `worker-configuration.d.ts` sau khi đổi `wrangler.jsonc` |
+| `make health` | chờ `/healthz` của dev trả `ok` (`URL=` để kiểm nơi khác) |
+
+Tài khoản local:
+
+- Đăng ký ở `/dang-ky`; vì `SITE_URL` là localhost nên mã OTP in ra log của `make dev`: `[otp] <email>: 123456`.
+- Muốn làm admin local: tạo `.dev.vars` (không commit) với `ADMIN_EMAILS=ban@example.com`, khởi động lại `make dev`, rồi xác thực email đó.
+- Turnstile local dùng test key, luôn qua.
+
+## 2. Biến môi trường
+
+Biến runtime của Worker (`env.*`, khai báo trong `wrangler.jsonc` → `vars`, production ghi đè lúc deploy):
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `SITE_URL` | `http://localhost:5173` | origin duy nhất của site; **bắt buộc** khi deploy. Host localhost/127.* thì OTP in console |
+| `ADMIN_EMAILS` | rỗng | danh sách email admin, phân tách dấu phẩy |
+| `TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` (test) | site key Turnstile hiển thị ở form |
+| `TURNSTILE_SECRET_KEY` | — (secret) | bắt buộc khi dùng site key thật: `pnpm wrangler secret put TURNSTILE_SECRET_KEY`; thiếu mà site key là test key thì dùng test secret |
+
+Binding: `DB` (D1 `spamcheck`), `EMAIL` (`send_email`), `ASSETS` (`dist/client`).
+
+Biến của `scripts/ship.sh deploy`, đọc từ `~/.config/spamcheck/.env.deploy` (đổi đường dẫn bằng `SPAMCHECK_ENV_FILE`; mẫu `.env.deploy.example`, tạo bằng `make deploy-env`):
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `SITE_URL` | — | bắt buộc; quyết định custom domain route |
+| `CLOUDFLARE_API_TOKEN` | — | thiếu thì deploy in cảnh báo và thoát 0 |
+| `CLOUDFLARE_ACCOUNT_ID` | — | tài khoản Cloudflare |
+| `D1_DATABASE_NAME` | `spamcheck` | tên D1 remote, chưa có thì tự tạo |
+| `D1_DATABASE_ID` | tự tra theo tên | id D1 remote |
+| `ADMIN_EMAILS`, `TURNSTILE_SITE_KEY` | giữ giá trị trong `wrangler.jsonc` | ghi đè var tương ứng nếu khác rỗng |
+
+Biến của `scripts/check.sh`: `CHECK_ALL=1` (chạy mọi bước dù không đổi file app), `CHECK_FORCE=1` (bỏ qua dấu đã xanh ở `~/.cache/spamcheck-check`), `CHECK_FILES` (danh sách file đổi, CI tự đặt).
+
+## 3. CI và production
+
+```mermaid
+flowchart LR
+  pr["ship.sh pr<br/>commit + push + gh pr create"] --> ci["GitHub Actions ci.yml<br/>check.sh lint, typecheck, build"]
+  ci -->|"xanh"| merge["ship.sh merge<br/>squash merge"]
+  merge --> deploy["ship.sh deploy"]
+  deploy --> wt["checkout sạch origin/main<br/>../spamcheck-wt/.deploy"]
+  wt --> build["check.sh build"]
+  build --> d1["wrangler d1 migrations apply --remote"]
+  d1 --> wd["wrangler deploy<br/>custom domain = host SITE_URL"]
+  wd --> hz["curl SITE_URL/healthz"]
+```
+
+- CI (`.github/workflows/ci.yml`) chạy trên PR vào `main` và `workflow_dispatch`, `ubuntu-latest`, Node 24. Trên PR chỉ chạy bước liên quan tới file đổi (`CHECK_FILES` = diff với `HEAD^1`).
+- `make deploy` = `scripts/ship.sh deploy`: luôn deploy `origin/main` (không phải thư mục đang sửa), build lại, sửa `dist/server/wrangler.json` bằng `jq` (id D1, `SITE_URL`, route custom domain), migrate D1 remote, deploy, rồi chờ `/healthz` tối đa ~60 giây.
+- Kiểm production sau deploy: `make health URL=https://<domain>`.
+- Hiện trạng (11/12/2026): **chưa deploy** — chưa có `CLOUDFLARE_API_TOKEN`; `ship.sh merge` bỏ qua bước deploy.
+- Chưa có rollback tự động: deploy lại commit cũ bằng `pnpm wrangler rollback` hoặc revert trên `main` rồi `make deploy`. Migration D1 không tự lùi.
+
+## 4. Đổi domain
+
+Sửa `SITE_URL` trong `~/.config/spamcheck/.env.deploy` rồi `make deploy`. Không sửa gì trong `src/` hay `wrangler.jsonc`. Email OTP gửi từ `noreply@<host của SITE_URL>`, cần bật Email Service cho domain đó.
+
+## 5. Lần đầu lên production
+
+1. `make deploy-env`, điền `SITE_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (+ `ADMIN_EMAILS`).
+2. Tạo Turnstile widget cho domain, điền `TURNSTILE_SITE_KEY`; `pnpm wrangler secret put TURNSTILE_SECRET_KEY` (sau lần deploy đầu, khi Worker đã tồn tại).
+3. Bật Cloudflare Email Service cho domain.
+4. `make deploy`, rồi gửi `https://<domain>/sitemap.xml` lên Google Search Console.
