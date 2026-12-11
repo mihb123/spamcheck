@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { AccountMenu } from "@/components/account/account-menu";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { PhoneSearch } from "@/components/phone-search";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -18,6 +19,7 @@ export async function SiteHeader() {
         <div className="flex shrink-0 items-center gap-1">
           <LocaleSwitcher />
           <ThemeToggle />
+          <AccountMenu />
         </div>
       </div>
     </header>

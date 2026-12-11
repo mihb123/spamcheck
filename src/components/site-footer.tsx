@@ -8,6 +8,7 @@ export async function SiteFooter() {
     { href: "/gioi-thieu", label: t("about") },
     { href: "/yeu-cau-go-so", label: t("takedown") },
     { href: "/dieu-khoan", label: t("terms") },
+    { href: "/docs/api", label: t("api") },
   ];
   return (
     <footer className="mt-auto">

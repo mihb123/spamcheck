@@ -64,12 +64,12 @@ scripts/ship.sh issue "[bug] …" "type:bug,area:…,P2" "<mô tả>"
 - [ ] SEO: `generateMetadata` theo dữ liệu số (title kiểu `0202 090 9801 – Lừa đảo, vay tiền – 12 báo cáo`), canonical, hreflang vi/en/x-default, JSON-LD (`WebPage` + `Comment`/`Review` hợp lệ + `BreadcrumbList`), OG image động theo số, `robots.txt`, sitemap index chia nhỏ (≤50k URL/file), cache edge (`s-maxage` + purge khi có bình luận mới), Core Web Vitals (ít JS ở trang số)
 
 ### P2 — Tài khoản, API key (area: auth, api) — song song với P1
-- [ ] Đăng ký/đăng nhập/OTP/refresh/logout/me theo luồng quanly-phongtro (DPoP, rate limit), trang `/dang-nhap`, `/dang-ky`, `/xac-thuc`
-- [ ] Gửi OTP qua Email Service (dev: console)
-- [ ] API key: trang `/tai-khoan/api`, `POST/GET/DELETE /api/v1/api-keys` (chỉ session), key `spc_…`
-- [ ] API công khai bằng key: `GET /api/v1/phones/{phone}` (tổng hợp + bình luận), `POST /api/v1/phones/{phone}/comments`; rate limit theo key
-- [ ] Trang `/docs/api` (vi/en) mô tả endpoint + ví dụ curl
-- [ ] Bình luận của người đã đăng nhập hiện tên tài khoản
+- [x] Đăng ký/đăng nhập/OTP/refresh/logout/me theo luồng quanly-phongtro (DPoP, rate limit), trang `/dang-nhap`, `/dang-ky`, `/xac-thuc`
+- [x] Gửi OTP qua Email Service (dev: console)
+- [x] API key: trang `/tai-khoan/api`, `POST/GET/DELETE /api/v1/api-keys` (chỉ session), key `spc_…`
+- [x] API công khai bằng key: `GET /api/v1/phones/{phone}` (tổng hợp + bình luận), `POST /api/v1/phones/{phone}/comments`; rate limit theo key
+- [x] Trang `/docs/api` (vi/en) mô tả endpoint + ví dụ curl
+- [x] Bình luận của người đã đăng nhập hiện tên tài khoản
 
 ### P3 — Kiểm duyệt, admin (area: moderation, admin) — sau P1 + P2
 - [ ] Nút "Báo sai" trên bình luận; ≥3 footprint khác nhau → `hidden_pending`
@@ -85,3 +85,4 @@ scripts/ship.sh issue "[bug] …" "type:bug,area:…,P2" "<mô tả>"
 
 - 11/12: chốt spec, tạo repo, bắt đầu P0
 - 11/12: xong P0 — khung vinext + shadcn + next-intl + next-themes, D1 `0001_init.sql`, `scripts/{ship,check}.sh`, CI ubuntu-latest
+- 11/12: xong P2 — auth email/mật khẩu + OTP + access/refresh gắn DPoP (`src/lib/auth/*`), API key `spc_`, API công khai `/api/v1/phones/*`, `/docs/api`; helper `isAdmin`/`requireAdmin`/`authenticateAdmin` cho P3

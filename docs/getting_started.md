@@ -20,6 +20,13 @@ Kiểm trước khi PR: `scripts/ship.sh check` (lint + typecheck + build).
 
 Truy vấn D1 local: `pnpm wrangler d1 execute DB --local --command "select count(*) from phones"`.
 
+## Tài khoản, API key (local)
+
+- Đăng ký ở `/dang-ky`; mã OTP in ra log `pnpm dev` (`[otp] email: 123456`) vì `SITE_URL` là localhost. Production gửi qua binding `EMAIL` từ `noreply@<domain SITE_URL>` (cần bật Email Service cho domain).
+- Admin = email trong `ADMIN_EMAILS` (phân tách dấu phẩy, `~/.config/spamcheck/.env.deploy` hoặc `.dev.vars` local) và đã xác thực email.
+- Khoá ký access token tự sinh lần đầu, lưu ở bảng `app_secrets` (không cần secret riêng).
+- API key tạo ở `/tai-khoan/api`; cách gọi ở `/docs/api`.
+
 ## Đổi domain
 
 Domain chỉ nằm ở `SITE_URL` trong `~/.config/spamcheck/.env.deploy` (mẫu `.env.deploy.example`):
