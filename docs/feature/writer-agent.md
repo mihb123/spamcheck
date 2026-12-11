@@ -10,11 +10,12 @@ Mỗi ngày 1 bài về thủ đoạn lừa đảo để kéo người tìm trê
 - Mỗi ngày 1 session Claude (`--session-id`); viết bài, sửa bài đều `--resume` đúng session đó.
 - `/admin?tab=articles`: danh sách, xem trước, bôi đen đoạn để comment hoặc comment chung, sửa markdown, lịch sử bản, **Gửi agent**, **Duyệt đăng**, **Từ chối**, **Tạo bản en**; tab con "Chủ đề" (đặt chủ đề, 7 phiên gần nhất).
 - 22:30 job tự cải thiện skill từ comment/chỉnh sửa/quyết định trong ngày, commit vào `~/dotfile`, nhắn Telegram.
+- Ảnh: agent tự tìm ảnh hợp nội dung (Openverse, Wikimedia Commons, Pexels, Unsplash, Pixabay…), chỉ nhận ảnh có giấy phép dùng lại (CC0, Public domain, CC BY, CC BY-SA, CC BY-ND, giấy phép miễn phí của Pexels/Unsplash/Pixabay/Freepik/StockSnap/Burst/Kaboompics) kèm link giấy phép; tải về `~/.local/share/spamcheck-writer/work/images/` rồi upload (≤ 1,5 MB, JPEG/PNG/WebP) vào D1, phục vụ ở `/img/a/<id>.<ext>`. Ảnh bìa (`cover_image_id`) hiện đầu bài, làm `og:image` và `image` của JSON-LD; mọi ảnh có chú thích "tác giả / giấy phép" tự sinh.
 - Trang công khai `/bai-viet`, `/bai-viet/<slug>` (vi), `/en/bai-viet/<slug>` khi có bản en; `BlogPosting` + `BreadcrumbList` JSON-LD; `/sitemaps/articles.xml`.
 
 ## Code map
 
-- Site: `src/lib/articles.ts`, `src/lib/markdown.ts` (marked, bỏ HTML thô, link ngoài `nofollow`), `src/app/api/v1/writer/**` (token agent), `src/app/api/v1/admin/{articles,writer-topics}/**`, `src/app/[locale]/bai-viet/**`, `src/components/admin/articles/*`, `migrations/0010_articles.sql`, class `.article-body` trong `src/app/globals.css`.
+- Site: `src/lib/articles.ts`, `src/lib/article-images.ts`, `src/app/img/a/[file]/route.ts`, `src/lib/markdown.ts` (marked, bỏ HTML thô, link ngoài `nofollow`), `src/app/api/v1/writer/**` (token agent), `src/app/api/v1/admin/{articles,writer-topics}/**`, `src/app/[locale]/bai-viet/**`, `src/components/admin/articles/*`, `migrations/0010_articles.sql`, `migrations/0011_article_images.sql`, class `.article-body` trong `src/app/globals.css`.
 - Local: `scripts/writer/writer.mjs` (lệnh `spamcheck-writer`), `scripts/writer/systemd/*`, `make writer-install`, `make writer-status`.
 - Skill: `~/dotfile/agents/skills/spamcheck-writer/SKILL.md` (BƯỚC 1–4 + mục "Bài học từ admin").
 
@@ -65,7 +66,7 @@ sequenceDiagram
    ```
    rồi `cloudflared tunnel route dns dell writer-agent.mihb.site` và `sudo systemctl restart cloudflared`.
 4. `make writer-install` (symlink `~/.local/bin/spamcheck-writer`, systemd user: server + timer 6:00 / 10:00 / 22:30), kiểm `make writer-status`.
-5. Chạy tay: `spamcheck-writer daily`, `spamcheck-writer pick 2`, `spamcheck-writer improve`. Log: `~/.local/share/spamcheck-writer/logs/<ngày>.log`.
+5. Chạy tay: `spamcheck-writer image --url … --source … --license CC0 --license-url … --author … --alt …`, `spamcheck-writer daily`, `spamcheck-writer pick 2`, `spamcheck-writer improve`. Log: `~/.local/share/spamcheck-writer/logs/<ngày>.log`.
 
 ## Quy tắc & lưu ý
 
@@ -78,4 +79,4 @@ sequenceDiagram
 
 - Chưa chọn chủ đề được trong `/admin` (chỉ Telegram hoặc `spamcheck-writer pick`).
 - Chưa purge cache edge khi duyệt bài (trang cache `s-maxage=300`).
-- Chưa có ảnh minh hoạ / ảnh OG riêng cho bài.
+- Giấy phép ảnh do agent khai (kèm link), site không tự xác minh; ảnh chưa được nén/đổi cỡ (agent chọn bản ~1200px).

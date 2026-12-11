@@ -98,6 +98,10 @@ Số chưa có trong DB vẫn trả 200 với số liệu 0 và `comments: []`.
 
 Chi tiết: [feature/seo.md](feature/seo.md).
 
+## 7b. Ảnh bài viết
+
+`GET /img/a/{id}.{jpg|png|webp}` — ảnh trong D1, `cache-control: public, max-age=31536000, immutable`; không có → 404.
+
 ## 8. Admin — `src/app/api/v1/admin`
 
 Chỉ phiên DPoP của admin (`authenticateAdmin`): API key → 403 `session_only`, không phải admin → 404 `not_found`. Danh sách nhận `page` (1–10000), `per_page` 25 \| 50 \| 100, `q` (≤ 100 ký tự; là số điện thoại thì lọc đúng số) và trả `{ items, total, page, per_page }`.
@@ -153,8 +157,9 @@ Header `Authorization: Bearer <WRITER_TOKEN>` (secret Worker); sai/thiếu → 4
 |---|---|---|---|
 | GET | `/api/v1/writer/context` | — | `queued_topics`, 30 `recent_articles`, `stats_7d` (loại cuộc gọi, số bị báo nhiều, tổng) |
 | GET / PUT | `/api/v1/writer/sessions/{day}` | `session_id` (UUID), `topics`, `chosen`, `status`, `used_topic_ids` | upsert |
-| POST | `/api/v1/writer/articles` | `title`, `description`, `content_md`, `sources`, `topic`, `slug?`, `session_day?`, `locale?`, `parent_id?`, `note?` | 201, `status = review`; bản en (`parent_id`) đã có thì thành cập nhật |
+| POST | `/api/v1/writer/articles` | `title`, `description`, `content_md`, `sources`, `topic`, `cover_image_id?`, `slug?`, `session_day?`, `locale?`, `parent_id?`, `note?` | 201, `status = review`; bản en (`parent_id`) đã có thì thành cập nhật |
 | GET / PUT | `/api/v1/writer/articles/{id}` | PUT như POST + `job_id` | PUT: bản mới, `review` (giữ `published`), comment `sent` → `resolved`, job → `done` |
+| POST | `/api/v1/writer/images` | `data_base64`, `alt` (≥ 5), `source_url`, `image_url`, `license_url`, `license` (CC0 · Public domain · CC BY · CC BY-SA · CC BY-ND · Pexels · Unsplash · Pixabay · Freepik · StockSnap · Burst · Kaboompics), `author` | 201 `{ id, path, markdown }`; ≤ 1,5 MB, JPEG/PNG/WebP (kiểm magic bytes) |
 | GET | `/api/v1/writer/jobs` | `status` `pending` (mặc định) · `running` | tối đa 50 |
 | GET / PATCH | `/api/v1/writer/jobs/{id}` | PATCH: `status`, `error` | `failed` với job `revise` trả bài về `review`, comment về `open` |
 | GET | `/api/v1/writer/feedback` | `day` (mặc định hôm nay) | comment, bản admin sửa (kèm bản trước), bài đã duyệt/từ chối trong ngày |

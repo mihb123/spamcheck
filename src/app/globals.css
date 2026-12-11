@@ -122,6 +122,12 @@
     @apply border px-3 py-2 text-left;
   }
   .article-body img {
-    @apply rounded-lg;
+    @apply rounded-lg border;
+  }
+  .article-body figure {
+    @apply flex flex-col gap-2;
+  }
+  .article-body figcaption {
+    @apply text-xs text-muted-foreground;
   }
 }

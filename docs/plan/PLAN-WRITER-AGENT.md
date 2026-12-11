@@ -60,4 +60,5 @@ Local `scripts/writer/` (mới, Node `.mjs`, không phụ thuộc mới): `write
 - [x] P1 — migration `0010_articles.sql`, `src/lib/articles.ts`, API writer/admin, `/bai-viet`, sitemap — kiểm: script API local (token sai 401, tạo → comment → gửi agent → stub nhận push → agent nộp → duyệt → trang 200, script bị bỏ, hreflang en, sitemap) → đạt
 - [x] P2 — tab admin "Bài viết" (subagent) — kiểm: typecheck + lint sạch; chưa xem giao diện thật
 - [x] P3 — `scripts/writer/writer.mjs`, systemd, skill `spamcheck-writer`, docs — kiểm: claude giả: daily → propose → autopick → submit; server nhận push job → resume đúng session → bản 2, comment resolved → đạt
+- [x] Bổ sung ảnh — agent tìm ảnh có giấy phép dùng lại (mọi nguồn, kèm link giấy phép), `spamcheck-writer image` tải về + upload, ảnh bìa/og:image, chú thích ghi công — kiểm: local ảnh CC0 Flickr → 200, bìa + figcaption + og:image; giấy phép không hợp lệ bị chặn
 - [ ] Điểm dừng: user điền Telegram trong `.env`, thêm hostname tunnel (cần sudo), chạy thử 1 ngày thật

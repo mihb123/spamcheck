@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { imageCredit, imageIds, imagePath, imagesMeta } from "@/lib/article-images";
 import { getPublished } from "@/lib/articles";
 import { formatDate, isoDate } from "@/lib/format";
 import { readingMinutes, renderMarkdown } from "@/lib/markdown";
@@ -12,13 +14,19 @@ import { localeUrl, siteUrl } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
 
-const load = cache((locale: Locale, slug: string) => getPublished(locale, decodeURIComponent(slug).slice(0, 120)));
+const load = cache(async (locale: Locale, slug: string) => {
+  const data = await getPublished(locale, decodeURIComponent(slug).slice(0, 120));
+  if (!data) return null;
+  const images = await imagesMeta(imageIds(data.article.content_md, data.article.cover_image_id));
+  const cover = data.article.cover_image_id ? (images.get(data.article.cover_image_id) ?? null) : null;
+  return { ...data, images, cover };
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const data = await load(locale, slug);
   if (!data) return { robots: { index: false, follow: false } };
-  const { article, alternate } = data;
+  const { article, alternate, cover } = data;
   const href = `/bai-viet/${article.slug}`;
   const languages: Record<string, string> = { [locale]: localeUrl(href, locale) };
   if (alternate) {
@@ -36,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: localeUrl(href, locale),
       publishedTime: article.published_at ? isoDate(article.published_at) : undefined,
       modifiedTime: isoDate(article.updated_at),
+      ...(cover ? { images: [{ url: siteUrl(imagePath(cover)), alt: cover.alt }] } : {}),
     },
   };
 }
@@ -45,10 +54,11 @@ export default async function ArticlePage({ params }: Props) {
   setRequestLocale(locale);
   const data = await load(locale, slug);
   if (!data) notFound();
-  const { article, alternate } = data;
+  const { article, alternate, images, cover } = data;
   const t = await getTranslations("Articles");
+  const credits = new Map([...images].map(([id, m]) => [id, imageCredit(m)]));
   const url = localeUrl(`/bai-viet/${article.slug}`, locale);
-  const html = renderMarkdown(article.content_md, siteUrl("/"));
+  const html = renderMarkdown(article.content_md, siteUrl("/"), credits);
   const publisher = { "@type": "Organization", name: "spamcheck", url: siteUrl("/") };
 
   return (
@@ -68,6 +78,7 @@ export default async function ArticlePage({ params }: Props) {
               dateModified: isoDate(article.updated_at),
               author: { "@type": "Organization", name: t("author"), url: siteUrl("/") },
               publisher,
+              ...(cover ? { image: siteUrl(imagePath(cover)) } : {}),
               citation: article.sources.map((s) => ({ "@type": "CreativeWork", name: s.title, url: s.url })),
             },
             {
@@ -106,6 +117,16 @@ export default async function ArticlePage({ params }: Props) {
           )}
         </p>
       </header>
+      {cover && (
+        <figure className="flex flex-col gap-2">
+          <Image src={imagePath(cover)} alt={cover.alt} width={1200} height={675} unoptimized priority className="h-auto w-full rounded-xl border" />
+          <figcaption className="text-xs text-muted-foreground">
+            <a href={cover.source_url} target="_blank" rel="nofollow noopener noreferrer" className="underline underline-offset-4 hover:text-foreground">
+              {imageCredit(cover)}
+            </a>
+          </figcaption>
+        </figure>
+      )}
       <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
       {article.sources.length > 0 && (
         <section className="flex flex-col gap-2 border-t pt-6">

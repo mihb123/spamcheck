@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeftIcon, CheckIcon, ExternalLinkIcon, LanguagesIcon, Loader2Icon, PencilIcon, SendIcon, XIcon } from "lucide-react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 import {
@@ -227,6 +228,16 @@ export function ArticleDetailView({ id, onBack, onOpen }: { id: number; onBack: 
                           {t("historyClose")}
                         </Button>
                       </div>
+                    )}
+                    {article?.cover_image_id && (
+                      <Image
+                        src={`/img/a/${article.cover_image_id}.jpg`}
+                        alt={t("cover")}
+                        width={1200}
+                        height={675}
+                        unoptimized
+                        className="h-auto max-h-80 w-full rounded-xl border object-cover"
+                      />
                     )}
                     {shown.description && (
                       <p className="text-sm text-muted-foreground">

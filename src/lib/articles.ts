@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { imagesMeta, linkImages } from "@/lib/article-images";
 import { safeEqual, sha256Hex } from "@/lib/auth/crypto";
 import { slugify } from "@/lib/categories";
 import { db } from "@/lib/db";
@@ -26,6 +27,7 @@ export type ArticleRow = {
   revision: number;
   session_day: string | null;
   published_at: number | null;
+  cover_image_id: number | null;
   created_at: number;
   updated_at: number;
 };
@@ -75,6 +77,14 @@ export function articleInput(body: Record<string, unknown>, withSources = true):
   };
 }
 
+async function coverInput(body: Record<string, unknown>, fallback: number | null): Promise<number | null> {
+  if (body.cover_image_id === undefined) return fallback;
+  if (body.cover_image_id === null) return null;
+  const id = Number(body.cover_image_id);
+  if (!Number.isInteger(id) || !(await imagesMeta([id])).has(id)) throw invalid("cover", "cover_image_id does not exist");
+  return id;
+}
+
 export async function authenticateWriter(req: Request): Promise<void> {
   const expected = (env as unknown as { WRITER_TOKEN?: string }).WRITER_TOKEN?.trim();
   const got = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
@@ -114,12 +124,13 @@ export async function createArticle(body: Record<string, unknown>): Promise<Arti
   slug = parentId ? slug : await uniqueSlug(slug, locale);
   const topic = typeof body.topic === "string" ? body.topic.trim().slice(0, 200) : "";
   const day = typeof body.session_day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.session_day) ? body.session_day : null;
+  const cover = await coverInput(body, null);
   const row = await db()
     .prepare(
-      `INSERT INTO articles (slug, locale, parent_id, title, description, content_md, sources, topic, session_day)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
+      `INSERT INTO articles (slug, locale, parent_id, title, description, content_md, sources, topic, session_day, cover_image_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
     )
-    .bind(slug, locale, parentId, input.title, input.description, input.content_md, JSON.stringify(input.sources ?? []), topic, day)
+    .bind(slug, locale, parentId, input.title, input.description, input.content_md, JSON.stringify(input.sources ?? []), topic, day, cover)
     .first<ArticleRow>();
   if (!row) throw new ApiError(500, "internal", "Insert failed");
   const stmts = [
@@ -130,6 +141,7 @@ export async function createArticle(body: Record<string, unknown>): Promise<Arti
   if (day && !parentId) stmts.push(db().prepare("UPDATE writer_sessions SET article_id = ?, status = 'done', updated_at = unixepoch() WHERE day = ?").bind(row.id, day));
   if (parentId) stmts.push(db().prepare("UPDATE agent_jobs SET status = 'done', updated_at = unixepoch() WHERE article_id = ? AND kind = 'translate' AND status IN ('pending', 'running')").bind(parentId));
   await db().batch(stmts);
+  await linkImages(row.id, row.content_md, cover);
   return toArticle(row);
 }
 
@@ -140,12 +152,13 @@ export async function agentUpdateArticle(id: number, body: Record<string, unknow
   const sources = input.sources ? JSON.stringify(input.sources) : row.sources;
   const nextStatus: ArticleStatus = row.status === "published" ? "published" : "review";
   const jobId = typeof body.job_id === "number" ? body.job_id : null;
+  const cover = await coverInput(body, row.cover_image_id);
   await db().batch([
     db()
       .prepare(
-        `UPDATE articles SET title = ?, description = ?, content_md = ?, sources = ?, revision = ?, status = ?, updated_at = unixepoch() WHERE id = ?`,
+        `UPDATE articles SET title = ?, description = ?, content_md = ?, sources = ?, revision = ?, status = ?, cover_image_id = ?, updated_at = unixepoch() WHERE id = ?`,
       )
-      .bind(input.title, input.description, input.content_md, sources, revision, nextStatus, id),
+      .bind(input.title, input.description, input.content_md, sources, revision, nextStatus, cover, id),
     db()
       .prepare("INSERT INTO article_revisions (article_id, revision, title, description, content_md, author, note) VALUES (?, ?, ?, ?, ?, 'agent', ?)")
       .bind(id, revision, input.title, input.description, input.content_md, typeof body.note === "string" ? body.note.slice(0, 1000) : ""),
@@ -154,6 +167,7 @@ export async function agentUpdateArticle(id: number, body: Record<string, unknow
       ? db().prepare("UPDATE agent_jobs SET status = 'done', updated_at = unixepoch() WHERE id = ?").bind(jobId)
       : db().prepare("UPDATE agent_jobs SET status = 'done', updated_at = unixepoch() WHERE article_id = ? AND kind = 'revise' AND status IN ('pending', 'running')").bind(id),
   ]);
+  await linkImages(id, input.content_md, cover);
   return toArticle(await getRow(id));
 }
 
@@ -172,6 +186,7 @@ export async function adminEditArticle(id: number, body: Record<string, unknown>
       )
       .bind(id, revision, input.title, input.description, input.content_md, userId),
   ]);
+  await linkImages(id, input.content_md, row.cover_image_id);
   return toArticle(await getRow(id));
 }
 
