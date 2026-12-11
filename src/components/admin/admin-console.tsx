@@ -1,0 +1,48 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CommentsPanel } from "./comments-panel";
+import { PhonesPanel } from "./phones-panel";
+import type { Params } from "./shared";
+import { TakedownsPanel } from "./takedowns-panel";
+
+const TABS = ["comments", "takedowns", "phones"] as const;
+type Tab = (typeof TABS)[number];
+
+export function AdminConsole({ initial }: { initial: Params }) {
+  const t = useTranslations("Admin");
+  const [params, setParams] = useState<Params>(initial);
+  const tab: Tab = TABS.find((x) => x === params.tab) ?? "comments";
+
+  const update = useCallback((patch: Params, keepPage = false) => {
+    setParams((prev) => {
+      const next: Params = { ...prev, ...(keepPage ? {} : { page: undefined }), ...patch };
+      return Object.fromEntries(Object.entries(next).filter(([, v]) => v)) as Params;
+    });
+  }, []);
+
+  useEffect(() => {
+    const qs = new URLSearchParams(params as Record<string, string>).toString();
+    const url = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
+    if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, "", url);
+  }, [params]);
+
+  const switchTab = (v: Tab, extra: Params = {}) => setParams({ tab: v === "comments" ? undefined : v, ...extra });
+
+  return (
+    <Tabs value={tab} onValueChange={(v) => switchTab(v as Tab)} className="gap-4">
+      <TabsList className="w-full sm:w-fit">
+        <TabsTrigger value="comments">{t("tabComments")}</TabsTrigger>
+        <TabsTrigger value="takedowns">{t("tabTakedowns")}</TabsTrigger>
+        <TabsTrigger value="phones">{t("tabPhones")}</TabsTrigger>
+      </TabsList>
+      {tab === "comments" && <CommentsPanel key={params.q ?? ""} params={params} update={update} />}
+      {tab === "takedowns" && <TakedownsPanel params={params} update={update} />}
+      {tab === "phones" && (
+        <PhonesPanel params={params} update={update} viewComments={(e164) => switchTab("comments", { status: "all", q: e164 })} />
+      )}
+    </Tabs>
+  );
+}
