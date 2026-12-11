@@ -1,0 +1,67 @@
+:root {
+  color-scheme: light;
+  /* Nền: trang, khối phụ (card), vùng hover/chọn */
+  --bg: #ffffff;
+  --bg-subtle: #f9f9f9;
+  --bg-muted: #f3f3f3;
+  --bg-hover: #ececec;
+  /* Chữ: chính, phụ, mờ */
+  --fg: #0d0d0d;
+  --fg-muted: #5d5d5d;
+  --fg-subtle: #8f8f8f;
+  /* Viền: thường, đậm, viền ô nhập */
+  --border: #ececec;
+  --border-strong: #d9d9d9;
+  --border-input: #e3e3e3;
+  /* Nhấn: nút chính, chữ trên nút chính, vòng focus */
+  --accent: #181818;
+  --accent-fg: #ffffff;
+  --focus-ring: #9b9b9b;
+  /* Trạng thái: lỗi, thành công, cảnh báo, thông tin */
+  --danger: #d92d20;
+  --danger-fg: #ffffff;
+  --success: #12805c;
+  --warning: #b54708;
+  --info: #175cd3;
+  /* Mức nguy hiểm của số: thấp, vừa, cao */
+  --risk-low: #12805c;
+  --risk-medium: #dc6803;
+  --risk-high: #d92d20;
+  /* Code block: nền, chữ */
+  --code-bg: #f6f6f6;
+  --code-fg: #0d0d0d;
+}
+
+.dark {
+  color-scheme: dark;
+  /* Nền: trang, khối phụ (card), vùng hover/chọn */
+  --bg: #111111;
+  --bg-subtle: #191919;
+  --bg-muted: #222222;
+  --bg-hover: #2a2a2a;
+  /* Chữ: chính, phụ, mờ */
+  --fg: #ececec;
+  --fg-muted: #a8a8a8;
+  --fg-subtle: #767676;
+  /* Viền: thường, đậm, viền ô nhập */
+  --border: #262626;
+  --border-strong: #363636;
+  --border-input: #303030;
+  /* Nhấn: nút chính, chữ trên nút chính, vòng focus */
+  --accent: #f4f4f4;
+  --accent-fg: #0d0d0d;
+  --focus-ring: #6b6b6b;
+  /* Trạng thái: lỗi, thành công, cảnh báo, thông tin */
+  --danger: #f97066;
+  --danger-fg: #0d0d0d;
+  --success: #47cd89;
+  --warning: #fdb022;
+  --info: #84adff;
+  /* Mức nguy hiểm của số: thấp, vừa, cao */
+  --risk-low: #47cd89;
+  --risk-medium: #fd853a;
+  --risk-high: #f97066;
+  /* Code block: nền, chữ */
+  --code-bg: #1c1c1c;
+  --code-fg: #ececec;
+}

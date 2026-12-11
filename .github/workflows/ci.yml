@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHECK_ALL: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: file đổi so với main
+        if: github.event_name == 'pull_request'
+        run: |
+          { echo 'CHECK_FILES<<EOF'; git diff --name-only HEAD^1 HEAD; echo EOF; } >>"$GITHUB_ENV"
+      - run: scripts/check.sh lint
+      - run: scripts/check.sh typecheck
+      - run: scripts/check.sh build

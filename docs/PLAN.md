@@ -6,13 +6,13 @@ Website công khai báo cáo số điện thoại spam: thêm số + bình luậ
 
 | Mục | Giá trị |
 |---|---|
-| Framework | Code kiểu Next.js App Router, build bằng **vinext** (Vite plugin của Cloudflare), chạy **Cloudflare Workers** |
+| Framework | Code kiểu Next.js App Router, build bằng **vinext** (Vite plugin của Cloudflare), chạy **Cloudflare Workers**; khởi tạo bằng `create-vinext-app --legacy-wrangler-cloudflare-init` (giữ `wrangler.jsonc`, không dùng `cf`/`cloudflare.config.ts`); metadata luôn nằm trong `<head>` (`htmlLimitedBots: /.*/`) |
 | DB | Cloudflare **D1** (SQLite), migration SQL trong `migrations/` (wrangler d1 migrations) |
 | Email | Cloudflare **Email Service** (binding `send_email`); dev: in OTP ra console |
 | Bot | Cloudflare **Turnstile** (dev dùng test key `1x00000000000000000000AA` / `1x0000000000000000000000000000000AA`) |
 | Domain | Mặc định `spamcheck.mihb.site`, **chỉ khai báo 1 chỗ** (xem "Cấu hình domain"), đổi domain không sửa code |
-| i18n | vi ở gốc `/…`, en ở `/en/…`; chuỗi UI trong `messages/{vi,en}.json`; next-intl nếu chạy được trên vinext, không thì tự viết helper gọn |
-| UI | shadcn/ui + Tailwind v4, phong cách https://developers.openai.com/ (sidebar/topbar tối giản, chữ sạch, nhiều khoảng trắng, code block), 3 theme system/dark/light |
+| i18n | vi ở gốc `/…`, en ở `/en/…`; chuỗi UI trong `messages/{vi,en}.json`; **next-intl 4** (vinext hỗ trợ chính thức, tự nhận `src/i18n/request.ts`; `localePrefix: as-needed`, `localeDetection: false`, route `src/app/[locale]`, middleware `src/proxy.ts`) |
+| UI | shadcn/ui (base-ui, style base-nova) + Tailwind v4, phong cách https://developers.openai.com/ (sidebar/topbar tối giản, chữ sạch, nhiều khoảng trắng, code block), 3 theme system/dark/light qua **next-themes** (script chống nháy, lưu localStorage) |
 | Màu | Mọi màu là CSS variable trong **một file** `src/styles/tokens.css` (light + dark), đặt tên theo vai trò (`--bg`, `--fg-muted`, `--border`, `--accent`, `--danger`, `--risk-high`…), map vào theme shadcn; component không dùng mã màu cứng |
 | Số điện thoại | libphonenumber-js, lưu E.164, mặc định VN; URL `/02020909801` (VN, dạng quốc gia) và `/+14155550123` (nước ngoài); trang liệt kê các biến thể (`0202 090 9801`, `+84 202 090 9801`, `84202…`) |
 | Đăng ẩn danh | Không cần đăng nhập; bắt buộc username (nhớ ở localStorage); Turnstile + rate limit IP; lưu footprint: IP, user agent, trình duyệt + version, OS, device id (UUID localStorage), `cf-ipcountry` — chỉ admin xem |
@@ -45,14 +45,14 @@ scripts/ship.sh issue "[bug] …" "type:bug,area:…,P2" "<mô tả>"
 ## Việc cần làm
 
 ### P0 — Khung repo (tuần tự, làm trước)
-- [ ] Khởi tạo app vinext (App Router, TypeScript, pnpm), `wrangler.jsonc` (D1 binding `DB`, `send_email` binding, vars), chạy được `pnpm dev` local với D1 local
-- [ ] Tailwind v4 + shadcn/ui; `src/styles/tokens.css` (light/dark) theo phong cách developers.openai.com; theme switcher system/dark/light (không nháy khi tải)
-- [ ] i18n vi/en: middleware/route `/en`, `messages/{vi,en}.json`, nút đổi ngôn ngữ, `<html lang>`
-- [ ] Layout chung: header (logo, ô tìm số, đổi ngôn ngữ, đổi theme), footer (giới thiệu, yêu cầu gỡ số, điều khoản)
-- [ ] `siteUrl()` + `SITE_URL` 1 chỗ như mục "Cấu hình domain"
-- [ ] Migration D1 đầu tiên: `phones`, `comments`, `comment_votes`, `comment_reports`, `takedown_requests`, `users`, `sessions`, `email_otps`, `api_keys`, `rate_limits`
-- [ ] `scripts/ship.sh`, `scripts/check.sh`, `.github/workflows/ci.yml` (port từ `~/ochat/scripts/*`, `~/ochat/.github/workflows/ci.yml`), tạo label trên GitHub
-- [ ] `CLAUDE.md` (+ `AGENTS.md` symlink), `README.md`, `docs/getting_started.md` ngắn; route `/healthz`
+- [x] Khởi tạo app vinext (App Router, TypeScript, pnpm), `wrangler.jsonc` (D1 binding `DB`, `send_email` binding, vars), chạy được `pnpm dev` local với D1 local
+- [x] Tailwind v4 + shadcn/ui; `src/styles/tokens.css` (light/dark) theo phong cách developers.openai.com; theme switcher system/dark/light (không nháy khi tải)
+- [x] i18n vi/en: middleware/route `/en`, `messages/{vi,en}.json`, nút đổi ngôn ngữ, `<html lang>`
+- [x] Layout chung: header (logo, ô tìm số, đổi ngôn ngữ, đổi theme), footer (giới thiệu, yêu cầu gỡ số, điều khoản)
+- [x] `siteUrl()` + `SITE_URL` 1 chỗ như mục "Cấu hình domain"
+- [x] Migration D1 đầu tiên: `phones`, `comments`, `comment_votes`, `comment_reports`, `takedown_requests`, `users`, `sessions`, `email_otps`, `api_keys`, `rate_limits`
+- [x] `scripts/ship.sh`, `scripts/check.sh`, `.github/workflows/ci.yml` (port từ `~/ochat/scripts/*`, `~/ochat/.github/workflows/ci.yml`), tạo label trên GitHub
+- [x] `CLAUDE.md` (+ `AGENTS.md` symlink), `README.md`, `docs/getting_started.md` ngắn; route `/healthz`
 
 ### P1 — Số điện thoại, bình luận, SEO (area: phone, comment, seo)
 - [ ] `src/lib/phone.ts`: parse/chuẩn hoá E.164, slug URL, các biến thể, nhà mạng VN theo đầu số
@@ -84,3 +84,4 @@ scripts/ship.sh issue "[bug] …" "type:bug,area:…,P2" "<mô tả>"
 ## Tiến độ
 
 - 11/12: chốt spec, tạo repo, bắt đầu P0
+- 11/12: xong P0 — khung vinext + shadcn + next-intl + next-themes, D1 `0001_init.sql`, `scripts/{ship,check}.sh`, CI ubuntu-latest
