@@ -799,7 +799,8 @@
         "chosen": "Chosen",
         "sessionStatus": "Status",
         "openArticle": "Open article"
-      }
+      },
+      "cover": "Cover image"
     }
   },
   "Articles": {

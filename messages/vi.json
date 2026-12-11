@@ -799,7 +799,8 @@
         "chosen": "Đã chọn",
         "sessionStatus": "Trạng thái",
         "openArticle": "Mở bài"
-      }
+      },
+      "cover": "Ảnh bìa"
     }
   },
   "Articles": {

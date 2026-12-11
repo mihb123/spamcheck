@@ -13,6 +13,7 @@ Nguồn chuẩn: `migrations/*.sql` (wrangler d1 migrations, bảng theo dõi `d
 | `0008_anon_name.sql` | cột `users.anon_name` + unique index `idx_users_anon_name`; gán mã cho user đã có bình luận ẩn danh và ghi vào `comments.username` |
 | `0009_seo.sql` | `seo_snapshots`, `seo_crawls`, `settings` |
 | `0010_articles.sql` | `articles`, `article_revisions`, `article_comments`, `writer_sessions`, `writer_topics`, `agent_jobs` |
+| `0011_article_images.sql` | `article_images`, cột `articles.cover_image_id` |
 
 ## Quy ước chung
 
@@ -132,6 +133,7 @@ Luồng: [feature/writer-agent.md](feature/writer-agent.md).
 | `article_comments` | `quote` = đoạn admin bôi đen (NULL = comment chung), `revision` lúc comment; `status` `open` → `sent` (đã gửi agent) → `resolved` (agent nộp bản mới) |
 | `writer_sessions` | khoá `day`; `session_id` UUID của session Claude trong ngày, `topics` JSON 3 đề xuất, `chosen` 1-based, `article_id`, `status` `proposed` · `writing` · `done` · `failed` |
 | `writer_topics` | chủ đề admin đặt; `queued` → `used` khi agent đưa vào đề xuất |
+| `article_images` | ảnh agent upload: `data` BLOB (≤ 1,5 MB), `mime` jpeg/png/webp, `alt`, `source_url`, `image_url`, `author`, `license`, `license_url`; `article_id` gắn khi bài chứa `/img/a/<id>` hoặc dùng làm bìa (`articles.cover_image_id`) |
 | `agent_jobs` | `kind` `revise` · `translate`; `payload` JSON (comment gửi kèm); `status` `pending` · `running` · `done` · `failed`, `error` |
 
 ## Phía client

@@ -106,6 +106,19 @@ function runClaude(args, prompt, extraEnv = {}) {
   });
 }
 
+const IMAGE_LICENSES = ["CC0", "Public domain", "CC BY", "CC BY-SA", "CC BY-ND", "Pexels", "Unsplash", "Pixabay", "Freepik", "StockSnap", "Burst", "Kaboompics"];
+const MAX_IMAGE_BYTES = 1_500_000;
+
+function flags(args) {
+  const out = {};
+  for (let i = 0; i < args.length; i++) {
+    if (!args[i].startsWith("--")) continue;
+    const key = args[i].slice(2);
+    out[key] = args[i + 1] && !args[i + 1].startsWith("--") ? args[++i] : true;
+  }
+  return out;
+}
+
 function parseFrontmatter(raw) {
   const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!m) die("file .md phải có frontmatter --- ... ---");
@@ -165,6 +178,7 @@ const cmds = {
       locale: meta.locale === "en" ? "en" : "vi",
       session_day: meta.session_day || env.WRITER_DAY || state().day,
       ...(meta.slug ? { slug: meta.slug } : {}),
+      ...(meta.cover_image_id ? { cover_image_id: Number(meta.cover_image_id) } : {}),
       ...(meta.parent_id ? { parent_id: Number(meta.parent_id) } : {}),
       ...(jobId ? { job_id: jobId } : {}),
     };
@@ -172,6 +186,34 @@ const cmds = {
       ? await api("PUT", `/articles/${Number(meta.article_id)}`, payload)
       : await api("POST", "/articles", payload);
     console.log(JSON.stringify({ id: article.id, slug: article.slug, revision: article.revision, status: article.status, admin: adminLink(article.id) }));
+  },
+
+  async image(...args) {
+    const f = flags(args);
+    if (!f.url || !f.source || !f.license || !f["license-url"] || !f.alt) {
+      die(`dùng: spamcheck-writer image --url <link ảnh trực tiếp> --source <trang chứa ảnh> --license <${IMAGE_LICENSES.join("|")}> --license-url <trang ghi giấy phép> --author "<tác giả>" --alt "<mô tả ảnh>"`);
+    }
+    if (!IMAGE_LICENSES.includes(f.license)) die(`chỉ nhận ảnh có giấy phép dùng lại: ${IMAGE_LICENSES.join(", ")}. Ảnh báo chí/không rõ giấy phép thì bỏ, tìm ảnh khác`);
+    const res = await fetch(f.url, { headers: { "user-agent": "spamcheck-writer/1.0 (+https://spamcheck.mihb.site)" }, signal: AbortSignal.timeout(30000) });
+    if (!res.ok) die(`tải ảnh lỗi HTTP ${res.status}`);
+    const type = res.headers.get("content-type") ?? "";
+    if (!/^image\/(jpeg|png|webp)/.test(type)) die(`không phải ảnh JPEG/PNG/WebP (${type})`);
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.byteLength > MAX_IMAGE_BYTES) die(`ảnh ${Math.round(buf.byteLength / 1024)} KB > 1500 KB: dùng bản thumbnail (Wikimedia: link /thumb/…/1200px-…, Pexels/Unsplash: ?w=1200)`);
+    const dir = join(WORK, "images");
+    mkdirSync(dir, { recursive: true });
+    const local = join(dir, `${Date.now()}.${type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg"}`);
+    writeFileSync(local, buf);
+    const img = await api("POST", "/images", {
+      data_base64: buf.toString("base64"),
+      alt: String(f.alt),
+      source_url: String(f.source),
+      image_url: String(f.url),
+      license: String(f.license),
+      license_url: String(f["license-url"]),
+      author: f.author === true || !f.author ? "" : String(f.author),
+    });
+    console.log(JSON.stringify({ id: img.id, markdown: img.markdown, cover_frontmatter: `cover_image_id: ${img.id}`, file: local }));
   },
 
   async article(id) {
@@ -339,7 +381,7 @@ function git(args) {
 
 const [cmd, ...args] = process.argv.slice(2);
 if (!cmds[cmd]) {
-  console.error("spamcheck-writer <context|propose|submit|article|jobs|feedback|daily|pick|autopick|job|improve|server>");
+  console.error("spamcheck-writer <context|propose|image|submit|article|jobs|feedback|daily|pick|autopick|job|improve|server>");
   process.exit(1);
 }
 await cmds[cmd](...args).catch((err) => die(err.message));

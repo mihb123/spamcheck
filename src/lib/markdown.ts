@@ -10,14 +10,18 @@ function safeHref(href: string): string | null {
   return null;
 }
 
-export function renderMarkdown(md: string, origin: string): string {
+export function renderMarkdown(md: string, origin: string, credits: Map<number, string> = new Map()): string {
   const marked = new Marked({
     gfm: true,
     renderer: {
       html: () => "",
-      image: ({ href, text }: Tokens.Image) => {
+      image: ({ href, text, title }: Tokens.Image) => {
         const src = safeHref(href);
-        return src ? `<img src="${esc(src)}" alt="${esc(text)}" loading="lazy">` : "";
+        if (!src) return "";
+        const id = Number(src.match(/^\/img\/a\/(\d+)\./)?.[1]);
+        const caption = [title, credits.get(id)].filter(Boolean).join(" · ");
+        const img = `<img src="${esc(src)}" alt="${esc(text)}" loading="lazy">`;
+        return caption ? `<figure>${img}<figcaption>${esc(caption)}</figcaption></figure>` : img;
       },
       link(token: Tokens.Link) {
         const inner = this.parser.parseInline(token.tokens);
