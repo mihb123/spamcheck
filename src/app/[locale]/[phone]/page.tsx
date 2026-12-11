@@ -6,6 +6,7 @@ import { cache } from "react";
 import { CommentForm } from "@/components/comment-form";
 import { JsonLd } from "@/components/json-ld";
 import { Pagination } from "@/components/pagination";
+import { ReportButton } from "@/components/report-button";
 import { RISK_TEXT, RiskBadge } from "@/components/risk-badge";
 import { VoteButtons } from "@/components/vote-buttons";
 import { Link, getPathname } from "@/i18n/navigation";
@@ -320,7 +321,10 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
                   </time>
                 </div>
                 <p className="text-[0.95rem] leading-relaxed break-words whitespace-pre-line">{c.content}</p>
-                <VoteButtons id={c.id} helpful={c.helpful_count} unhelpful={c.unhelpful_count} />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <VoteButtons id={c.id} helpful={c.helpful_count} unhelpful={c.unhelpful_count} />
+                  <ReportButton id={c.id} siteKey={env.TURNSTILE_SITE_KEY} />
+                </div>
               </li>
             ))}
           </ol>
@@ -335,6 +339,12 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
         </div>
         <CommentForm phone={phone.slug} siteKey={env.TURNSTILE_SITE_KEY} />
       </section>
+
+      <p className="text-sm text-muted-foreground">
+        <Link href={{ pathname: "/yeu-cau-go-so", query: { so: phone.slug } }} rel="nofollow" className="underline underline-offset-4 hover:text-foreground">
+          {t("ownerLink")}
+        </Link>
+      </p>
     </article>
   );
 }

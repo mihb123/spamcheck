@@ -1,85 +1,34 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
 import { CATEGORIES, type Category } from "@/lib/categories";
+import { useTurnstile } from "@/lib/client/turnstile";
 import { useMe } from "@/lib/client/use-me";
 import { deviceId, readStored, writeStored } from "@/lib/device";
 import { cn } from "@/lib/utils";
 
 const USERNAME_KEY = "spamcheck:username";
-const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-
-type Turnstile = {
-  render: (el: HTMLElement, opts: Record<string, unknown>) => string;
-  reset: (id: string) => void;
-};
-
-declare global {
-  interface Window {
-    turnstile?: Turnstile;
-  }
-}
-
-let turnstileLoading: Promise<Turnstile> | null = null;
-
-function loadTurnstile(): Promise<Turnstile> {
-  if (window.turnstile) return Promise.resolve(window.turnstile);
-  turnstileLoading ??= new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = TURNSTILE_SRC;
-    s.async = true;
-    s.addEventListener("load", () => (window.turnstile ? resolve(window.turnstile) : reject(new Error("turnstile"))));
-    s.addEventListener("error", () => {
-      turnstileLoading = null;
-      reject(new Error("turnstile"));
-    });
-    document.head.appendChild(s);
-  });
-  return turnstileLoading;
-}
 
 export function CommentForm({ phone, siteKey }: { phone: string; siteKey: string }) {
   const t = useTranslations("Comment");
   const tc = useTranslations("Category");
-  const locale = useLocale();
   const router = useRouter();
-  const widgetRef = useRef<HTMLDivElement>(null);
-  const widgetId = useRef<string | null>(null);
   const [username, setUsername] = useState("");
   const [category, setCategory] = useState<Category | "">("");
   const [content, setContent] = useState("");
-  const [token, setToken] = useState("");
   const [started, setStarted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const me = useMe();
   const account = me.status === "user" ? me.user : null;
-
-  useEffect(() => {
-    if (!started) return;
-    let cancelled = false;
-    loadTurnstile()
-      .then((ts) => {
-        if (cancelled || !widgetRef.current || widgetId.current) return;
-        widgetId.current = ts.render(widgetRef.current, {
-          sitekey: siteKey,
-          language: locale,
-          callback: (v: string) => setToken(v),
-          "expired-callback": () => setToken(""),
-          "error-callback": () => setToken(""),
-        });
-      })
-      .catch(() => setMessage({ ok: false, text: t("errors.captcha_failed") }));
-    return () => {
-      cancelled = true;
-    };
-  }, [started, siteKey, locale, t]);
+  const turnstile = useTurnstile(siteKey);
+  const { token } = turnstile;
 
   function start() {
     if (started) return;
@@ -110,8 +59,7 @@ export function CommentForm({ phone, siteKey }: { phone: string; siteKey: string
       setMessage({ ok: true, text: t("success") });
       router.refresh();
     } finally {
-      setToken("");
-      if (widgetId.current) window.turnstile?.reset(widgetId.current);
+      turnstile.reset();
       setBusy(false);
     }
   }
@@ -176,13 +124,13 @@ export function CommentForm({ phone, siteKey }: { phone: string; siteKey: string
         />
         <p className="text-xs text-muted-foreground">{t("contentHint")}</p>
       </div>
-      <div ref={widgetRef} className={cn(started ? "min-h-[65px]" : "hidden")} />
+      {started && <div ref={turnstile.ref} className="min-h-[65px]" />}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button type="submit" size="lg" disabled={busy || !token} className="h-10 px-5">
           {busy ? t("submitting") : t("submit")}
         </Button>
         <p aria-live="polite" className={cn("text-sm", message ? (message.ok ? "text-success" : "text-destructive") : "text-muted-foreground")}>
-          {message?.text ?? (started && !token ? t("verifying") : null)}
+          {message?.text ?? (turnstile.failed ? t("errors.captcha_failed") : started && !token ? t("verifying") : null)}
         </p>
       </div>
     </form>

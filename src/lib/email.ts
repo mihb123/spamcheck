@@ -13,17 +13,23 @@ function isLocalSite(host: string): boolean {
   return host === "localhost" || host.startsWith("127.") || host === "[::1]";
 }
 
-export async function sendOtpEmail(to: string, code: string, locale: Locale, minutes: number): Promise<void> {
+export async function sendOtpEmail(
+  to: string,
+  code: string,
+  locale: Locale,
+  minutes: number,
+  kind: "account" | "takedown" = "account",
+): Promise<void> {
   const host = new URL(siteUrl()).hostname;
   if (isLocalSite(host) || !env.EMAIL) {
-    console.log(`[otp] ${to}: ${code}`);
+    console.log(`[otp${kind === "takedown" ? ":takedown" : ""}] ${to}: ${code}`);
     return;
   }
   const t = createTranslator({ locale, messages: locale === "en" ? en : vi, namespace: "Email" });
   await env.EMAIL.send({
     from: { name: "spamcheck", email: `noreply@${host}` },
     to,
-    subject: t("otpSubject", { code }),
-    text: t("otpBody", { code, minutes, site: siteUrl() }),
+    subject: t(kind === "takedown" ? "takedownSubject" : "otpSubject", { code }),
+    text: t(kind === "takedown" ? "takedownBody" : "otpBody", { code, minutes, site: siteUrl() }),
   });
 }
