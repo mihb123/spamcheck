@@ -13,7 +13,7 @@ Người tìm một số trên Google thấy trang SpamCheck với tiêu đề n
 - JSON-LD: `WebSite` (site name, không còn `SearchAction` vì Google đã bỏ sitelinks search box) ở trang chủ; `WebPage` + `Comment` + `BreadcrumbList` ở trang số.
 - Ảnh OG động 1200×630 theo số; trang khác dùng ảnh chung `/og/site.png` (layout đặt `openGraph` + `twitter` mặc định, trang số/bài viết tự ghi đè).
 - Worker redirect 308 mọi request `http://` sang `https://` (trừ localhost).
-- `robots.txt`, sitemap index chia khối.
+- `robots.txt`, sitemap index chia khối. Cloudflare (zone `mihb.site`) chèn khối Managed robots.txt chặn bot huấn luyện, trong đó có `Google-Extended`; `robots.ts` khai báo lại `Google-Extended` chung nhóm với `*` (`Allow: /`) để Google gộp nhóm và chọn luật ít hạn chế hơn → Gemini app được dùng nội dung. GPTBot/ClaudeBot vẫn chặn (không ảnh hưởng việc xuất hiện trong ChatGPT/Claude search).
 - Cache edge qua header `Cache-Control`.
 - Tab **SEO** trong `/admin`: số liệu SEO thật theo ngày, so với baseline admin tự chọn (mục [Quản lý SEO trong admin](#quản-lý-seo-trong-admin)).
 
