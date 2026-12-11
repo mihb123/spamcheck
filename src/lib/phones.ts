@@ -1,4 +1,3 @@
-import type { Category } from "@/lib/categories";
 import { db } from "@/lib/db";
 
 export type PhoneRow = {
@@ -11,7 +10,7 @@ export type PhoneRow = {
   comment_count: number;
   report_count: number;
   risk_score: number;
-  top_category: Category | null;
+  top_category: string | null;
   category_counts: string;
   first_reported_at: number | null;
   last_reported_at: number | null;
@@ -21,11 +20,13 @@ export type PhoneRow = {
 export type CommentRow = {
   id: number;
   username: string;
-  category: Category;
+  category: string;
+  category_detail: string | null;
   content: string;
   helpful_count: number;
   unhelpful_count: number;
   created_at: number;
+  avatar_url: string | null;
 };
 
 export type CommentSort = "helpful" | "new";
@@ -52,7 +53,8 @@ export async function listComments(phoneId: number, sort: CommentSort, page: num
   const order = sort === "new" ? "created_at DESC, id DESC" : "helpful_count DESC, created_at DESC, id DESC";
   const { results } = await db()
     .prepare(
-      `SELECT id, username, category, content, helpful_count, unhelpful_count, created_at FROM comments
+      `SELECT id, username, category, category_detail, content, helpful_count, unhelpful_count, created_at,
+         (SELECT u.avatar_url FROM users u WHERE u.id = comments.user_id AND comments.is_anonymous = 0) AS avatar_url FROM comments
        WHERE phone_id = ? AND status = 'visible' ORDER BY ${order} LIMIT ? OFFSET ?`,
     )
     .bind(phoneId, COMMENTS_PER_PAGE + 1, (page - 1) * COMMENTS_PER_PAGE)
@@ -63,7 +65,7 @@ export async function listComments(phoneId: number, sort: CommentSort, page: num
 export type PhoneFilter =
   | { kind: "latest" }
   | { kind: "most" }
-  | { kind: "category"; category: Category }
+  | { kind: "category"; category: string }
   | { kind: "prefix"; prefix: string };
 
 export async function listPhones(filter: PhoneFilter, page: number, perPage = PHONES_PER_PAGE): Promise<Paged<PhoneRow>> {

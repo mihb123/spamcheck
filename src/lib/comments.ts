@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
-import { CATEGORY_WEIGHTS, isCategory, type Category } from "@/lib/categories";
+import { getCatalog } from "@/lib/call-types";
+import { DETAIL_MAX, DETAIL_MIN, isSafe, sortedCategories, typeIndex, typeWeight } from "@/lib/categories";
 import type { ClientInfo } from "@/lib/client-info";
 import { db } from "@/lib/db";
 import { parsePhone, phoneFromE164, type Phone } from "@/lib/phone";
@@ -8,12 +9,14 @@ export type CommentInput = {
   phone: Phone;
   username: string;
   category: string;
+  categoryDetail?: unknown;
   content: string;
   userId?: number | null;
   apiKeyId?: number | null;
+  anonymous?: boolean;
 };
 
-export type CommentError = "invalid_username" | "invalid_content" | "invalid_category" | "phone_locked";
+export type CommentError = "invalid_username" | "invalid_content" | "invalid_category" | "invalid_detail" | "phone_locked";
 
 export type CreateCommentResult = { ok: true; commentId: number; phoneId: number } | { ok: false; error: CommentError };
 
@@ -56,35 +59,35 @@ export async function refreshPhoneStats(phoneId: number): Promise<void> {
        FROM comments WHERE phone_id = ? AND status = 'visible' GROUP BY category`,
     )
     .bind(phoneId)
-    .all<{ category: Category; n: number; m: number; first_at: number; last_at: number }>();
+    .all<{ category: string; n: number; m: number; first_at: number; last_at: number }>();
+  const index = typeIndex(await getCatalog());
   let total = 0;
+  let safe = 0;
   let weighted = 0;
   let mass = 0;
   let first: number | null = null;
   let last: number | null = null;
-  const counts: Partial<Record<Category, number>> = {};
+  const counts: Record<string, number> = {};
   for (const r of results) {
-    if (!isCategory(r.category)) continue;
     counts[r.category] = r.n;
     total += r.n;
-    weighted += CATEGORY_WEIGHTS[r.category] * r.m;
+    if (isSafe(index, r.category)) safe += r.n;
+    weighted += typeWeight(index, r.category) * r.m;
     mass += r.m;
     first = first === null ? r.first_at : Math.min(first, r.first_at);
     last = last === null ? r.last_at : Math.max(last, r.last_at);
   }
   const severity = mass > 0 ? weighted / mass : 0;
   const risk = total ? Math.min(100, Math.round(100 * severity * (0.4 + 0.6 * (1 - Math.exp(-total / 5))))) : 0;
-  const bad = (Object.entries(counts) as [Category, number][])
-    .filter(([c]) => c !== "safe")
-    .toSorted((a, b) => b[1] - a[1] || CATEGORY_WEIGHTS[b[0]] - CATEGORY_WEIGHTS[a[0]]);
-  const top: Category | null = bad[0]?.[0] ?? (counts.safe ? "safe" : null);
+  const sorted = sortedCategories(counts, index);
+  const top = (sorted.find(([c]) => !isSafe(index, c)) ?? sorted[0])?.[0] ?? null;
   await db()
     .prepare(
       `UPDATE phones SET comment_count = ?2, report_count = ?3, risk_score = ?4, top_category = ?5,
          category_counts = ?6, first_reported_at = ?7, last_reported_at = ?8, updated_at = unixepoch()
        WHERE id = ?1`,
     )
-    .bind(phoneId, total, total - (counts.safe ?? 0), risk, top, JSON.stringify(counts), first, last)
+    .bind(phoneId, total, total - safe, risk, top, JSON.stringify(counts), first, last)
     .run();
 }
 
@@ -99,11 +102,18 @@ export function purgePhoneCache(slug: string): void {
 
 export async function createComment(input: CommentInput, client: ClientInfo): Promise<CreateCommentResult> {
   const { phone } = input;
-  const username = maskContacts(cleanText(input.username, 40).replace(/\s+/g, " "));
-  if (username.length < 2 || username.length > 40) return { ok: false, error: "invalid_username" };
+  const anonymous = !!input.anonymous && !!input.userId;
+  const username = anonymous ? "" : maskContacts(cleanText(input.username, 40).replace(/\s+/g, " "));
+  if (!anonymous && (username.length < 2 || username.length > 40)) return { ok: false, error: "invalid_username" };
   const content = maskContacts(cleanText(input.content, 2000), phone.e164);
   if (content.length < 5 || content.length > 2000) return { ok: false, error: "invalid_content" };
-  if (!isCategory(input.category)) return { ok: false, error: "invalid_category" };
+  const type = (await getCatalog()).types.find((t) => t.key === input.category && t.active);
+  if (!type) return { ok: false, error: "invalid_category" };
+  let detail: string | null = null;
+  if (type.needs_detail) {
+    detail = maskContacts(cleanText(input.categoryDetail, DETAIL_MAX).replace(/\s+/g, " "), phone.e164);
+    if (detail.length < DETAIL_MIN || detail.length > DETAIL_MAX) return { ok: false, error: "invalid_detail" };
+  }
 
   const row = await db()
     .prepare(
@@ -119,8 +129,8 @@ export async function createComment(input: CommentInput, client: ClientInfo): Pr
   const inserted = await db()
     .prepare(
       `INSERT INTO comments (phone_id, user_id, api_key_id, username, category, content, footprint, ip, user_agent,
-         browser, browser_version, os, device_id, country)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14) RETURNING id`,
+         browser, browser_version, os, device_id, country, category_detail, is_anonymous)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16) RETURNING id`,
     )
     .bind(
       row.id,
@@ -137,6 +147,8 @@ export async function createComment(input: CommentInput, client: ClientInfo): Pr
       client.os,
       client.deviceId,
       client.country,
+      detail,
+      anonymous ? 1 : 0,
     )
     .first<{ id: number }>();
   if (!inserted) throw new Error("comment insert failed");

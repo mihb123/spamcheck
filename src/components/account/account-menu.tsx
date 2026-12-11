@@ -2,6 +2,7 @@
 
 import { CircleUserIcon, KeyRoundIcon, LockKeyholeIcon, LogInIcon, LogOutIcon, MailCheckIcon, ShieldCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -36,7 +37,16 @@ export function AccountMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="ghost" size="sm" aria-label={t("menu")} />}>
-        <CircleUserIcon data-icon="inline-start" />
+        {user.avatar_url ? (
+          <Avatar size="sm" data-icon="inline-start">
+            <AvatarImage src={user.avatar_url} alt="" referrerPolicy="no-referrer" />
+            <AvatarFallback>
+              <CircleUserIcon className="size-4" />
+            </AvatarFallback>
+          </Avatar>
+        ) : (
+          <CircleUserIcon data-icon="inline-start" />
+        )}
         <span className="hidden max-w-28 truncate sm:inline">{user.display_name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">

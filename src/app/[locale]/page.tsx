@@ -5,7 +5,8 @@ import { PhoneList } from "@/components/phone-list";
 import { PhoneSearch } from "@/components/phone-search";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { CATEGORIES, CATEGORY_SLUGS } from "@/lib/categories";
+import { getCatalog } from "@/lib/call-types";
+import { localName } from "@/lib/categories";
 import { listPhones } from "@/lib/phones";
 import { alternates, localeUrl } from "@/lib/site";
 
@@ -18,9 +19,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Home");
-  const tc = await getTranslations("Category");
   const tm = await getTranslations("Metadata");
-  const [latest, most] = await Promise.all([listPhones({ kind: "latest" }, 1, 10), listPhones({ kind: "most" }, 1, 10)]);
+  const [latest, most, catalog] = await Promise.all([
+    listPhones({ kind: "latest" }, 1, 10),
+    listPhones({ kind: "most" }, 1, 10),
+    getCatalog(),
+  ]);
+  const groups = catalog.groups
+    .map((g) => ({ ...g, types: catalog.types.filter((c) => c.active && c.group_id === g.id) }))
+    .filter((g) => g.types.length > 0);
   const home = localeUrl("/", locale);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -65,18 +72,25 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
         ))}
         <section className="flex flex-col gap-4">
           <h2 className="text-xl font-semibold tracking-tight">{t("categories")}</h2>
-          <ul className="flex flex-wrap gap-2">
-            {CATEGORIES.map((c) => (
-              <li key={c}>
-                <Link
-                  href={`/loai/${CATEGORY_SLUGS[c]}`}
-                  className="inline-flex h-9 items-center rounded-full border px-3.5 text-sm transition-colors hover:bg-muted"
-                >
-                  {tc(c)}
-                </Link>
-              </li>
+          <div className="flex flex-col gap-4">
+            {groups.map((g) => (
+              <div key={g.id} className="flex flex-col gap-2">
+                {groups.length > 1 && <h3 className="text-sm text-muted-foreground">{localName(g, locale)}</h3>}
+                <ul className="flex flex-wrap gap-2">
+                  {g.types.map((c) => (
+                    <li key={c.key}>
+                      <Link
+                        href={`/loai/${c.slug}`}
+                        className="inline-flex h-9 items-center rounded-full border px-3.5 text-sm transition-colors hover:bg-muted"
+                      >
+                        {localName(c, locale)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </section>
       </div>
     </>

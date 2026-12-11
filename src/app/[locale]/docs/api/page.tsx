@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { CATEGORIES } from "@/lib/categories";
+import { getCatalog } from "@/lib/call-types";
 import { alternates, siteUrl } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
@@ -33,6 +33,7 @@ export default async function ApiDocsPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("ApiDocs");
+  const catalog = await getCatalog();
   const base = siteUrl("/api/v1");
   const phone = "02020909801";
   const getExample = `curl ${base}/phones/${phone} \\
@@ -60,6 +61,7 @@ export default async function ApiDocsPage({ params }: { params: Promise<{ locale
         "id": 42,
         "username": "Minh",
         "category": "scam",
+        "category_detail": null,
         "content": "...",
         "helpful_count": 5,
         "unhelpful_count": 0,
@@ -116,7 +118,7 @@ export default async function ApiDocsPage({ params }: { params: Promise<{ locale
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold tracking-tight">{t("postCommentTitle")}</h2>
         <Endpoint method="POST" path="/api/v1/phones/{phone}/comments" />
-        <p className="text-muted-foreground">{t("postCommentBody", { categories: CATEGORIES.join(", ") })}</p>
+        <p className="text-muted-foreground">{t("postCommentBody", { categories: catalog.types.filter((c) => c.active).map((c) => c.key).join(", "), detail: catalog.types.filter((c) => c.active && c.needs_detail).map((c) => c.key).join(", ") || "-" })}</p>
         <Code>{postExample}</Code>
         <h3 className="text-sm font-medium">{t("response")} (201)</h3>
         <Code>{postResponse}</Code>

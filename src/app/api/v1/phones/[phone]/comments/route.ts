@@ -12,7 +12,8 @@ export const dynamic = "force-dynamic";
 const MESSAGES = {
   invalid_username: "Account display name is not allowed",
   invalid_content: "content must be 5-2000 characters",
-  invalid_category: "Unknown category",
+  invalid_category: "Unknown or inactive category",
+  invalid_detail: "category_detail must be 2-80 characters for this category",
   phone_locked: "This number no longer accepts comments",
 } as const;
 
@@ -27,6 +28,7 @@ export const POST = route<{ params: Promise<{ phone: string }> }>(async (req, { 
       phone,
       username: user.displayName,
       category: str(body, "category"),
+      categoryDetail: body.category_detail,
       content: typeof body.content === "string" ? body.content : "",
       userId: user.id,
       apiKeyId,

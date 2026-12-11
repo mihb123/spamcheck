@@ -8,10 +8,11 @@ Cộng đồng tự ẩn được bình luận sai/xúc phạm mà không cần 
 
 - Nút "Báo sai" (cờ) trên mỗi bình luận: lý do tuỳ chọn, Turnstile; đủ ngưỡng thì bình luận tự chuyển `hidden_pending`.
 - `/yeu-cau-go-so` (`?so=<số>` điền sẵn, link "Bạn là chủ số này?" ở trang số): số + email + lý do + Turnstile → OTP email → yêu cầu chờ duyệt.
-- `/admin` (chỉ admin) 3 tab:
+- `/admin` (chỉ admin) 4 tab (màn hẹp chỉ hiện icon):
   - **Bình luận**: hàng chờ (bị ẩn chờ duyệt + đang hiện có báo cáo), lọc theo trạng thái/footprint/IP, tìm theo số hoặc nội dung; xem footprint, số bình luận cùng footprint/IP, danh sách báo cáo; hiện/ẩn/xoá hàng loạt (≤ 100).
   - **Yêu cầu gỡ**: lọc trạng thái, tìm theo số/email; duyệt (số → `takedown`) hoặc từ chối, kèm ghi chú.
   - **Số**: lọc số bị khoá/gỡ, tìm số; đổi trạng thái `active` / `locked` / `takedown`.
+  - **Loại cuộc gọi**: một bảng gom theo nhóm; thêm/sửa/xoá nhóm (chỉ xoá nhóm rỗng), thêm/sửa loại (tên vi/en, nhóm, slug, mức nguy hiểm 0–1, bắt buộc chi tiết, đang dùng, thứ tự). Loại không xoá, chỉ tắt "Đang dùng".
 - Số `locked`/`takedown` → trang 410, bỏ khỏi danh sách/sitemap, không nhận bình luận ([phone-numbers.md](phone-numbers.md)).
 
 ## Code map
@@ -21,7 +22,8 @@ Backend:
 - `src/lib/admin.ts` — `listAdminComments`, `listCommentReports`, `moderateComments`, `listTakedowns`, `reviewTakedown`, `listAdminPhones`, `setPhoneStatus`, `pageParams` (25/50/100 mỗi trang).
 - `src/app/api/comments/[id]/report/route.ts` — báo sai (form web).
 - `src/app/api/takedown/route.ts`, `src/app/api/takedown/verify/route.ts` — gửi yêu cầu, xác nhận OTP.
-- `src/app/api/v1/admin/{comments,comments/[id]/reports,takedowns,takedowns/[id],phones,phones/[phone]}/route.ts` — API admin, `authenticateAdmin`.
+- `src/app/api/v1/admin/{comments,comments/[id]/reports,takedowns,takedowns/[id],phones,phones/[phone],call-types,call-types/[key],call-groups,call-groups/[id]}/route.ts` — API admin, `authenticateAdmin`.
+- `src/lib/call-types.ts` — `getCatalog`, `createGroup`/`updateGroup`/`deleteGroup`, `createType`/`updateType`, `catalogError`.
 - `src/lib/email.ts` — `sendOtpEmail(..., "takedown")`, email HTML + text, chuỗi riêng `Email.takedown{Subject,Title,Intro,Ignore}`.
 - `migrations/0003_moderation.sql` — index cho hàng chờ, báo cáo theo IP, yêu cầu theo email.
 
@@ -29,7 +31,7 @@ Frontend:
 - `src/components/report-button.tsx` (nạp lười `report-dialog.tsx`) — nhớ bình luận đã báo ở localStorage `spamcheck:reports`.
 - `src/components/takedown-form.tsx` — 3 bước `form` → `otp` → `done`.
 - `src/app/[locale]/admin/page.tsx` — chưa đăng nhập → `/dang-nhap?next=/admin`; không phải admin → 404 (`requireAdmin`).
-- `src/components/admin/admin-console.tsx` (tab, giữ bộ lọc trên URL bằng `history.replaceState`), `comments-panel.tsx`, `takedowns-panel.tsx`, `phones-panel.tsx`, `shared.tsx` (hook tải trang, gọi PATCH qua `api()` DPoP).
+- `src/components/admin/admin-console.tsx` (tab, giữ bộ lọc trên URL bằng `history.replaceState`), `comments-panel.tsx`, `takedowns-panel.tsx`, `phones-panel.tsx`, `call-types-panel.tsx` (bảng + dialog nhóm/loại), `shared.tsx` (hook tải trang, `useAction` gọi PATCH/POST/DELETE qua `api()` DPoP).
 - `src/lib/client/turnstile.ts` — hook `useTurnstile` dùng chung cho bình luận, báo sai, gỡ số.
 - Menu tài khoản hiện mục "Quản trị" khi `is_admin`.
 

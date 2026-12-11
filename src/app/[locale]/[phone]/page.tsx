@@ -7,11 +7,13 @@ import { CommentForm } from "@/components/comment-form";
 import { JsonLd } from "@/components/json-ld";
 import { Pagination } from "@/components/pagination";
 import { ReportButton } from "@/components/report-button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RISK_TEXT, RiskBadge } from "@/components/risk-badge";
 import { VoteButtons } from "@/components/vote-buttons";
 import { Link, getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { CATEGORY_SLUGS, parseCategoryCounts, riskLevel, sortedCategories } from "@/lib/categories";
+import { getCatalog } from "@/lib/call-types";
+import { categoryLabel, formGroups, isSafe, parseCategoryCounts, riskLevel, sortedCategories, typeIndex, typeName } from "@/lib/categories";
 import { formatDate, isoDate } from "@/lib/format";
 import { phoneFromSlug, phonePath, phoneVariants, type Phone } from "@/lib/phone";
 import { getPhoneRow, listComments, parsePage, type CommentSort, type PhoneRow } from "@/lib/phones";
@@ -37,7 +39,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!phone) return {};
   const row = await loadPhone(phone.e164);
   const t = await getTranslations({ locale, namespace: "Seo" });
-  const tc = await getTranslations({ locale, namespace: "Category" });
+  const index = typeIndex(await getCatalog());
+  const tc = (key: string) => typeName(index, key, locale);
   const tr = await getTranslations({ locale, namespace: "Risk" });
   const path = phonePath(phone);
   const number = phone.display;
@@ -46,7 +49,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   }
   const commentCount = row?.comment_count ?? 0;
   const reportCount = row?.report_count ?? 0;
-  const top = sortedCategories(parseCategoryCounts(row?.category_counts)).filter(([c]) => c !== "safe");
+  const sorted = sortedCategories(parseCategoryCounts(row?.category_counts), index);
+  const top = sorted.filter(([c]) => !isSafe(index, c));
   const categories = top
     .slice(0, 2)
     .map(([c]) => tc(c))
@@ -62,7 +66,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       number,
       carrier: carrierSuffix(phone),
       count: reportCount,
-      categories: tc("safe"),
+      categories: sorted
+        .slice(0, 2)
+        .map(([c]) => tc(c))
+        .join(", "),
       risk: tr(riskLevel(row?.risk_score ?? 0, commentCount)),
       score: row?.risk_score ?? 0,
     });
@@ -112,7 +119,9 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
   if (!page) notFound();
   const row = await loadPhone(phone.e164);
   const t = await getTranslations("Phone");
-  const tc = await getTranslations("Category");
+  const catalog = await getCatalog();
+  const index = typeIndex(catalog);
+  const tc = (key: string) => typeName(index, key, locale);
   const tr = await getTranslations("Risk");
   const tcm = await getTranslations("Comment");
   const path = phonePath(phone);
@@ -156,7 +165,7 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
   const commentCount = row?.comment_count ?? 0;
   const comments = row && commentCount ? await listComments(row.id, sort, page) : { items: [], page, hasNext: false };
   if (page > 1 && !comments.items.length) notFound();
-  const counts = sortedCategories(parseCategoryCounts(row?.category_counts));
+  const counts = sortedCategories(parseCategoryCounts(row?.category_counts), index);
   const level = riskLevel(row?.risk_score ?? 0, commentCount);
   const variants = phoneVariants(phone);
   const url = localeUrl(path, locale);
@@ -182,7 +191,7 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
                 "@id": `${url}#c${c.id}`,
                 text: c.content,
                 dateCreated: isoDate(c.created_at),
-                author: { "@type": "Person", name: c.username },
+                author: { "@type": "Person", name: c.username || tcm("anonymous") },
                 upvoteCount: c.helpful_count,
                 downvoteCount: c.unhelpful_count,
               })),
@@ -240,12 +249,16 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
             <ul className="flex flex-col gap-2.5">
               {counts.map(([c, n]) => (
                 <li key={c} className="grid grid-cols-[7rem_1fr_2rem] items-center gap-3 text-sm">
-                  <Link href={`/loai/${CATEGORY_SLUGS[c]}`} className="truncate hover:underline">
-                    {tc(c)}
-                  </Link>
+                  {index.has(c) ? (
+                    <Link href={`/loai/${index.get(c)?.slug}`} className="truncate hover:underline">
+                      {tc(c)}
+                    </Link>
+                  ) : (
+                    <span className="truncate">{tc(c)}</span>
+                  )}
                   <span className="h-2 overflow-hidden rounded-full bg-muted">
                     <span
-                      className={cn("block h-full rounded-full", c === "safe" ? "bg-risk-low" : "bg-foreground/70")}
+                      className={cn("block h-full rounded-full", isSafe(index, c) ? "bg-risk-low" : "bg-foreground/70")}
                       style={{ width: `${Math.max(4, Math.round((n / commentCount) * 100))}%` }}
                     />
                   </span>
@@ -307,14 +320,20 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
             {comments.items.map((c) => (
               <li key={c.id} id={`c${c.id}`} className="flex flex-col gap-2.5 p-4">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                  {c.avatar_url && (
+                    <Avatar size="sm">
+                      <AvatarImage src={c.avatar_url} alt="" referrerPolicy="no-referrer" loading="lazy" />
+                      <AvatarFallback>{c.username.slice(0, 1).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                  )}
                   <span className="font-medium">{c.username || tcm("anonymous")}</span>
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-xs",
-                      c.category === "safe" ? "bg-risk-low/10 text-risk-low" : "bg-muted text-foreground",
+                      "rounded-full px-2 py-0.5 text-xs break-words",
+                      isSafe(index, c.category) ? "bg-risk-low/10 text-risk-low" : "bg-muted text-foreground",
                     )}
                   >
-                    {tc(c.category)}
+                    {categoryLabel(tc(c.category), c.category_detail)}
                   </span>
                   <time dateTime={isoDate(c.created_at)} className="text-subtle">
                     {formatDate(c.created_at, locale)}
@@ -337,7 +356,7 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
           <h2 className="text-xl font-semibold tracking-tight">{commentCount ? t("addComment") : t("reportTitle")}</h2>
           {!commentCount && <p className="text-sm text-muted-foreground">{t("beFirst")}</p>}
         </div>
-        <CommentForm phone={phone.slug} siteKey={env.TURNSTILE_SITE_KEY} />
+        <CommentForm phone={phone.slug} siteKey={env.TURNSTILE_SITE_KEY} groups={formGroups(catalog, locale)} />
       </section>
 
       <p className="text-sm text-muted-foreground">

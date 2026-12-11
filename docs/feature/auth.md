@@ -8,6 +8,7 @@ Tài khoản không bắt buộc để bình luận; nó để hiện tên thậ
 
 - Đăng ký email + mật khẩu + tên hiển thị, tự đăng nhập, gửi OTP 6 số xác thực email.
 - Đăng nhập, làm mới token im lặng, đăng xuất.
+- Ảnh đại diện = ảnh Google (`users.avatar_url`, cập nhật mỗi lần đăng nhập Google), hiện ở menu tài khoản và cạnh bình luận không ẩn danh.
 - Đăng nhập/đăng ký nhanh bằng Google: nút tự vẽ (spinner khi GIS chưa tải xong) ở `/dang-nhap`, `/dang-ky`, và Google One Tap hiện ở mọi trang khi chưa đăng nhập (chọn tài khoản là vào); ẩn hết khi `GOOGLE_CLIENT_ID` rỗng.
 - Trang `/dang-ky`, `/dang-nhap` (`?next=`), `/xac-thuc` (`?sent=1`), menu tài khoản ở header.
 - Admin = email trong `ADMIN_EMAILS` và đã xác thực; `isAdmin`, `requireAdmin` (trang `/admin`), `authenticateAdmin` (`/api/v1/admin/*`), menu tài khoản hiện mục quản trị. Tính năng admin: [moderation.md](moderation.md).

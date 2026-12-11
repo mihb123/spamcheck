@@ -8,7 +8,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
-const STATUS = { invalid_username: 400, invalid_content: 400, invalid_category: 400, phone_locked: 410 } as const;
+const STATUS = { invalid_username: 400, invalid_content: 400, invalid_category: 400, invalid_detail: 400, phone_locked: 410 } as const;
 
 export async function POST(request: Request) {
   const body = await readJson(request);
@@ -28,8 +28,10 @@ export async function POST(request: Request) {
       phone,
       username: user ? user.displayName : typeof body.username === "string" ? body.username : "",
       category: typeof body.category === "string" ? body.category : "",
+      categoryDetail: body.categoryDetail,
       content: typeof body.content === "string" ? body.content : "",
       userId: user?.id ?? null,
+      anonymous: body.anonymous === true,
     },
     client,
   );

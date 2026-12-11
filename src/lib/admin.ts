@@ -48,6 +48,9 @@ export type AdminComment = {
   id: number;
   username: string;
   category: string;
+  category_detail: string | null;
+  category_name_vi: string | null;
+  category_name_en: string | null;
   content: string;
   status: string;
   report_count: number;
@@ -63,6 +66,7 @@ export type AdminComment = {
   country: string | null;
   user_id: number | null;
   user_email: string | null;
+  is_anonymous: number;
   api_key_id: number | null;
   created_at: number;
   moderated_at: number | null;
@@ -112,12 +116,13 @@ export async function listAdminComments(query: CommentQuery): Promise<Page<Admin
         ? "c.report_count DESC, c.created_at DESC, c.id DESC"
         : "c.created_at DESC, c.id DESC";
   const { rows, total } = await paged<Omit<AdminComment, "phone_slug" | "phone_display">>(
-    `c.id, c.username, c.category, c.content, c.status, c.report_count, c.helpful_count, c.unhelpful_count, c.footprint,
-     c.ip, c.user_agent, c.browser, c.browser_version, c.os, c.device_id, c.country, c.user_id, u.email AS user_email,
+    `c.id, c.username, c.category, c.category_detail, ct.name_vi AS category_name_vi, ct.name_en AS category_name_en, c.content, c.status, c.report_count, c.helpful_count, c.unhelpful_count, c.footprint,
+     c.ip, c.user_agent, c.browser, c.browser_version, c.os, c.device_id, c.country, c.user_id, u.email AS user_email, c.is_anonymous,
      c.api_key_id, c.created_at, c.moderated_at, m.email AS moderated_by_email, p.e164, p.status AS phone_status,
      (SELECT COUNT(*) FROM comments x WHERE x.footprint = c.footprint) AS same_footprint,
      (SELECT COUNT(*) FROM comments x WHERE x.ip = c.ip) AS same_ip`,
-    `comments c JOIN phones p ON p.id = c.phone_id LEFT JOIN users u ON u.id = c.user_id LEFT JOIN users m ON m.id = c.moderated_by`,
+    `comments c JOIN phones p ON p.id = c.phone_id LEFT JOIN users u ON u.id = c.user_id LEFT JOIN users m ON m.id = c.moderated_by
+     LEFT JOIN call_types ct ON ct.key = c.category`,
     where,
     order,
     args,

@@ -26,7 +26,7 @@ export const POST = route(async (req) => {
   const row = await db()
     .prepare(
       `UPDATE users SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, ?), updated_at = ?
-       WHERE email = ? RETURNING id, email, display_name, email_verified_at, status`,
+       WHERE email = ? RETURNING id, email, display_name, avatar_url, email_verified_at, status`,
     )
     .bind(await hashPassword(password), t, t, email)
     .first<UserRow>();

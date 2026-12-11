@@ -2,7 +2,8 @@ import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
-import { parseCategoryCounts, riskLevel, sortedCategories, type RiskLevel } from "@/lib/categories";
+import { getCatalog } from "@/lib/call-types";
+import { parseCategoryCounts, riskLevel, sortedCategories, typeIndex, typeName, type RiskLevel } from "@/lib/categories";
 import { phoneFromSlug } from "@/lib/phone";
 import { getPhoneRow } from "@/lib/phones";
 import { darkPalette as color } from "@/lib/palette";
@@ -50,14 +51,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ file
   const row = await getPhoneRow(phone.e164);
   const active = !row || row.status === "active";
   const t = await getTranslations({ locale, namespace: "Seo" });
-  const tc = await getTranslations({ locale, namespace: "Category" });
+  const index = typeIndex(await getCatalog());
   const tr = await getTranslations({ locale, namespace: "Risk" });
   const comments = active ? (row?.comment_count ?? 0) : 0;
   const score = row?.risk_score ?? 0;
   const level = riskLevel(score, comments);
-  const cats = sortedCategories(parseCategoryCounts(active ? row?.category_counts : "{}"))
+  const cats = sortedCategories(parseCategoryCounts(active ? row?.category_counts : "{}"), index)
     .slice(0, 3)
-    .map(([c]) => tc(c));
+    .map(([c]) => typeName(index, c, locale));
   const lines = [
     phone.display,
     tr(level),

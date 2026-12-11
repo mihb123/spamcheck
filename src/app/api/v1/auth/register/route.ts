@@ -24,7 +24,7 @@ export const POST = route(async (req) => {
   const row = await db()
     .prepare(
       `INSERT INTO users (email, password_hash, display_name) VALUES (?, ?, ?)
-       ON CONFLICT (email) DO NOTHING RETURNING id, email, display_name, email_verified_at, status`,
+       ON CONFLICT (email) DO NOTHING RETURNING id, email, display_name, avatar_url, email_verified_at, status`,
     )
     .bind(email, await hashPassword(password), displayName)
     .first<UserRow>();

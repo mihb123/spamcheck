@@ -1,6 +1,6 @@
 import { dpopProof } from "./dpop";
 
-export type MeUser = { id: number; email: string; display_name: string; email_verified: boolean; is_admin: boolean };
+export type MeUser = { id: number; email: string; display_name: string; avatar_url: string | null; email_verified: boolean; is_admin: boolean };
 
 type AuthPayload = { access_token: string; expires_in: number; user: MeUser };
 
