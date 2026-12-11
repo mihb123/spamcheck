@@ -28,7 +28,8 @@
     "takedown": "Yêu cầu gỡ số",
     "terms": "Điều khoản",
     "tagline": "Cộng đồng báo cáo số điện thoại spam, lừa đảo.",
-    "api": "API"
+    "api": "API",
+    "articles": "Bài viết"
   },
   "Home": {
     "title": "Số này có phải spam không?",
@@ -476,7 +477,14 @@
       "invalid_day": "Ngày baseline không hợp lệ.",
       "invalid_range": "Khoảng ngày không hợp lệ (tối đa 366 ngày).",
       "rate_limited": "Vừa chụp xong, đợi 1 phút rồi thử lại.",
-      "gsc_error": "Search Console trả lỗi, xem mục Nguồn dữ liệu."
+      "gsc_error": "Search Console trả lỗi, xem mục Nguồn dữ liệu.",
+      "no_comments": "Chưa có comment mở để gửi.",
+      "job_pending": "Agent đang xử lý một việc khác, hãy chờ xong.",
+      "invalid_status": "Trạng thái không hợp lệ.",
+      "invalid_title": "Tiêu đề cần 10–120 ký tự.",
+      "invalid_description": "Mô tả tối đa 300 ký tự.",
+      "invalid_content": "Nội dung cần 200–60000 ký tự.",
+      "invalid_body": "Nội dung comment không hợp lệ."
     },
     "callTypes": {
       "hint": "Loại cuộc gọi được gom theo nhóm trên form bình luận. Mức nguy hiểm 0–1 dùng để tính điểm (0 = an toàn, không tính là báo cáo); đổi mức chỉ áp dụng cho số khi có bình luận hoặc vote mới. Loại cuộc gọi không xoá được để giữ lịch sử bình luận; tắt \"Đang dùng\" để ẩn khỏi form.",
@@ -692,6 +700,119 @@
         "position": "Vị trí"
       },
       "newRow": "mới"
+    },
+    "tabArticles": "Bài viết",
+    "articles": {
+      "tabs": {
+        "list": "Bài viết",
+        "topics": "Chủ đề"
+      },
+      "searchPlaceholder": "Tìm theo tiêu đề, chủ đề",
+      "filters": {
+        "active": "Cần xử lý",
+        "review": "Chờ duyệt",
+        "revising": "Đang sửa",
+        "published": "Đã đăng",
+        "rejected": "Từ chối",
+        "all": "Tất cả"
+      },
+      "status": {
+        "review": "Chờ duyệt",
+        "revising": "Đang sửa",
+        "published": "Đã đăng",
+        "rejected": "Từ chối"
+      },
+      "colTitle": "Tiêu đề",
+      "colStatus": "Trạng thái",
+      "colRevision": "Bản",
+      "colOpen": "Comment mở",
+      "colUpdated": "Cập nhật",
+      "revisionShort": "Bản {n}",
+      "openComments": "{count} comment mở",
+      "back": "Quay lại",
+      "viewPublic": "Xem bài công khai",
+      "sendAgent": "Gửi agent ({count})",
+      "publish": "Duyệt đăng",
+      "reject": "Từ chối",
+      "rejectTitle": "Từ chối bài này?",
+      "rejectDescription": "Bài sẽ chuyển sang trạng thái từ chối và không được đăng.",
+      "translate": "Tạo bản en",
+      "edit": "Sửa",
+      "save": "Lưu",
+      "cancelEdit": "Huỷ sửa",
+      "sent": "Đã gửi cho agent.",
+      "sentQueued": "Đã xếp hàng, agent sẽ nhận khi kết nối.",
+      "translateQueued": "Đã yêu cầu agent dịch bài sang tiếng Anh.",
+      "fieldTitle": "Tiêu đề",
+      "fieldDescription": "Mô tả",
+      "fieldContent": "Nội dung (markdown)",
+      "preview": "Xem trước",
+      "description": "Mô tả",
+      "sources": "Nguồn",
+      "commentSelection": "Comment đoạn này",
+      "commentsTitle": "Comment",
+      "commentPlaceholder": "Nhập góp ý cho agent…",
+      "commentAdd": "Thêm comment",
+      "commentNone": "Chưa có comment.",
+      "commentStatus": {
+        "open": "Mở",
+        "sent": "Đã gửi",
+        "resolved": "Đã xử lý"
+      },
+      "commentDelete": "Xoá comment",
+      "clearQuote": "Bỏ đoạn trích",
+      "job": {
+        "pending": "Đang chờ agent nhận việc",
+        "running": "Agent đang xử lý",
+        "failed": "Việc gần nhất lỗi",
+        "kind": {
+          "revise": "sửa bài",
+          "translate": "dịch bài",
+          "write": "viết bài"
+        }
+      },
+      "history": "Lịch sử bản",
+      "historyAuthor": {
+        "agent": "Agent",
+        "admin": "Admin"
+      },
+      "historyView": "Xem bản này",
+      "historyClose": "Đóng",
+      "locale": {
+        "vi": "vi",
+        "en": "en"
+      },
+      "topics": {
+        "addTitle": "Thêm chủ đề",
+        "fieldTitle": "Chủ đề",
+        "fieldNote": "Ghi chú cho agent",
+        "add": "Thêm",
+        "list": "Hàng đợi chủ đề",
+        "status": {
+          "queued": "Đang chờ",
+          "used": "Đã dùng"
+        },
+        "delete": "Xoá chủ đề",
+        "empty": "Chưa có chủ đề.",
+        "sessions": "7 phiên gần nhất",
+        "noSessions": "Chưa có phiên nào.",
+        "chosen": "Đã chọn",
+        "sessionStatus": "Trạng thái",
+        "openArticle": "Mở bài"
+      }
     }
+  },
+  "Articles": {
+    "title": "Bài viết",
+    "description": "Cảnh báo thủ đoạn lừa đảo mới, cách nhận biết và phòng tránh cuộc gọi, tin nhắn lừa đảo.",
+    "page": "Trang {page}",
+    "empty": "Chưa có bài viết nào.",
+    "author": "Ban biên tập spamcheck",
+    "published": "Đăng ngày {date}",
+    "readTime": "{minutes} phút đọc",
+    "sources": "Nguồn tham khảo",
+    "home": "Trang chủ",
+    "breadcrumb": "Đường dẫn",
+    "otherLanguage": "Read in English"
   }
 }

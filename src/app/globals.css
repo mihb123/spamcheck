@@ -82,3 +82,46 @@
     @apply font-sans;
   }
 }
+
+@layer components {
+  .article-body {
+    @apply flex flex-col gap-4 leading-7 text-foreground;
+  }
+  .article-body h2 {
+    @apply mt-4 text-2xl font-semibold tracking-tight;
+  }
+  .article-body h3 {
+    @apply mt-2 text-xl font-semibold;
+  }
+  .article-body a {
+    @apply underline underline-offset-4 hover:text-muted-foreground;
+  }
+  .article-body ul {
+    @apply list-disc pl-6;
+  }
+  .article-body ol {
+    @apply list-decimal pl-6;
+  }
+  .article-body li + li {
+    @apply mt-1;
+  }
+  .article-body blockquote {
+    @apply border-l-2 border-border-strong pl-4 text-muted-foreground;
+  }
+  .article-body code {
+    @apply rounded bg-code px-1 py-0.5 font-mono text-sm text-code-foreground;
+  }
+  .article-body pre {
+    @apply overflow-x-auto rounded-lg bg-code p-4 text-sm;
+  }
+  .article-body table {
+    @apply w-full border-collapse text-sm;
+  }
+  .article-body th,
+  .article-body td {
+    @apply border px-3 py-2 text-left;
+  }
+  .article-body img {
+    @apply rounded-lg;
+  }
+}

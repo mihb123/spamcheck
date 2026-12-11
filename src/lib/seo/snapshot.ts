@@ -35,7 +35,7 @@ async function indexMetrics(): Promise<Metrics> {
   ]);
   const p = phones.results[0] ?? {};
   const c = comments.results[0] ?? {};
-  const staticPages = 6 + (types.results[0]?.n ?? 0);
+  const staticPages = 7 + (types.results[0]?.n ?? 0);
   const indexable = p.indexable ?? 0;
   return {
     "index.phones": p.total ?? 0,

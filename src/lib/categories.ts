@@ -81,7 +81,7 @@ export function sortedCategories(counts: Record<string, number>, index: Map<stri
   return Object.entries(counts).toSorted((a, b) => b[1] - a[1] || typeWeight(index, b[0]) - typeWeight(index, a[0]));
 }
 
-export function slugify(text: string): string {
+export function slugify(text: string, max = 40): string {
   return text
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
@@ -89,6 +89,6 @@ export function slugify(text: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 40)
+    .slice(0, max)
     .replace(/-+$/, "");
 }

@@ -1,4 +1,4 @@
-import { routing } from "@/i18n/routing";
+import { routing, type Locale } from "@/i18n/routing";
 import { localeUrl } from "@/lib/site";
 
 export type SitemapEntry = { href: string; lastmod?: number };
@@ -29,6 +29,22 @@ export function urlset(entries: SitemapEntry[]): string {
     ].join("");
     const lastmod = e.lastmod ? `<lastmod>${new Date(e.lastmod * 1000).toISOString()}</lastmod>` : "";
     return routing.locales.map((l) => `<url><loc>${esc(localeUrl(e.href, l))}</loc>${lastmod}${links}</url>`);
+  });
+  return `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${items.join("\n")}\n</urlset>`;
+}
+
+export type ArticleEntry = { slug: string; locale: Locale; updated_at: number; alt_locale: Locale | null; alt_slug: string | null };
+
+export function articleUrlset(rows: ArticleEntry[]): string {
+  const items = rows.map((r) => {
+    const loc = localeUrl(`/bai-viet/${r.slug}`, r.locale);
+    const links = r.alt_locale && r.alt_slug
+      ? [
+          `<xhtml:link rel="alternate" hreflang="${r.locale}" href="${esc(loc)}"/>`,
+          `<xhtml:link rel="alternate" hreflang="${r.alt_locale}" href="${esc(localeUrl(`/bai-viet/${r.alt_slug}`, r.alt_locale))}"/>`,
+        ].join("")
+      : "";
+    return `<url><loc>${esc(loc)}</loc><lastmod>${new Date(r.updated_at * 1000).toISOString()}</lastmod>${links}</url>`;
   });
   return `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${items.join("\n")}\n</urlset>`;
 }

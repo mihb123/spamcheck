@@ -1,0 +1,9 @@
+[Unit]
+Description=spamcheck-writer: tự chọn chủ đề 1 nếu chưa ai chọn
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO@
+Environment=PATH=@PATH@
+ExecStart=@NODE@ @REPO@/scripts/writer/writer.mjs autopick
+TimeoutStartSec=60min

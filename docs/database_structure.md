@@ -12,6 +12,7 @@ Nguồn chuẩn: `migrations/*.sql` (wrangler d1 migrations, bảng theo dõi `d
 | `0006_avatar_anonymous.sql` | cột `users.avatar_url` (ảnh Google), `comments.is_anonymous` |
 | `0008_anon_name.sql` | cột `users.anon_name` + unique index `idx_users_anon_name`; gán mã cho user đã có bình luận ẩn danh và ghi vào `comments.username` |
 | `0009_seo.sql` | `seo_snapshots`, `seo_crawls`, `settings` |
+| `0010_articles.sql` | `articles`, `article_revisions`, `article_comments`, `writer_sessions`, `writer_topics`, `agent_jobs` |
 
 ## Quy ước chung
 
@@ -119,6 +120,19 @@ Khoá `(day, bot, status)`: `hits` cộng dồn mỗi request bot, `last_at`, `l
 ### `settings`
 
 Khoá–giá trị cấu hình do admin đặt: `key`, `value` (JSON), `updated_by` (FK `users`, xoá thì NULL), `updated_at`. Hiện có `seo_baseline` = `{"day": "2026-12-11", "note": "…"}`.
+
+## Bài viết
+
+Luồng: [feature/writer-agent.md](feature/writer-agent.md).
+
+| Bảng | Ghi chú |
+|---|---|
+| `articles` | UNIQUE `(locale, slug)`; `locale` `vi` · `en`, bản en có `parent_id` = bài vi (cùng slug); `status` `review` · `revising` · `published` · `rejected`; `revision` = bản hiện tại; `sources` JSON `[{title, url}]`; `session_day` = ngày phiên agent viết; `published_at` giữ lần đăng đầu |
+| `article_revisions` | khoá `(article_id, revision)`, mỗi lần agent nộp / admin lưu; `author` `agent` · `admin`, `note` của agent |
+| `article_comments` | `quote` = đoạn admin bôi đen (NULL = comment chung), `revision` lúc comment; `status` `open` → `sent` (đã gửi agent) → `resolved` (agent nộp bản mới) |
+| `writer_sessions` | khoá `day`; `session_id` UUID của session Claude trong ngày, `topics` JSON 3 đề xuất, `chosen` 1-based, `article_id`, `status` `proposed` · `writing` · `done` · `failed` |
+| `writer_topics` | chủ đề admin đặt; `queued` → `used` khi agent đưa vào đề xuất |
+| `agent_jobs` | `kind` `revise` · `translate`; `payload` JSON (comment gửi kèm); `status` `pending` · `running` · `done` · `failed`, `error` |
 
 ## Phía client
 

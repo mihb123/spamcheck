@@ -105,12 +105,13 @@ cmd_deploy() {
     | .vars.TURNSTILE_SITE_KEY = envor("TURNSTILE_SITE_KEY"; .vars.TURNSTILE_SITE_KEY)
     | .vars.GOOGLE_CLIENT_ID = envor("GOOGLE_CLIENT_ID"; .vars.GOOGLE_CLIENT_ID)
     | .vars.GSC_PROPERTY = envor("GSC_PROPERTY"; .vars.GSC_PROPERTY)
+    | .vars.WRITER_AGENT_URL = envor("WRITER_AGENT_URL"; .vars.WRITER_AGENT_URL)
     | .routes = [{ pattern: $host, custom_domain: true }]' "$cfg" >"$cfg.tmp"
   mv -f "$cfg.tmp" "$cfg"
   npx wrangler d1 migrations apply DB --remote --config "$cfg"
   local secrets=()
-  if [ -n "${TURNSTILE_SECRET_KEY:-}${GSC_SERVICE_ACCOUNT:-}${PAGESPEED_API_KEY:-}" ]; then
-    jq -n '[{k: "TURNSTILE_SECRET_KEY"}, {k: "GSC_SERVICE_ACCOUNT"}, {k: "PAGESPEED_API_KEY"}]
+  if [ -n "${TURNSTILE_SECRET_KEY:-}${GSC_SERVICE_ACCOUNT:-}${PAGESPEED_API_KEY:-}${WRITER_TOKEN:-}" ]; then
+    jq -n '[{k: "TURNSTILE_SECRET_KEY"}, {k: "GSC_SERVICE_ACCOUNT"}, {k: "PAGESPEED_API_KEY"}, {k: "WRITER_TOKEN"}]
       | map(select((env[.k] // "") != "") | {key: .k, value: env[.k]}) | from_entries' >"$src/.secrets.json"
     secrets=(--secrets-file "$src/.secrets.json")
   fi

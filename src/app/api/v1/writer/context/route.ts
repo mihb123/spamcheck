@@ -1,0 +1,9 @@
+import { authenticateWriter, writerContext } from "@/lib/articles";
+import { ok, route } from "@/lib/http";
+
+export const dynamic = "force-dynamic";
+
+export const GET = route(async (req) => {
+  await authenticateWriter(req);
+  return ok(await writerContext());
+});
