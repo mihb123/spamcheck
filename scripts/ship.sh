@@ -105,7 +105,13 @@ cmd_deploy() {
     | .routes = [{ pattern: $host, custom_domain: true }]' "$cfg" >"$cfg.tmp"
   mv -f "$cfg.tmp" "$cfg"
   npx wrangler d1 migrations apply DB --remote --config "$cfg"
-  npx wrangler deploy --config "$cfg"
+  local secrets=()
+  if [ -n "${TURNSTILE_SECRET_KEY:-}" ]; then
+    jq -n --arg v "$TURNSTILE_SECRET_KEY" '{TURNSTILE_SECRET_KEY: $v}' >"$src/.secrets.json"
+    secrets=(--secrets-file "$src/.secrets.json")
+  fi
+  npx wrangler deploy --config "$cfg" "${secrets[@]}"
+  rm -f "$src/.secrets.json"
   for _ in $(seq 30); do [ "$(curl -sf "$site/healthz" || true)" = ok ] && break; sleep 2; done
   [ "$(curl -sf "$site/healthz" || true)" = ok ] || die "healthz lỗi: $site/healthz"
   echo "deployed $(git -C "$src" rev-parse --short HEAD) → $site"
