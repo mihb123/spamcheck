@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "@/i18n/navigation";
 import { CATEGORIES, type Category } from "@/lib/categories";
+import { useMe } from "@/lib/client/use-me";
 import { deviceId, readStored, writeStored } from "@/lib/device";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +58,8 @@ export function CommentForm({ phone, siteKey }: { phone: string; siteKey: string
   const [started, setStarted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const me = useMe();
+  const account = me.status === "user" ? me.user : null;
 
   useEffect(() => {
     if (!started) return;
@@ -93,7 +96,7 @@ export function CommentForm({ phone, siteKey }: { phone: string; siteKey: string
       const res = await fetch("/api/comments", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ phone, username, category, content, deviceId: deviceId(), turnstileToken: token }),
+        body: JSON.stringify({ phone, username: account?.display_name ?? username, category, content, deviceId: deviceId(), turnstileToken: token }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
@@ -101,7 +104,7 @@ export function CommentForm({ phone, siteKey }: { phone: string; siteKey: string
         setMessage({ ok: false, text: t.has(key) ? t(key) : t("errors.unknown") });
         return;
       }
-      writeStored(USERNAME_KEY, username.trim());
+      if (!account) writeStored(USERNAME_KEY, username.trim());
       setContent("");
       setCategory("");
       setMessage({ ok: true, text: t("success") });
@@ -125,10 +128,12 @@ export function CommentForm({ phone, siteKey }: { phone: string; siteKey: string
           maxLength={40}
           autoComplete="nickname"
           placeholder={t("usernamePlaceholder")}
-          value={username}
+          value={account?.display_name ?? username}
+          readOnly={!!account}
           onChange={(e) => setUsername(e.target.value)}
           className="h-10 sm:max-w-xs"
         />
+        {account && <p className="text-xs text-muted-foreground">{t("asAccount")}</p>}
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{t("category")}</legend>

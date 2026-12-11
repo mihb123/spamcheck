@@ -72,12 +72,12 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - Cache: `next.config.ts` `headers()` đặt `s-maxage` cho trang số (1h) và danh sách (5 phút); `revalidatePath` khi có bình luận/vote chỉ purge edge khi bật CDN adapter của vinext (`workersCacheCdnAdapter`, việc P4).
 
 ### P2 — Tài khoản, API key (area: auth, api) — song song với P1
-- [ ] Đăng ký/đăng nhập/OTP/refresh/logout/me theo luồng quanly-phongtro (DPoP, rate limit), trang `/dang-nhap`, `/dang-ky`, `/xac-thuc`
-- [ ] Gửi OTP qua Email Service (dev: console)
-- [ ] API key: trang `/tai-khoan/api`, `POST/GET/DELETE /api/v1/api-keys` (chỉ session), key `spc_…`
-- [ ] API công khai bằng key: `GET /api/v1/phones/{phone}` (tổng hợp + bình luận), `POST /api/v1/phones/{phone}/comments`; rate limit theo key
-- [ ] Trang `/docs/api` (vi/en) mô tả endpoint + ví dụ curl
-- [ ] Bình luận của người đã đăng nhập hiện tên tài khoản
+- [x] Đăng ký/đăng nhập/OTP/refresh/logout/me theo luồng quanly-phongtro (DPoP, rate limit), trang `/dang-nhap`, `/dang-ky`, `/xac-thuc`
+- [x] Gửi OTP qua Email Service (dev: console)
+- [x] API key: trang `/tai-khoan/api`, `POST/GET/DELETE /api/v1/api-keys` (chỉ session), key `spc_…`
+- [x] API công khai bằng key: `GET /api/v1/phones/{phone}` (tổng hợp + bình luận), `POST /api/v1/phones/{phone}/comments`; rate limit theo key
+- [x] Trang `/docs/api` (vi/en) mô tả endpoint + ví dụ curl
+- [x] Bình luận của người đã đăng nhập hiện tên tài khoản
 
 ### P3 — Kiểm duyệt, admin (area: moderation, admin) — sau P1 + P2
 - [ ] Nút "Báo sai" trên bình luận; ≥3 footprint khác nhau → `hidden_pending`
@@ -94,3 +94,4 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - 11/12: chốt spec, tạo repo, bắt đầu P0
 - 11/12: xong P0 — khung vinext + shadcn + next-intl + next-themes, D1 `0001_init.sql`, `scripts/{ship,check}.sh`, CI ubuntu-latest
 - 11/12: xong P1 — trang số + bình luận/vote, danh sách, SEO (metadata, JSON-LD, OG động, robots, sitemap index)
+- 11/12: xong P2 — auth email/mật khẩu + OTP + access/refresh gắn DPoP (`src/lib/auth/*`), API key `spc_`, API công khai `/api/v1/phones/*`, `/docs/api`; helper `isAdmin`/`requireAdmin`/`authenticateAdmin` cho P3

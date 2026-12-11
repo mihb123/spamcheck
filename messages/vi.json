@@ -4,7 +4,8 @@
     "description": "Tra cứu và báo cáo số điện thoại spam, lừa đảo, quảng cáo, đòi nợ. Xem bình luận của cộng đồng trước khi nghe máy."
   },
   "Header": {
-    "home": "Trang chủ"
+    "home": "Trang chủ",
+    "signIn": "Đăng nhập"
   },
   "Search": {
     "label": "Số điện thoại",
@@ -26,7 +27,8 @@
     "about": "Giới thiệu",
     "takedown": "Yêu cầu gỡ số",
     "terms": "Điều khoản",
-    "tagline": "Cộng đồng báo cáo số điện thoại spam, lừa đảo."
+    "tagline": "Cộng đồng báo cáo số điện thoại spam, lừa đảo.",
+    "api": "API"
   },
   "Home": {
     "title": "Số này có phải spam không?",
@@ -40,7 +42,8 @@
   "SearchPage": {
     "title": "Kết quả tra cứu",
     "empty": "Nhập số điện thoại để tra cứu.",
-    "invalid": "\"{query}\" không phải số điện thoại hợp lệ. Nhập số có 9–11 chữ số, vd 0912 345 678 hoặc +1 415 555 0123."
+    "invalid": "\"{query}\" không phải số điện thoại hợp lệ. Nhập số có 9–11 chữ số, vd 0912 345 678 hoặc +1 415 555 0123.",
+    "pending": "Trang số điện thoại đang được xây dựng: {query}"
   },
   "About": {
     "title": "Giới thiệu",
@@ -120,7 +123,8 @@
       "captcha_failed": "Xác minh chống robot thất bại. Hãy thử lại.",
       "invalid_phone": "Số điện thoại không hợp lệ.",
       "unknown": "Có lỗi xảy ra. Hãy thử lại."
-    }
+    },
+    "asAccount": "Bình luận sẽ hiện tên tài khoản của bạn."
   },
   "List": {
     "latestTitle": "Số mới bị báo cáo",
@@ -146,5 +150,110 @@
     "phoneRemoved": "{number} – Đã gỡ",
     "ogReports": "{count, plural, other {# báo cáo}}",
     "ogRisk": "Điểm nguy hiểm {score}/100"
+  },
+  "Auth": {
+    "loginTitle": "Đăng nhập",
+    "loginDescription": "Đăng nhập để quản lý API key và bình luận bằng tên tài khoản.",
+    "registerTitle": "Tạo tài khoản",
+    "registerDescription": "Tài khoản giúp bình luận hiện tên của bạn và cho phép dùng API.",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "passwordHint": "Ít nhất 8 ký tự.",
+    "displayName": "Tên hiển thị",
+    "displayNameHint": "Hiện cạnh bình luận của bạn, 2–40 ký tự.",
+    "submitLogin": "Đăng nhập",
+    "submitRegister": "Tạo tài khoản",
+    "noAccount": "Chưa có tài khoản?",
+    "toRegister": "Đăng ký",
+    "haveAccount": "Đã có tài khoản?",
+    "toLogin": "Đăng nhập",
+    "verifyTitle": "Xác thực email",
+    "verifyDescription": "Nhập mã 6 số đã gửi tới {email}. Mã có hiệu lực 10 phút.",
+    "otpLabel": "Mã xác thực",
+    "submitVerify": "Xác thực",
+    "resend": "Gửi lại mã",
+    "resendIn": "Gửi lại sau {seconds} giây",
+    "resent": "Đã gửi mã mới.",
+    "verified": "Email đã được xác thực.",
+    "alreadyVerified": "Email {email} đã được xác thực.",
+    "continue": "Tiếp tục",
+    "errors": {
+      "invalid_credentials": "Email hoặc mật khẩu không đúng.",
+      "email_taken": "Email này đã được đăng ký.",
+      "invalid_email": "Email không hợp lệ.",
+      "invalid_password": "Mật khẩu phải dài 8–128 ký tự.",
+      "invalid_display_name": "Tên hiển thị phải dài 2–40 ký tự.",
+      "account_disabled": "Tài khoản đã bị khoá.",
+      "rate_limited": "Bạn thao tác quá nhanh, thử lại sau ít phút.",
+      "invalid_otp": "Mã không đúng.",
+      "otp_expired": "Mã đã hết hạn, hãy gửi lại mã mới.",
+      "otp_blocked": "Nhập sai quá nhiều lần, hãy gửi lại mã mới.",
+      "already_verified": "Email đã được xác thực.",
+      "email_unverified": "Hãy xác thực email trước.",
+      "invalid_name": "Tên key phải dài 1–60 ký tự.",
+      "too_many_keys": "Bạn đã có tối đa 20 API key, hãy thu hồi bớt.",
+      "unauthorized": "Phiên đăng nhập đã hết, hãy đăng nhập lại.",
+      "invalid_refresh_token": "Phiên đăng nhập đã hết, hãy đăng nhập lại.",
+      "network": "Không kết nối được máy chủ.",
+      "generic": "Có lỗi xảy ra, thử lại sau."
+    }
+  },
+  "Account": {
+    "menu": "Tài khoản",
+    "apiKeys": "API key",
+    "verifyEmail": "Xác thực email",
+    "unverified": "Chưa xác thực",
+    "signOut": "Đăng xuất",
+    "apiTitle": "API key",
+    "apiDescription": "Dùng API key để tra cứu số và gửi bình luận từ ứng dụng của bạn. Key có quyền như tài khoản của bạn, không dùng được để quản lý key.",
+    "docsLink": "Xem tài liệu API",
+    "createTitle": "Tạo key mới",
+    "keyName": "Tên key",
+    "keyNamePlaceholder": "Vd: bot Telegram",
+    "create": "Tạo key",
+    "newKeyTitle": "Key mới: {name}",
+    "newKeyDescription": "Sao chép và lưu key ngay, key chỉ hiện một lần.",
+    "copy": "Sao chép",
+    "copied": "Đã chép",
+    "listTitle": "Key đang hoạt động",
+    "empty": "Chưa có API key nào.",
+    "colName": "Tên",
+    "colKey": "Key",
+    "colCreated": "Tạo lúc",
+    "colLastUsed": "Dùng lần cuối",
+    "never": "Chưa dùng",
+    "revoke": "Thu hồi",
+    "revokeTitle": "Thu hồi key {name}?",
+    "revokeDescription": "Ứng dụng đang dùng key này sẽ bị từ chối ngay. Không hoàn tác được.",
+    "cancel": "Huỷ",
+    "verifyFirst": "Xác thực email trước khi tạo API key.",
+    "loading": "Đang tải…"
+  },
+  "ApiDocs": {
+    "title": "Tài liệu API",
+    "intro": "API công khai cho phép tra cứu số điện thoại và gửi bình luận. Mọi request gửi qua HTTPS, dữ liệu JSON, thời gian là unix giây.",
+    "authTitle": "Xác thực",
+    "authBody": "Tạo API key ở trang API key (cần đăng nhập và xác thực email). Gửi key trong header Authorization. Key chỉ hiện một lần khi tạo; mất key thì thu hồi và tạo key mới.",
+    "manageKeys": "Quản lý API key",
+    "limitsTitle": "Giới hạn",
+    "limitsBody": "Tra cứu: 120 request/phút mỗi key. Gửi bình luận: 10 request/phút và 200 request/ngày mỗi key. Vượt giới hạn trả 429 kèm header Retry-After.",
+    "getPhoneTitle": "Tra cứu số",
+    "getPhoneBody": "Trả về tổng hợp của số (số báo cáo, điểm nguy hiểm, loại bị báo nhiều nhất) và các bình luận đang hiển thị. Số nhận dạng quốc gia (0…) mặc định là Việt Nam, số nước ngoài dùng dạng +mã nước.",
+    "postCommentTitle": "Gửi bình luận",
+    "postCommentBody": "Bình luận hiện tên tài khoản sở hữu key. category là một trong: {categories}. content dài 5–2000 ký tự; số điện thoại/email khác trong nội dung sẽ bị che.",
+    "errorsTitle": "Lỗi",
+    "errorsBody": "Lỗi trả về JSON có error.code và error.message, kèm mã HTTP tương ứng:",
+    "errorStatus": "Mã HTTP",
+    "errorMeaning": "Ý nghĩa",
+    "err400": "Dữ liệu không hợp lệ (invalid_phone, invalid_category, invalid_content, invalid_page…)",
+    "err401": "Thiếu key, key sai hoặc đã thu hồi (api_key_required, invalid_api_key)",
+    "err403": "Key không dùng được cho endpoint quản lý tài khoản (session_only)",
+    "err410": "Số đã bị gỡ hoặc không nhận bình luận nữa (phone_removed, phone_locked)",
+    "err429": "Vượt giới hạn (rate_limited)",
+    "response": "Kết quả"
+  },
+  "Email": {
+    "otpSubject": "Mã xác thực spamcheck: {code}",
+    "otpBody": "Mã xác thực email của bạn là {code}. Mã có hiệu lực {minutes} phút.\n\nNếu bạn không đăng ký tài khoản tại {site}, hãy bỏ qua email này."
   }
 }

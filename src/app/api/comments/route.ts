@@ -1,4 +1,5 @@
 import { clientInfo, clientIp } from "@/lib/client-info";
+import { getCurrentUser } from "@/lib/auth/session";
 import { createComment } from "@/lib/comments";
 import { json, readJson } from "@/lib/http";
 import { parsePhone } from "@/lib/phone";
@@ -21,12 +22,14 @@ export async function POST(request: Request) {
     return json({ error: "captcha_failed" }, 403);
   }
   const client = await clientInfo(request.headers, body.deviceId);
+  const user = await getCurrentUser();
   const result = await createComment(
     {
       phone,
-      username: typeof body.username === "string" ? body.username : "",
+      username: user ? user.displayName : typeof body.username === "string" ? body.username : "",
       category: typeof body.category === "string" ? body.category : "",
       content: typeof body.content === "string" ? body.content : "",
+      userId: user?.id ?? null,
     },
     client,
   );
