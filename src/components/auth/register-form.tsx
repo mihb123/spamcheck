@@ -42,7 +42,6 @@ export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
   return (
     <form onSubmit={onSubmit}>
       <FieldGroup>
-        {googleClientId && <GoogleButton clientId={googleClientId} mode="signup" />}
         <Field>
           <FieldLabel htmlFor="display_name">{t("displayName")}</FieldLabel>
           <Input id="display_name" name="display_name" autoComplete="nickname" minLength={2} maxLength={40} required />
@@ -62,6 +61,7 @@ export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
           {pending && <Loader2Icon data-icon="inline-start" className="animate-spin" />}
           {t("submitRegister")}
         </Button>
+        {googleClientId && <GoogleButton clientId={googleClientId} mode="signup" />}
       </FieldGroup>
     </form>
   );

@@ -37,7 +37,6 @@ export function LoginForm({ next, googleClientId }: { next?: string; googleClien
   return (
     <form onSubmit={onSubmit}>
       <FieldGroup>
-        {googleClientId && <GoogleButton clientId={googleClientId} next={next} mode="signin" />}
         <Field>
           <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
           <Input id="email" name="email" type="email" autoComplete="email" required />
@@ -51,6 +50,7 @@ export function LoginForm({ next, googleClientId }: { next?: string; googleClien
           {pending && <Loader2Icon data-icon="inline-start" className="animate-spin" />}
           {t("submitLogin")}
         </Button>
+        {googleClientId && <GoogleButton clientId={googleClientId} next={next} mode="signin" />}
       </FieldGroup>
     </form>
   );

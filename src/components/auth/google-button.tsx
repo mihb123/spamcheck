@@ -78,7 +78,7 @@ export function GoogleButton({ clientId, next, mode }: { clientId: string; next?
             theme: resolvedTheme === "dark" ? "filled_black" : "outline",
             size: "large",
             shape: "rectangular",
-            text: mode === "signup" ? "signup_with" : "continue_with",
+            text: mode === "signup" ? "signup_with" : "signin_with",
             logo_alignment: "center",
             width: Math.min(400, Math.max(200, Math.floor(el.clientWidth))),
             locale,
@@ -94,9 +94,9 @@ export function GoogleButton({ clientId, next, mode }: { clientId: string; next?
 
   return (
     <>
-      <div className="flex min-h-10 w-full justify-center" ref={ref} />
-      {error && <FieldError>{error}</FieldError>}
       <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">{t("or")}</FieldSeparator>
+      <div className="flex min-h-10 w-full justify-center [color-scheme:light]" ref={ref} />
+      {error && <FieldError>{error}</FieldError>}
     </>
   );
 }
