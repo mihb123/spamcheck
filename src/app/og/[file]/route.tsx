@@ -1,12 +1,13 @@
 import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { routing } from "@/i18n/routing";
+import { routing, type Locale } from "@/i18n/routing";
 import { getCatalog } from "@/lib/call-types";
 import { parseCategoryCounts, riskLevel, sortedCategories, typeIndex, typeName, type RiskLevel } from "@/lib/categories";
 import { phoneFromSlug } from "@/lib/phone";
 import { getPhoneRow } from "@/lib/phones";
 import { darkPalette as color } from "@/lib/palette";
+import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -42,12 +43,46 @@ const PALETTE: Record<RiskLevel, string> = {
   high: color["risk-high"],
 };
 
+const IMAGE_HEADERS = { "cache-control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" };
+
+async function siteImage(locale: Locale) {
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  const host = new URL(siteUrl()).host;
+  const font = await loadFont(`SpamCheck${t("title")}${t("description")}${host}`);
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: 72,
+          background: color.bg,
+          color: color.fg,
+          fontFamily: font ? "Inter" : undefined,
+        }}
+      >
+        <div style={{ display: "flex", fontSize: 36, color: color["fg-muted"] }}>SpamCheck</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+          <div style={{ display: "flex", fontSize: 80, letterSpacing: -2, lineHeight: 1.1 }}>{t("title")}</div>
+          <div style={{ display: "flex", fontSize: 34, lineHeight: 1.35, color: color["fg-muted"] }}>{t("description")}</div>
+        </div>
+        <div style={{ display: "flex", fontSize: 30, color: color["fg-subtle"] }}>{host}</div>
+      </div>
+    ),
+    { width: 1200, height: 630, fonts: font ? [{ name: "Inter", data: font, weight: 700, style: "normal" }] : undefined, headers: IMAGE_HEADERS },
+  );
+}
+
 export async function GET(request: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
-  const phone = file.endsWith(".png") ? phoneFromSlug(file.slice(0, -4)) : null;
-  if (!phone) return new Response("not found", { status: 404 });
   const l = new URL(request.url).searchParams.get("l");
   const locale = hasLocale(routing.locales, l) ? l : routing.defaultLocale;
+  if (file === "site.png") return siteImage(locale);
+  const phone = file.endsWith(".png") ? phoneFromSlug(file.slice(0, -4)) : null;
+  if (!phone) return new Response("not found", { status: 404 });
   const row = await getPhoneRow(phone.e164);
   const active = !row || row.status === "active";
   const t = await getTranslations({ locale, namespace: "Seo" });
@@ -106,7 +141,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ file
       width: 1200,
       height: 630,
       fonts: font ? [{ name: "Inter", data: font, weight: 700, style: "normal" }] : undefined,
-      headers: { "cache-control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" },
+      headers: IMAGE_HEADERS,
     },
   );
 }

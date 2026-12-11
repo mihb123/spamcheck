@@ -4,11 +4,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
 import { Pagination } from "@/components/pagination";
 import { Link } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
+import { routing, type Locale } from "@/i18n/routing";
 import { listPublished } from "@/lib/articles";
 import { formatDate } from "@/lib/format";
 import { parsePage } from "@/lib/phones";
-import { alternates } from "@/lib/site";
+import { alternates, localeUrl } from "@/lib/site";
 
 type Props = { params: Promise<{ locale: Locale }>; searchParams: Promise<{ page?: string }> };
 
@@ -21,10 +21,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const t = await getTranslations({ locale, namespace: "Articles" });
   const data = await load(locale, page);
   const href = page > 1 ? `/bai-viet?page=${page}` : "/bai-viet";
+  const others = await Promise.all(routing.locales.filter((l) => l !== locale).map((l) => load(l, 1)));
+  const paired = others.every((d) => d.total > (page - 1) * PER_PAGE);
   return {
     title: page > 1 ? `${t("title")} – ${t("page", { page })}` : t("title"),
     description: t("description"),
-    alternates: alternates(href, locale),
+    alternates: paired ? alternates(href, locale) : { canonical: localeUrl(href, locale) },
     robots: data.items.length ? undefined : { index: false, follow: true },
   };
 }

@@ -1,7 +1,7 @@
 import { routing, type Locale } from "@/i18n/routing";
 import { localeUrl } from "@/lib/site";
 
-export type SitemapEntry = { href: string; lastmod?: number };
+export type SitemapEntry = { href: string; lastmod?: number; locales?: readonly Locale[] };
 
 function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -23,12 +23,15 @@ export function sitemapIndex(urls: string[]): string {
 
 export function urlset(entries: SitemapEntry[]): string {
   const items = entries.flatMap((e) => {
-    const links = [
-      ...routing.locales.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(localeUrl(e.href, l))}"/>`),
-      `<xhtml:link rel="alternate" hreflang="x-default" href="${esc(localeUrl(e.href, routing.defaultLocale))}"/>`,
-    ].join("");
+    const locales = e.locales ?? routing.locales;
+    const links = locales.length > 1
+      ? [
+          ...locales.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(localeUrl(e.href, l))}"/>`),
+          locales.includes(routing.defaultLocale) ? `<xhtml:link rel="alternate" hreflang="x-default" href="${esc(localeUrl(e.href, routing.defaultLocale))}"/>` : "",
+        ].join("")
+      : "";
     const lastmod = e.lastmod ? `<lastmod>${new Date(e.lastmod * 1000).toISOString()}</lastmod>` : "";
-    return routing.locales.map((l) => `<url><loc>${esc(localeUrl(e.href, l))}</loc>${lastmod}${links}</url>`);
+    return locales.map((l) => `<url><loc>${esc(localeUrl(e.href, l))}</loc>${lastmod}${links}</url>`);
   });
   return `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${items.join("\n")}\n</urlset>`;
 }

@@ -26,6 +26,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: new URL(siteUrl()),
     title: { default: t("title"), template: "%s – SpamCheck" },
     description: t("description"),
+    openGraph: {
+      type: "website",
+      siteName: "SpamCheck",
+      locale: locale === "vi" ? "vi_VN" : "en_US",
+      images: [{ url: locale === "vi" ? "/og/site.png" : "/og/site.png?l=en", width: 1200, height: 630 }],
+    },
+    twitter: { card: "summary_large_image" },
   };
 }
 

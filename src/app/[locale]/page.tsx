@@ -37,11 +37,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
     description: tm("description"),
     inLanguage: locale,
     publisher: { "@type": "Organization", name: "SpamCheck", url: siteUrl("/"), logo: siteUrl("/icon/512") },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: { "@type": "EntryPoint", urlTemplate: `${localeUrl("/tim", locale)}?q={search_term_string}` },
-      "query-input": "required name=search_term_string",
-    },
   };
   const lists = [
     { title: t("latest"), href: "/moi-nhat", rows: latest.items },
