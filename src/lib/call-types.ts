@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import type { CallCatalog, CallGroup, CallType } from "@/lib/categories";
 import { db } from "@/lib/db";
+import { purgeEdgeCache } from "@/lib/edge-cache";
 import { ApiError } from "@/lib/http";
 
 const TTL_MS = 60_000;
@@ -38,6 +39,7 @@ function invalidate(): void {
       revalidatePath(p);
     } catch {}
   }
+  purgeEdgeCache(["/", "/en", "/loai", "/en/loai"]);
 }
 
 export type CatalogError =
