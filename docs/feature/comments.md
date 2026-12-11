@@ -7,8 +7,8 @@ Ai cũng báo được một số spam mà không cần tài khoản, nhưng v�
 ## Phạm vi hiện tại
 
 - Đăng ẩn danh với username (nhớ ở localStorage) hoặc bằng tài khoản (tên khoá theo `display_name`, kèm avatar Google nếu có).
-- Người đã đăng nhập tick "Báo cáo ẩn danh": công khai hiện "Ẩn danh", không avatar; admin vẫn thấy email tài khoản + nhãn "Ẩn danh" (`comments.is_anonymous`).
-- Chọn 1 loại cuộc gọi (gom theo nhóm, admin cấu hình); loại có `needs_detail` (mặc định "Khác") hiện thêm ô "Chi tiết loại cuộc gọi" bắt buộc 2–80 ký tự, hiện cạnh tên loại: "Khác: <chi tiết>". Nội dung 5–2000 ký tự, qua Turnstile.
+- Người đã đăng nhập tick "Báo cáo ẩn danh": công khai hiện "Ẩn danh #<mã>" (mã riêng mỗi tài khoản, cố định, `users.anon_name`, tạo bởi `ensureAnonName`), không avatar; admin vẫn thấy email tài khoản + nhãn "Ẩn danh" (`comments.is_anonymous`).
+- Chọn 1 loại cuộc gọi trong dropdown có ô tìm kiếm (không dấu vẫn khớp, gom theo nhóm, admin cấu hình); loại có `needs_detail` (mặc định "Khác") hiện thêm ô "Chi tiết loại cuộc gọi" bắt buộc 2–80 ký tự, hiện cạnh tên loại: "Khác: <chi tiết>". Nội dung 5–2000 ký tự, qua Turnstile.
 - Tự che số điện thoại/email khác trong nội dung và username.
 - Vote 👍/👎 mỗi bình luận, bấm lại để bỏ; một phiếu mỗi footprint.
 - Đăng qua API key: [api-keys.md](api-keys.md).
@@ -20,7 +20,7 @@ Ai cũng báo được một số spam mà không cần tài khoản, nhưng v�
 Backend:
 - `src/app/api/comments/route.ts` — `POST /api/comments`: rate limit IP, Turnstile, lấy user từ cookie, gọi `createComment`.
 - `src/app/api/comments/[id]/vote/route.ts` — `POST /api/comments/{id}/vote`.
-- `src/lib/comments.ts` — `createComment`, `voteComment`, `maskContacts`, `refreshPhoneStats`, `purgePhoneCache`.
+- `src/lib/comments.ts` — `createComment`, `ensureAnonName`, `voteComment`, `maskContacts`, `refreshPhoneStats`, `purgePhoneCache`.
 - `src/lib/client-info.ts` — `clientInfo` (footprint + IP + UA + trình duyệt/OS + quốc gia), `parseUserAgent`, `clientIp`.
 - `src/lib/turnstile.ts` — `verifyTurnstile`.
 - `src/lib/rate-limit.ts` — `rateLimit`, `enforceRateLimit`.

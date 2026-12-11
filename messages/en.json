@@ -149,7 +149,11 @@
     },
     "asAccount": "Your comment will show your account name.",
     "postAnonymous": "Report anonymously",
-    "anonymousHint": "Others only see “Anonymous”. Moderators can still see your account to review it."
+    "anonymousHint": "Shown as “Anonymous #code” — a fixed code unique to your account. Moderators can still see your account to review it.",
+    "anonymousNamed": "Anonymous #{code}",
+    "categoryPlaceholder": "Choose a call type",
+    "categorySearch": "Search call types…",
+    "categoryEmpty": "No matching type"
   },
   "List": {
     "latestTitle": "Recently reported numbers",

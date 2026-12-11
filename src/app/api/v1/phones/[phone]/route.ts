@@ -37,7 +37,7 @@ export const GET = route<{ params: Promise<{ phone: string }> }>(async (req, { p
       first_reported_at: row?.first_reported_at ?? null,
       last_reported_at: row?.last_reported_at ?? null,
     },
-    comments: comments.items.map(({ avatar_url: _avatar, ...c }) => c),
+    comments: comments.items.map(({ avatar_url: _avatar, is_anonymous, ...c }) => ({ ...c, is_anonymous: !!is_anonymous })),
     page: comments.page,
     has_next: comments.hasNext,
   });

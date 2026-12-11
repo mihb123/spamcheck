@@ -82,7 +82,7 @@ Chỉ gọi bằng API key. `{phone}` nhận mọi dạng số mà `parsePhone` 
 
 | Method | Path | Body / query | Phản hồi | Giới hạn |
 |---|---|---|---|---|
-| GET | `/api/v1/phones/{phone}` | `page` 1–9999, `sort` `helpful` (mặc định) \| `new` | `{ phone: {e164, national, display, country, carrier, status, url, report_count, comment_count, risk_score, top_category, category_counts, first_reported_at, last_reported_at}, comments: [...], page, has_next }`; 20 bình luận/trang; 410 `phone_removed` | 120/phút mỗi key |
+| GET | `/api/v1/phones/{phone}` | `page` 1–9999, `sort` `helpful` (mặc định) \| `new` | `{ phone: {e164, national, display, country, carrier, status, url, report_count, comment_count, risk_score, top_category, category_counts, first_reported_at, last_reported_at}, comments: [...], page, has_next }`; bình luận có `is_anonymous` (true thì `username` là mã biệt danh); 20 bình luận/trang; 410 `phone_removed` | 120/phút mỗi key |
 | POST | `/api/v1/phones/{phone}/comments` | `category`, `category_detail` (2–80 ký tự, bắt buộc khi loại có `needs_detail`), `content` | 201 `{ id, url }`; tên hiển thị = tên tài khoản; 410 `phone_locked` | 10/phút + 200/ngày mỗi key |
 
 Số chưa có trong DB vẫn trả 200 với số liệu 0 và `comments: []`.

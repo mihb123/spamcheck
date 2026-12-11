@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Combobox, ComboboxCollection, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxLabel, ComboboxList, ComboboxTrigger } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,6 +16,16 @@ import { deviceId, readStored, writeStored } from "@/lib/device";
 import { cn } from "@/lib/utils";
 
 const USERNAME_KEY = "spamcheck:username";
+
+type CallType = FormGroup["types"][number];
+
+function fold(s: string): string {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
+}
+
+function matchType(item: CallType, query: string): boolean {
+  return fold(item.name).includes(fold(query.trim()));
+}
 
 export function CommentForm({ phone, siteKey, groups }: { phone: string; siteKey: string; groups: FormGroup[] }) {
   const t = useTranslations("Comment");
@@ -30,7 +41,8 @@ export function CommentForm({ phone, siteKey, groups }: { phone: string; siteKey
   const me = useMe();
   const account = me.status === "user" ? me.user : null;
   const turnstile = useTurnstile(siteKey);
-  const needsDetail = groups.some((g) => g.types.some((c) => c.key === category && c.needs_detail));
+  const selected = groups.flatMap((g) => g.types).find((c) => c.key === category) ?? null;
+  const needsDetail = !!selected?.needs_detail;
   const { token } = turnstile;
 
   function start() {
@@ -42,6 +54,10 @@ export function CommentForm({ phone, siteKey, groups }: { phone: string; siteKey
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!token || busy) return;
+    if (!category) {
+      setMessage({ ok: false, text: t("errors.invalid_category") });
+      return;
+    }
     setBusy(true);
     setMessage(null);
     try {
@@ -69,64 +85,73 @@ export function CommentForm({ phone, siteKey, groups }: { phone: string; siteKey
   }
 
   return (
-    <form onSubmit={submit} onFocusCapture={start} className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="comment-username">{t("username")}</Label>
-        <Input
-          id="comment-username"
-          name="username"
-          required
-          minLength={2}
-          maxLength={40}
-          autoComplete="nickname"
-          placeholder={t("usernamePlaceholder")}
-          value={account ? (anonymous ? t("anonymous") : account.display_name) : username}
-          readOnly={!!account}
-          onChange={(e) => setUsername(e.target.value)}
-          className="h-10 sm:max-w-xs"
-        />
-        {account && (
-          <>
-            <Label className="mt-1 w-fit font-normal">
-              <Checkbox checked={anonymous} onCheckedChange={(on) => setAnonymous(on)} />
-              {t("postAnonymous")}
-            </Label>
-            <p className="text-xs text-muted-foreground">{anonymous ? t("anonymousHint") : t("asAccount")}</p>
-          </>
-        )}
-      </div>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">{t("category")}</legend>
-        <div className="flex flex-col gap-3">
-          {groups.map((g) => (
-            <div key={g.id} role="group" aria-label={g.name} className="flex flex-col gap-1.5">
-              {groups.length > 1 && <span className="text-xs text-muted-foreground">{g.name}</span>}
-              <div className="flex flex-wrap gap-2">
-                {g.types.map((c) => (
-                  <label
-                    key={c.key}
-                    className={cn(
-                      "inline-flex h-9 cursor-pointer items-center rounded-full border px-3.5 text-sm transition-colors select-none hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                      category === c.key && "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="category"
-                      value={c.key}
-                      required
-                      checked={category === c.key}
-                      onChange={() => setCategory(c.key)}
-                      className="sr-only"
-                    />
-                    {c.name}
-                  </label>
-                ))}
-              </div>
-            </div>
-          ))}
+    <form onSubmit={submit} onFocusCapture={start} className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="comment-username">{t("username")}</Label>
+          <Input
+            id="comment-username"
+            name="username"
+            required
+            minLength={2}
+            maxLength={40}
+            autoComplete="nickname"
+            placeholder={t("usernamePlaceholder")}
+            value={account ? (anonymous ? t("anonymous") : account.display_name) : username}
+            readOnly={!!account}
+            onChange={(e) => setUsername(e.target.value)}
+            className="h-10"
+          />
         </div>
-      </fieldset>
+        <div className="flex flex-col gap-2">
+          <Label id="comment-category-label">{t("category")}</Label>
+          <Combobox
+            items={groups}
+            value={selected}
+            onValueChange={(v: CallType | null) => {
+              setCategory(v?.key ?? "");
+              setMessage(null);
+            }}
+            itemToStringLabel={(v: CallType) => v.name}
+            isItemEqualToValue={(a: CallType, b: CallType) => a.key === b.key}
+            filter={matchType}
+          >
+            <ComboboxTrigger
+              aria-labelledby="comment-category-label"
+              className="flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-3 text-left text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50"
+            >
+              <span className={cn("truncate", !selected && "text-muted-foreground")}>{selected?.name ?? t("categoryPlaceholder")}</span>
+            </ComboboxTrigger>
+            <ComboboxContent className="min-w-(--anchor-width)">
+              <ComboboxInput showTrigger={false} placeholder={t("categorySearch")} />
+              <ComboboxEmpty>{t("categoryEmpty")}</ComboboxEmpty>
+              <ComboboxList>
+                {(g: FormGroup) => (
+                  <ComboboxGroup key={g.id} items={g.types}>
+                    {groups.length > 1 && <ComboboxLabel>{g.name}</ComboboxLabel>}
+                    <ComboboxCollection>
+                      {(c: CallType) => (
+                        <ComboboxItem key={c.key} value={c} className="py-2 pl-2">
+                          {c.name}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxCollection>
+                  </ComboboxGroup>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </div>
+      </div>
+      {account && (
+        <div className="-mt-1 flex flex-col gap-1">
+          <Label className="w-fit font-normal">
+            <Checkbox checked={anonymous} onCheckedChange={(on) => setAnonymous(on)} />
+            {t("postAnonymous")}
+          </Label>
+          <p className="text-xs text-muted-foreground">{anonymous ? t("anonymousHint") : t("asAccount")}</p>
+        </div>
+      )}
       {needsDetail && (
         <div className="flex flex-col gap-2">
           <Label htmlFor="comment-detail">{t("detail")}</Label>
@@ -140,7 +165,7 @@ export function CommentForm({ phone, siteKey, groups }: { phone: string; siteKey
             placeholder={t("detailPlaceholder")}
             value={detail}
             onChange={(e) => setDetail(e.target.value)}
-            className="h-10 sm:max-w-md"
+            className="h-10"
           />
         </div>
       )}
@@ -152,16 +177,16 @@ export function CommentForm({ phone, siteKey, groups }: { phone: string; siteKey
           required
           minLength={5}
           maxLength={2000}
-          rows={4}
+          rows={3}
           placeholder={t("contentPlaceholder")}
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className="min-h-28"
+          className="min-h-20"
         />
         <p className="text-xs text-muted-foreground">{t("contentHint")}</p>
       </div>
-      {started && <div ref={turnstile.ref} className="min-h-[65px]" />}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        {started && <div ref={turnstile.ref} className="min-h-[65px]" />}
         <Button type="submit" size="lg" disabled={busy || !token} className="h-10 px-5">
           {busy ? t("submitting") : t("submit")}
         </Button>

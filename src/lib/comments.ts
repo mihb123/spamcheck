@@ -100,6 +100,28 @@ export function purgePhoneCache(slug: string): void {
   }
 }
 
+const ANON_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+function anonCode(len: number): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(len));
+  return Array.from(bytes, (b) => ANON_ALPHABET[b % ANON_ALPHABET.length]).join("");
+}
+
+export async function ensureAnonName(userId: number): Promise<string> {
+  for (let i = 0; i < 8; i++) {
+    const row = await db()
+      .prepare("UPDATE users SET anon_name = COALESCE(anon_name, ?2) WHERE id = ?1 RETURNING anon_name")
+      .bind(userId, anonCode(i < 4 ? 4 : 6))
+      .first<{ anon_name: string }>()
+      .catch((e: unknown) => {
+        if (String(e).includes("UNIQUE")) return null;
+        throw e;
+      });
+    if (row) return row.anon_name;
+  }
+  throw new Error("anon_name generation failed");
+}
+
 export async function createComment(input: CommentInput, client: ClientInfo): Promise<CreateCommentResult> {
   const { phone } = input;
   const anonymous = !!input.anonymous && !!input.userId;
@@ -125,6 +147,7 @@ export async function createComment(input: CommentInput, client: ClientInfo): Pr
     .first<{ id: number; status: string }>();
   if (!row) throw new Error("phone upsert failed");
   if (row.status !== "active") return { ok: false, error: "phone_locked" };
+  const author = anonymous && input.userId ? await ensureAnonName(input.userId) : username;
 
   const inserted = await db()
     .prepare(
@@ -136,7 +159,7 @@ export async function createComment(input: CommentInput, client: ClientInfo): Pr
       row.id,
       input.userId ?? null,
       input.apiKeyId ?? null,
-      username,
+      author,
       input.category,
       content,
       client.footprint,
