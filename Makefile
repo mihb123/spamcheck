@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install setup dev preview build migrate check lint typecheck types sql deploy-env deploy health backup writer-install writer-status
+.PHONY: help install setup dev preview build migrate check lint typecheck types sql deploy-env deploy health backup writer-install writer-status seo-check
 
 DEPLOY_ENV ?= $(or $(SPAMCHECK_ENV_FILE),$(HOME)/.config/spamcheck/.env.deploy)
 PORT ?= 8787
@@ -54,6 +54,9 @@ deploy: ## Deploy origin/main lên Cloudflare (D1 migrate --remote + wrangler de
 
 health: ## Chờ tối đa 60s tới khi <URL>/healthz trả ok (mặc định dev; URL=https://... cho production)
 	@for i in $$(seq 1 60); do [ "$$(curl -fsS $(URL)/healthz 2>/dev/null)" = ok ] && { echo "OK $(URL)"; exit 0; }; sleep 1; done; echo "healthz lỗi: $(URL)/healthz"; exit 1
+
+seo-check: ## Soát SEO production theo tài liệu Google, lưu lịch sử + so lần trước (cần CLI seo-check; ARGS="--psi" thêm Core Web Vitals)
+	@url=$$(grep -m1 '^SITE_URL=' "$(DEPLOY_ENV)" | cut -d= -f2-); test -n "$$url" || { echo "thiếu SITE_URL trong $(DEPLOY_ENV)"; exit 1; }; seo-check "$$url" --max-pages=80 --history $(ARGS)
 
 backup: ## Backup D1 production → Postgres local (spamcheck) + làm mới spamcheck_dev; FILE=<dump.sql[.gz]> để nạp file có sẵn
 	scripts/db-backup.sh $(FILE)

@@ -24,7 +24,7 @@ flowchart LR
 ```
 
 - Một Worker phục vụ cả trang (SSR bằng React Server Components) lẫn API; static asset `/_next/static/*` đi thẳng từ `dist/client` (`wrangler.jsonc` → `assets.run_worker_first`).
-- Entry của Worker là `worker/index.ts`: chuyển request cho handler của vinext, sau đó ghi lượt bot (`waitUntil`) và chạy cron `scheduled` chụp snapshot SEO hằng ngày ([feature/seo.md](feature/seo.md#quản-lý-seo-trong-admin)). Ngoài cron này, mọi việc chạy trong request; không có server riêng hay queue.
+- Entry của Worker là `worker/index.ts`: redirect 308 `http://` → `https://`, chuyển request cho handler của vinext, sau đó ghi lượt bot (`waitUntil`) và chạy cron `scheduled` chụp snapshot SEO hằng ngày ([feature/seo.md](feature/seo.md#quản-lý-seo-trong-admin)). Ngoài cron này, mọi việc chạy trong request; không có server riêng hay queue.
 - Toàn bộ dữ liệu ở D1; không có KV/R2. Khoá ký access token cũng nằm trong D1 (`app_secrets`).
 - Domain chỉ có ở biến `SITE_URL`; mọi URL tuyệt đối (canonical, hreflang, sitemap, OG, email, DPoP `htu`) đi qua `siteUrl()` (`src/lib/site.ts`).
 
