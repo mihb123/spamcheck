@@ -57,7 +57,7 @@ Cũng ghi: `comment_count = n`, `report_count = n − số bình luận thuộc 
 ## Quy tắc & lưu ý
 
 - Mọi thay đổi ảnh hưởng tới bình luận `visible` (thêm, vote, tự ẩn, admin ẩn/hiện/xoá) phải gọi `refreshPhoneStats` rồi `purgePhoneCache`; các đường hiện có đều đã làm.
-- Trang số được cache edge 1 giờ (`s-maxage=3600`); bình luận mới hiện ngay với người gửi nhờ `router.refresh()`, người khác có thể thấy bản cũ tới khi cache hết hạn ([seo.md](seo.md#cache)).
+- Trang số được cache edge 10 phút (`s-maxage=600`); bình luận/vote mới xoá cache ở colo hiện tại nên hiện ngay, colo khác tối đa 10 phút ([seo.md](seo.md#cache)).
 - Đổi trọng số loại ở admin thì điểm cũ không tự tính lại; số được tính lại khi có bình luận/vote/kiểm duyệt mới (chưa có script tính lại hàng loạt).
 - Màu mức nguy hiểm dùng token `--risk-low/medium/high` (`src/styles/tokens.css`).
 

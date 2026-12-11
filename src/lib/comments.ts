@@ -3,6 +3,7 @@ import { getCatalog } from "@/lib/call-types";
 import { DETAIL_MAX, DETAIL_MIN, isSafe, sortedCategories, typeIndex, typeWeight } from "@/lib/categories";
 import type { ClientInfo } from "@/lib/client-info";
 import { db } from "@/lib/db";
+import { purgeEdgeCache } from "@/lib/edge-cache";
 import { parsePhone, phoneFromE164, type Phone } from "@/lib/phone";
 
 export type CommentInput = {
@@ -98,6 +99,7 @@ export function purgePhoneCache(slug: string): void {
       revalidatePath(p);
     } catch {}
   }
+  purgeEdgeCache(paths.filter((p) => !p.startsWith("/vi") && !p.startsWith("/og/")));
 }
 
 const ANON_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";

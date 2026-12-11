@@ -1,5 +1,6 @@
 import handler from "vinext/server/fetch-handler";
 import { detectBot, recordCrawl } from "../src/lib/seo/crawl";
+import { withEdgeCache } from "../src/lib/edge-cache";
 import { takeSnapshot } from "../src/lib/seo/snapshot";
 
 type Handler = typeof handler;
@@ -13,7 +14,7 @@ export default {
       url.protocol = "https:";
       return Response.redirect(url.href, 308);
     }
-    const response = await handler.fetch(request, env, ctx);
+    const response = await withEdgeCache(request, ctx, (req) => handler.fetch(req, env, ctx));
     const bot = detectBot(request.headers.get("user-agent") ?? "");
     if (bot && ctx) ctx.waitUntil(recordCrawl(bot, new URL(request.url).pathname, response.status));
     return response;

@@ -63,7 +63,7 @@ SpamCheck là website công khai để báo cáo và tra cứu số điện tho�
 | P2 tài khoản OTP + DPoP, API key, API công khai | Xong |
 | P3 báo sai bình luận, yêu cầu gỡ số, trang admin | Xong |
 | P4 lên production (token Cloudflare, Turnstile thật, Email Service, Search Console) | Chờ user cấp `CLOUDFLARE_API_TOKEN` |
-| Purge cache edge khi có bình luận (CDN adapter vinext) | Chưa làm (P4) |
+| Cache edge HTML + purge khi có bình luận (Cache API trong worker) | Xong (colo hiện tại) |
 | Tab SEO trong admin (snapshot hằng ngày, baseline, bot crawl, Search Console, PageSpeed) | Xong; Search Console/PageSpeed chờ cấu hình production |
 | Agent viết bài SEO (`/bai-viet`, tab admin, CLI + timer local) | Xong; chờ user điền Telegram + thêm hostname tunnel |
 | Soát SEO theo tài liệu Google (`make seo-check`, chỉ có trên máy có CLI `seo-check`) | Xong |

@@ -64,7 +64,7 @@ migrations/           schema D1
 
 Matcher của proxy: `/((?!api|healthz|og|sitemaps|_next|_vercel|.*\..*).*)`.
 
-Cache: `next.config.ts` đặt `Cache-Control` `s-maxage=3600` cho trang số và `s-maxage=300` cho trang chủ/danh sách; API luôn `no-store`. Chi tiết: [feature/seo.md](feature/seo.md).
+Cache: `next.config.ts` đặt `Cache-Control` `s-maxage=600` cho trang số và `s-maxage=300` cho trang chủ/danh sách; API luôn `no-store`; worker lưu HTML vào Cache API theo header này. Chi tiết: [feature/seo.md](feature/seo.md).
 
 ## 4. Luồng ghi dữ liệu
 

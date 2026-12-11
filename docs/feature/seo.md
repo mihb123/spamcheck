@@ -43,13 +43,18 @@ Người tìm một số trên Google thấy trang SpamCheck với tiêu đề n
 
 | Đường dẫn | `Cache-Control` |
 |---|---|
-| Trang số `/<số>`, `/en/<số>` | `public, max-age=0, s-maxage=3600, stale-while-revalidate=86400` |
+| Trang số `/<số>`, `/en/<số>` | `public, max-age=0, s-maxage=600, stale-while-revalidate=86400` |
 | `/`, `/moi-nhat`, `/bao-nhieu-nhat`, `/loai`, `/loai/:category`, `/dau-so`, `/dau-so/:prefix` (+ `/en`) | `public, max-age=0, s-maxage=300, stale-while-revalidate=3600` |
 | Sitemap | `s-maxage=3600` |
 | Ảnh OG | `max-age=3600, s-maxage=86400` |
 | API | `no-store` |
 
-`purgePhoneCache(slug)` gọi `revalidatePath` cho trang số, ảnh OG, trang chủ, `/moi-nhat`. Lệnh này chỉ xoá cache edge khi bật CDN adapter của vinext (`workersCacheCdnAdapter`, việc P4); hiện tại cache tự hết hạn theo `s-maxage`.
+Cache edge do `worker/index.ts` tự làm bằng Cache API (`withEdgeCache`, `src/lib/edge-cache.ts`):
+
+- Chỉ lưu `GET` HTML 200 có `public` + `s-maxage`, không `Set-Cookie`; bỏ qua request RSC (`RSC`, `_rsc`, `Next-Router-*`), `Authorization`, `/api/`. Chỉ bật khi `SITE_URL` là https (dev không cache).
+- Còn hạn `s-maxage` → `HIT`; quá hạn nhưng trong `stale-while-revalidate` → trả bản cũ (`STALE`) và render lại nền. Header `x-spamcheck-cache: HIT|STALE|MISS`.
+- Khoá = `SITE_URL` + path + query + `__v=<CF_VERSION_METADATA.id>` → deploy mới là cache mới ngay.
+- `purgePhoneCache(slug)` xoá trang số, `/`, `/moi-nhat` (+ `/en`) ở colo đang xử lý; danh mục loại đổi thì xoá `/`, `/loai`. Colo khác tự cập nhật sau `s-maxage`. Cookie `NEXT_LOCALE` đã tắt (`localeCookie: false`) để trang cache được.
 
 ## Quản lý SEO trong admin
 
