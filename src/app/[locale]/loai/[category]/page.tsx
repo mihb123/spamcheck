@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ChevronLeftIcon } from "lucide-react";
 import { cache } from "react";
 import { ListPage, listMetadata } from "@/components/list-page";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCatalog } from "@/lib/call-types";
 import { localName } from "@/lib/categories";
@@ -50,6 +52,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       description={t("categoryDescription", { category: name.toLowerCase() })}
       pathname={`/loai/${slug}`}
       data={data}
-    />
+    >
+      <Link href="/loai" className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ChevronLeftIcon aria-hidden className="size-4" />
+        {t("allCategories")}
+      </Link>
+    </ListPage>
   );
 }

@@ -1,6 +1,6 @@
 {
   "Metadata": {
-    "title": "spamcheck – Look up spam and scam phone numbers",
+    "title": "Look up spam and scam phone numbers",
     "description": "Look up and report spam, scam, telemarketing and debt collection phone numbers. Read community comments before you pick up."
   },
   "Header": {
@@ -24,6 +24,8 @@
     "en": "English"
   },
   "Footer": {
+    "categories": "Call types",
+    "prefixes": "Prefixes",
     "about": "About",
     "takedown": "Number removal request",
     "terms": "Terms",
@@ -48,7 +50,7 @@
   },
   "About": {
     "title": "About",
-    "body": "spamcheck is where the community shares information about spam, scam, telemarketing and debt collection phone numbers."
+    "body": "SpamCheck is where the community shares information about spam, scam, telemarketing and debt collection phone numbers."
   },
   "Takedown": {
     "title": "Number removal request",
@@ -158,6 +160,16 @@
     "categoryEmpty": "No matching type"
   },
   "List": {
+    "categoriesTitle": "Phone numbers by call type",
+    "categoriesDescription": "Phone numbers reported by the community by type: scam, telemarketing, debt collection, loans, insurance…",
+    "prefixesTitle": "Phone numbers by prefix",
+    "prefixesDescription": "Mobile and landline prefixes with phone numbers reported by the community as spam or scam.",
+    "mobilePrefixes": "Mobile",
+    "fixedPrefixes": "Landline",
+    "otherPrefixes": "Other",
+    "phoneCount": "{count, plural, one {# number} other {# numbers}}",
+    "allCategories": "All call types",
+    "allPrefixes": "All prefixes",
     "latestTitle": "Recently reported numbers",
     "latestDescription": "Phone numbers the community just reported as spam, scam or telemarketing.",
     "mostTitle": "Most reported numbers",
@@ -310,28 +322,28 @@
   },
   "Email": {
     "tagline": "Community reports of spam and scam phone numbers.",
-    "otpSubject": "Your spamcheck code: {code}",
+    "otpSubject": "Your SpamCheck code: {code}",
     "otpTitle": "Verify your email",
-    "otpIntro": "Use the code below to verify the email for your spamcheck account.",
-    "otpIgnore": "If you did not sign up for spamcheck, ignore this email.",
-    "takedownSubject": "Confirm your spamcheck removal request: {code}",
+    "otpIntro": "Use the code below to verify the email for your SpamCheck account.",
+    "otpIgnore": "If you did not sign up for SpamCheck, ignore this email.",
+    "takedownSubject": "Confirm your SpamCheck removal request: {code}",
     "takedownTitle": "Confirm your removal request",
     "takedownIntro": "Use the code below to confirm the phone number removal request you just sent.",
     "takedownIgnore": "If you did not request a number removal, ignore this email.",
-    "resetSubject": "Your spamcheck password reset code: {code}",
+    "resetSubject": "Your SpamCheck password reset code: {code}",
     "resetTitle": "Reset your password",
-    "resetIntro": "Use the code below to reset the password of your spamcheck account.",
+    "resetIntro": "Use the code below to reset the password of your SpamCheck account.",
     "resetIgnore": "If you did not request a password reset, ignore this email. Your current password stays the same.",
     "codeLabel": "Your code",
     "codeExpires": "This code is valid for {minutes} minutes. Do not share it with anyone.",
-    "passwordSubject": "Your spamcheck account password",
+    "passwordSubject": "Your SpamCheck account password",
     "passwordTitle": "Your account is ready",
-    "passwordIntro": "Your spamcheck account was created with Google. You can also sign in with the email and password below.",
+    "passwordIntro": "Your SpamCheck account was created with Google. You can also sign in with the email and password below.",
     "emailLabel": "Email",
     "passwordLabel": "Password",
     "passwordNote": "Please change this password after signing in.",
     "signIn": "Sign in",
-    "footer": "Automated email from spamcheck, please do not reply."
+    "footer": "Automated email from SpamCheck, please do not reply."
   },
   "Report": {
     "button": "Report",
@@ -809,7 +821,7 @@
     "description": "Alerts on new scam tactics and how to recognise and avoid scam calls and messages.",
     "page": "Page {page}",
     "empty": "No articles yet.",
-    "author": "spamcheck editorial team",
+    "author": "SpamCheck editorial team",
     "published": "Published {date}",
     "readTime": "{minutes} min read",
     "sources": "Sources",

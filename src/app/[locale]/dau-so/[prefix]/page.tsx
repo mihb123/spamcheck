@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ChevronLeftIcon } from "lucide-react";
 import { cache } from "react";
 import { ListPage, listMetadata } from "@/components/list-page";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { isVnPrefix, vnCarrier } from "@/lib/phone";
 import { listPhones, parsePage } from "@/lib/phones";
@@ -44,6 +46,10 @@ export default async function PrefixPage({ params, searchParams }: Props) {
       data={data}
     >
       {carrier && <p className="text-sm text-muted-foreground">{t("prefixCarrier", { prefix, carrier })}</p>}
+      <Link href="/dau-so" className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ChevronLeftIcon aria-hidden className="size-4" />
+        {t("allPrefixes")}
+      </Link>
     </ListPage>
   );
 }

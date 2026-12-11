@@ -63,7 +63,7 @@ function layout(opts: { locale: Locale; preheader: string; title: string; body: 
 <tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
 <tr><td style="padding:0 4px 16px;">
-<a href="${esc(home)}" style="font-size:18px;font-weight:700;letter-spacing:-0.3px;color:${C.fg};text-decoration:none;">spamcheck</a>
+<a href="${esc(home)}" style="font-size:18px;font-weight:700;letter-spacing:-0.3px;color:${C.fg};text-decoration:none;">SpamCheck</a>
 </td></tr>
 <tr><td style="background:${C.card};border:1px solid ${C.border};border-radius:12px;padding:32px 28px;">
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:700;color:${C.fg};">${esc(opts.title)}</h1>
@@ -86,7 +86,7 @@ async function deliver(to: string, subject: string, html: string, text: string, 
     return;
   }
   await env.EMAIL.send({
-    from: { name: "spamcheck", email: senderAddress(host) },
+    from: { name: "SpamCheck", email: senderAddress(host) },
     to,
     subject,
     html,

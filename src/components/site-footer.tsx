@@ -7,6 +7,8 @@ export async function SiteFooter() {
   const t = await getTranslations("Footer");
   const links = [
     { href: "/bai-viet", label: t("articles") },
+    { href: "/loai", label: t("categories") },
+    { href: "/dau-so", label: t("prefixes") },
     { href: "/gioi-thieu", label: t("about") },
     { href: "/yeu-cau-go-so", label: t("takedown") },
     { href: "/dieu-khoan", label: t("terms") },
