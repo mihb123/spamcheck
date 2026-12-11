@@ -34,7 +34,7 @@ spamcheck là website công khai để báo cáo và tra cứu số điện tho�
 | [feature/phone-page.md](feature/phone-page.md) | trang số, công thức điểm nguy hiểm |
 | [feature/comments.md](feature/comments.md) | bình luận ẩn danh/tài khoản, Turnstile, footprint, che liên hệ, vote |
 | [feature/lists.md](feature/lists.md) | trang chủ, mới nhất, nhiều nhất, theo loại, theo đầu số |
-| [feature/seo.md](feature/seo.md) | metadata, hreflang, JSON-LD, ảnh OG, sitemap, cache |
+| [feature/seo.md](feature/seo.md) | metadata, hreflang, JSON-LD, ảnh OG, sitemap, cache, tab SEO trong admin |
 | [feature/auth.md](feature/auth.md) | đăng ký, OTP email, phiên DPoP, admin |
 | [feature/api-keys.md](feature/api-keys.md) | API key `spc_`, API công khai, `/docs/api` |
 | [feature/moderation.md](feature/moderation.md) | báo sai bình luận, yêu cầu gỡ số, trang `/admin` |
@@ -63,6 +63,7 @@ spamcheck là website công khai để báo cáo và tra cứu số điện tho�
 | P3 báo sai bình luận, yêu cầu gỡ số, trang admin | Xong |
 | P4 lên production (token Cloudflare, Turnstile thật, Email Service, Search Console) | Chờ user cấp `CLOUDFLARE_API_TOKEN` |
 | Purge cache edge khi có bình luận (CDN adapter vinext) | Chưa làm (P4) |
+| Tab SEO trong admin (snapshot hằng ngày, baseline, bot crawl, Search Console, PageSpeed) | Xong; Search Console/PageSpeed chờ cấu hình production |
 | Test tự động | Chưa có (theo quy ước) |
 
 ## Quy ước viết tài liệu

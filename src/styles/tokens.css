@@ -30,6 +30,9 @@
   /* Code block: nền, chữ */
   --code-bg: #f6f6f6;
   --code-fg: #0d0d0d;
+  /* Biểu đồ: kỳ đang xem, kỳ baseline */
+  --chart-current: #175cd3;
+  --chart-baseline: #8f8f8f;
   /* Logo Google: xanh dương, đỏ, vàng, xanh lá */
   --google-blue: #4285f4;
   --google-red: #ea4335;
@@ -69,4 +72,7 @@
   /* Code block: nền, chữ */
   --code-bg: #1c1c1c;
   --code-fg: #ececec;
+  /* Biểu đồ: kỳ đang xem, kỳ baseline */
+  --chart-current: #84adff;
+  --chart-baseline: #767676;
 }

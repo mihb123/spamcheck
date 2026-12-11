@@ -6,12 +6,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { slugify, type CallCatalog, type CallGroup, type CallType } from "@/lib/categories";
 import { api } from "@/lib/client/api";
-import { FilterSelect, ListState, StatusBadge, useAction, useAdminError } from "./shared";
+import { FilterSelect, ListState, StatusBadge, TextField, useAction, useAdminError } from "./shared";
 
 type GroupDraft = { id?: number; name_vi: string; name_en: string; sort_order: string };
 type TypeDraft = {
@@ -246,21 +245,6 @@ export function CallTypesPanel() {
 
       <GroupDialog draft={group} busy={action.busy} error={action.error} onClose={() => setGroup(null)} onSave={saveGroup} />
       <TypeDialog draft={type} groups={groups} busy={action.busy} error={action.error} onClose={() => setType(null)} onSave={saveType} />
-    </div>
-  );
-}
-
-function TextField({
-  id,
-  label,
-  value,
-  onChange,
-  ...props
-}: { id: string; label: string; value: string; onChange: (v: string) => void } & Omit<React.ComponentProps<typeof Input>, "onChange" | "value">) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} className="h-9" {...props} />
     </div>
   );
 }

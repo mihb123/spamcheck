@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AdminConsole } from "@/components/admin/admin-console";
-import type { Params } from "@/components/admin/shared";
+import { PARAM_KEYS, type Params } from "@/components/admin/params";
 import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCurrentUser, requireAdmin } from "@/lib/auth/session";
-
-const KEYS = ["tab", "status", "q", "footprint", "ip", "page", "per_page"] as const;
 
 type Props = { params: Promise<{ locale: Locale }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -23,7 +21,7 @@ export default async function AdminPage({ params, searchParams }: Props) {
   await requireAdmin();
   const sp = await searchParams;
   const initial: Params = {};
-  for (const k of KEYS) {
+  for (const k of PARAM_KEYS) {
     const v = sp[k];
     if (typeof v === "string" && v) initial[k] = v.slice(0, 100);
   }

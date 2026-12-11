@@ -352,7 +352,7 @@
   },
   "Admin": {
     "title": "Admin",
-    "description": "Moderate comments, removal requests and locked numbers.",
+    "description": "Moderate comments, takedown requests, locked numbers and track SEO.",
     "tabComments": "Comments",
     "tabTakedowns": "Removal requests",
     "tabPhones": "Phone numbers",
@@ -472,7 +472,11 @@
       "invalid_sort_order": "Order must be an integer.",
       "invalid_group": "Group not found.",
       "duplicate": "This slug is already in use.",
-      "group_not_empty": "This group still has call types; move them to another group first."
+      "group_not_empty": "This group still has call types; move them to another group first.",
+      "invalid_day": "Invalid baseline day.",
+      "invalid_range": "Invalid date range (max 366 days).",
+      "rate_limited": "Just captured, wait a minute and retry.",
+      "gsc_error": "Search Console returned an error, see data sources."
     },
     "callTypes": {
       "hint": "Call types are grouped on the comment form. Risk weight 0–1 feeds the risk score (0 = safe, not counted as a report); a new weight applies to a number on its next comment or vote. Call types cannot be deleted, to keep comment history; turn off \"In use\" to hide one from the form.",
@@ -503,6 +507,191 @@
       "needsDetail": "Require users to describe it (like Other)",
       "activeLabel": "In use (shown on the comment form)",
       "save": "Save"
+    },
+    "tabSeo": "SEO",
+    "seo": {
+      "preset": {
+        "d7": "7 days",
+        "d30": "30 days",
+        "d90": "90 days",
+        "thisMonth": "This month",
+        "lastMonth": "Last month",
+        "last3Months": "Last 3 months"
+      },
+      "from": "From",
+      "to": "To",
+      "baselineShort": "Baseline {day}",
+      "setBaseline": "Set baseline",
+      "snapshotting": "Capturing… (up to 2 min)",
+      "snapshotNow": "Capture now",
+      "view": {
+        "overview": "Overview",
+        "audit": "Page audit",
+        "crawls": "Bot crawl",
+        "gsc": "Search Console"
+      },
+      "latestSnapshot": "Latest snapshot: {at} ({trigger})",
+      "trigger": {
+        "manual": "manual",
+        "cron": "scheduled"
+      },
+      "noSnapshot": "No snapshot yet. The cron runs at 23:50 daily, or click \"Capture now\".",
+      "crawlSince": "Logging bot hits since {day}",
+      "noCrawl": "No bot hits logged yet.",
+      "baselineInfo": "Baseline: {day}",
+      "source": {
+        "index": "D1",
+        "audit": "Page audit",
+        "psi": "PageSpeed",
+        "gsc": "Search Console",
+        "inspect": "URL Inspection",
+        "gscLive": "Search Console (live)"
+      },
+      "sourceState": {
+        "ok": "OK",
+        "skipped": "skipped",
+        "error": "error",
+        "not_configured": "not configured"
+      },
+      "gscHint": "Google Search Console is not connected: add the GSC_SERVICE_ACCOUNT secret (service account JSON with read access to the property) and GSC_PROPERTY if you use a domain property (e.g. sc-domain:mihb.site).",
+      "baselineTitle": "Comparison baseline",
+      "baselineHelp": "Every metric is compared with a period of the same length ending on the baseline day. Daily-captured metrics use the latest snapshot on or before that day.",
+      "baselineDay": "Baseline day",
+      "baselineNoSnapshot": "No snapshot on this day: D1/PageSpeed/audit metrics use the latest earlier snapshot; Search Console and bot crawl still have real numbers.",
+      "baselineNote": "Note",
+      "baselineNotePlaceholder": "e.g. before changing phone page titles",
+      "baselineClear": "Remove baseline",
+      "baselineSave": "Save baseline",
+      "metric": {
+        "gsc": {
+          "clicks": "Google clicks",
+          "impressions": "Google impressions",
+          "ctr": "CTR",
+          "position": "Average position",
+          "indexed": "Sample pages indexed by Google"
+        },
+        "index": {
+          "indexable": "Indexable phone pages",
+          "sitemap_urls": "Sitemap URLs",
+          "comments": "Visible comments",
+          "thin": "Numbers without comments (noindex)",
+          "blocked": "Locked/removed numbers (410)"
+        },
+        "crawl": {
+          "google": "Googlebot",
+          "bing": "Bingbot",
+          "coccoc": "Coc Coc bot",
+          "ai": "AI bots",
+          "errors": "4xx/5xx served to bots"
+        },
+        "psi": {
+          "mobile": {
+            "performance": "Mobile performance",
+            "seo": "Lighthouse SEO score",
+            "lcp_ms": "Mobile LCP (lab)",
+            "cls": "Mobile CLS (lab)"
+          },
+          "desktop": {
+            "performance": "Desktop performance"
+          }
+        },
+        "crux": {
+          "lcp_ms": "Real-user LCP (p75)",
+          "inp_ms": "Real-user INP (p75)"
+        },
+        "audit": {
+          "issues": "On-page issues",
+          "errors": "URLs not returning 200",
+          "clean": "URLs without issues",
+          "avg_ms": "Avg load time"
+        }
+      },
+      "vsBaseline": "baseline {value}",
+      "noBaseline": "No baseline yet. Click \"Set baseline\" to compare against a point in time.",
+      "compareNote": "Viewing {from} – {to} against baseline period {bfrom} – {bto}.",
+      "agg": {
+        "last": "Latest value in period",
+        "sum": "Daily, KPI is the period total",
+        "ctr": "Daily, KPI uses total clicks/impressions",
+        "position": "Daily, KPI is impression-weighted"
+      },
+      "group": {
+        "index": "Indexing (D1)",
+        "gsc": "Google Search Console",
+        "crawl": "Bot crawl (period total)",
+        "speed": "Home page speed (PageSpeed)",
+        "audit": "On-page audit"
+      },
+      "chartEmpty": "No data for this metric in the period.",
+      "chartBaseline": "Baseline",
+      "snapshotDay": "Snapshot day",
+      "baselineTag": "Baseline",
+      "auditAt": "Checked at {at}",
+      "colPage": "Page",
+      "colTime": "Time",
+      "colTitleDesc": "Title / description",
+      "colIssues": "Issues",
+      "groupName": {
+        "home": "Home",
+        "list": "List",
+        "static": "Static page",
+        "file": "robots/sitemap",
+        "phone_top": "Most reported number",
+        "phone_new": "Newly reported number"
+      },
+      "issue": {
+        "status": "Non-200 status",
+        "title_missing": "Missing title",
+        "title_long": "Title > 70 chars",
+        "title_short": "Title < 15 chars",
+        "desc_missing": "Missing description",
+        "desc_long": "Description > 170 chars",
+        "desc_short": "Description < 50 chars",
+        "canonical_missing": "Missing canonical",
+        "canonical_mismatch": "Canonical differs from URL",
+        "noindex": "noindex",
+        "hreflang": "Missing hreflang",
+        "h1": "H1 count is not 1",
+        "lang": "Missing lang",
+        "og_image": "Missing og:image",
+        "jsonld_invalid": "Invalid JSON-LD",
+        "slow": "Load > 1.5 s",
+        "fetch_error": "Fetch failed",
+        "robots_sitemap": "robots.txt has no Sitemap",
+        "robots_block_all": "robots.txt blocks the site",
+        "sitemap_invalid": "Invalid sitemap",
+        "google_not_indexed": "Not indexed by Google"
+      },
+      "issueNone": "No issues",
+      "crawlNote": "Counts every bot request reaching the Worker (pages, sitemaps, OG images…) by user agent, since {day}. User agents can be spoofed.",
+      "colHits": "Hits",
+      "colLastSeen": "Last seen",
+      "totalRow": "Total",
+      "bot": {
+        "google": "Google",
+        "bing": "Bing",
+        "coccoc": "Coc Coc",
+        "yandex": "Yandex",
+        "baidu": "Baidu",
+        "duckduckgo": "DuckDuckGo",
+        "apple": "Apple",
+        "ai": "AI bots (GPTBot, ClaudeBot…)",
+        "social": "Social (Facebook, Zalo…)",
+        "seo_tool": "SEO tools (Ahrefs, Semrush…)"
+      },
+      "gscDimension": "Group by",
+      "dim": {
+        "query": "Query",
+        "page": "Page"
+      },
+      "gscNote": "Top 100 by clicks, property {property}. Google data lags 2–3 days.",
+      "gscCol": {
+        "clicks": "Clicks",
+        "impressions": "Impressions",
+        "ctr": "CTR",
+        "position": "Position"
+      },
+      "newRow": "new"
     }
   }
 }

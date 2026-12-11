@@ -3,7 +3,7 @@
   "name": "spamcheck",
   "compatibility_date": "2026-12-11",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "vinext/server/fetch-handler",
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "dist/client",
     "html_handling": "none",
@@ -17,8 +17,10 @@
     "ADMIN_EMAILS": "",
     "EMAIL_DOMAIN": "",
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
-    "GOOGLE_CLIENT_ID": ""
+    "GOOGLE_CLIENT_ID": "",
+    "GSC_PROPERTY": ""
   },
+  "triggers": { "crons": ["50 16 * * *"] },
   "d1_databases": [
     {
       "binding": "DB",

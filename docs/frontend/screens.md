@@ -28,7 +28,8 @@ Mọi trang có bản tiếng Anh ở `/en/...`. File trang nằm trong `src/app
 | `/quen-mat-khau` | `quen-mat-khau/page.tsx` | `AuthCard`, `ForgotPasswordForm` | [auth.md](../feature/auth.md) |
 | `/tai-khoan/mat-khau` | `tai-khoan/mat-khau/page.tsx` | `AuthCard`, `ChangePasswordForm` | [auth.md](../feature/auth.md) |
 | `/tai-khoan/api` | `tai-khoan/api/page.tsx` | `ApiKeysManager` | [api-keys.md](../feature/api-keys.md) |
-| `/admin?tab=&status=&q=&page=` | `admin/page.tsx` | `AdminConsole` → `CommentsPanel`, `TakedownsPanel`, `PhonesPanel` | [moderation.md](../feature/moderation.md) |
+| `/admin?tab=&status=&q=&page=` | `admin/page.tsx` | `AdminConsole` → `CommentsPanel`, `TakedownsPanel`, `PhonesPanel`, `CallTypesPanel` | [moderation.md](../feature/moderation.md) |
+| `/admin?tab=seo&view=&from=&to=&metric=&day=&dim=` | `admin/page.tsx` | `SeoPanel` → `SeoOverview` (+ `SeoChart` nạp lười, recharts), `SeoAudit`, `SeoCrawls`, `SeoGsc` | [seo.md](../feature/seo.md#quản-lý-seo-trong-admin) |
 
 ## Khung chung
 

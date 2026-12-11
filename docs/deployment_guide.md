@@ -43,6 +43,11 @@ Biến runtime của Worker (`env.*`, khai báo trong `wrangler.jsonc` → `vars
 | `TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` (test) | site key Turnstile hiển thị ở form |
 | `GOOGLE_CLIENT_ID` | rỗng | OAuth Client ID (Web) của Google; rỗng thì ẩn nút đăng nhập Google |
 | `TURNSTILE_SECRET_KEY` | — (secret) | bắt buộc khi dùng site key thật: `pnpm wrangler secret put TURNSTILE_SECRET_KEY`; thiếu mà site key là test key thì dùng test secret |
+| `GSC_PROPERTY` | rỗng (= `SITE_URL/`) | property Search Console, vd `sc-domain:mihb.site` |
+| `GSC_SERVICE_ACCOUNT` | — (secret) | nguyên file JSON service account có quyền xem property; thiếu thì tab SEO báo "chưa cấu hình" ([seo.md](feature/seo.md#quản-lý-seo-trong-admin)) |
+| `PAGESPEED_API_KEY` | — (secret) | tuỳ chọn, API key Google để PageSpeed không bị giới hạn quota |
+
+Cron: `triggers.crons` = `50 16 * * *` (23:50 giờ VN) chụp snapshot SEO. Thử local: `make preview` rồi `curl "localhost:8787/cdn-cgi/handler/scheduled?cron=50+16+*+*+*"`.
 
 Binding: `DB` (D1 `spamcheck`), `EMAIL` (`send_email`), `ASSETS` (`dist/client`).
 
@@ -56,7 +61,8 @@ Biến của `scripts/ship.sh deploy`, đọc từ `~/.config/spamcheck/.env.dep
 | `D1_DATABASE_NAME` | `spamcheck` | tên D1 remote, chưa có thì tự tạo |
 | `D1_DATABASE_ID` | tự tra theo tên | id D1 remote |
 | `ADMIN_EMAILS`, `EMAIL_DOMAIN`, `TURNSTILE_SITE_KEY`, `GOOGLE_CLIENT_ID` | giữ giá trị trong `wrangler.jsonc` | ghi đè var tương ứng nếu khác rỗng |
-| `TURNSTILE_SECRET_KEY` | — | có thì upload làm secret của Worker mỗi lần deploy |
+| `TURNSTILE_SECRET_KEY`, `GSC_SERVICE_ACCOUNT`, `PAGESPEED_API_KEY` | — | có thì upload làm secret của Worker mỗi lần deploy |
+| `GSC_PROPERTY` | giữ giá trị trong `wrangler.jsonc` | ghi đè var nếu khác rỗng |
 
 Biến của `scripts/check.sh`: `CHECK_ALL=1` (chạy mọi bước dù không đổi file app), `CHECK_FORCE=1` (bỏ qua dấu đã xanh ở `~/.cache/spamcheck-check`), `CHECK_FILES` (danh sách file đổi, CI tự đặt).
 
@@ -91,6 +97,7 @@ Sửa `SITE_URL` trong `~/.config/spamcheck/.env.deploy` rồi `make deploy`. Kh
 3. Bật Cloudflare Email Service cho domain.
 4. Google Cloud Console → APIs & Services → Credentials → OAuth client ID loại *Web application*, *Authorized JavaScript origins* = `SITE_URL` (thêm `http://localhost` và `http://localhost:5173` nếu thử local); điền Client ID vào `GOOGLE_CLIENT_ID`. Không cần client secret.
 5. `make deploy`, rồi gửi `https://<domain>/sitemap.xml` lên Google Search Console.
+6. Tab SEO: tạo service account, bật *Google Search Console API* (và *PageSpeed Insights API* nếu dùng key), thêm email service account làm user của property; trong file deploy ghi `GSC_SERVICE_ACCOUNT='<JSON một dòng>'` (nháy đơn), `GSC_PROPERTY=sc-domain:<domain gốc>`, tuỳ chọn `PAGESPEED_API_KEY`, rồi `make deploy`.
 
 ## 6. Backup DB về Postgres local
 

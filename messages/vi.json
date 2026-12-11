@@ -352,7 +352,7 @@
   },
   "Admin": {
     "title": "Quản trị",
-    "description": "Kiểm duyệt bình luận, yêu cầu gỡ số và khoá số.",
+    "description": "Kiểm duyệt bình luận, yêu cầu gỡ số, khoá số và theo dõi SEO.",
     "tabComments": "Bình luận",
     "tabTakedowns": "Yêu cầu gỡ số",
     "tabPhones": "Số điện thoại",
@@ -472,7 +472,11 @@
       "invalid_sort_order": "Thứ tự phải là số nguyên.",
       "invalid_group": "Nhóm không tồn tại.",
       "duplicate": "Slug này đã được dùng.",
-      "group_not_empty": "Nhóm còn loại cuộc gọi, hãy chuyển chúng sang nhóm khác trước."
+      "group_not_empty": "Nhóm còn loại cuộc gọi, hãy chuyển chúng sang nhóm khác trước.",
+      "invalid_day": "Ngày baseline không hợp lệ.",
+      "invalid_range": "Khoảng ngày không hợp lệ (tối đa 366 ngày).",
+      "rate_limited": "Vừa chụp xong, đợi 1 phút rồi thử lại.",
+      "gsc_error": "Search Console trả lỗi, xem mục Nguồn dữ liệu."
     },
     "callTypes": {
       "hint": "Loại cuộc gọi được gom theo nhóm trên form bình luận. Mức nguy hiểm 0–1 dùng để tính điểm (0 = an toàn, không tính là báo cáo); đổi mức chỉ áp dụng cho số khi có bình luận hoặc vote mới. Loại cuộc gọi không xoá được để giữ lịch sử bình luận; tắt \"Đang dùng\" để ẩn khỏi form.",
@@ -503,6 +507,191 @@
       "needsDetail": "Bắt buộc người dùng ghi chi tiết (như loại Khác)",
       "activeLabel": "Đang dùng (hiện trên form bình luận)",
       "save": "Lưu"
+    },
+    "tabSeo": "SEO",
+    "seo": {
+      "preset": {
+        "d7": "7 ngày",
+        "d30": "30 ngày",
+        "d90": "90 ngày",
+        "thisMonth": "Tháng này",
+        "lastMonth": "Tháng trước",
+        "last3Months": "3 tháng gần nhất"
+      },
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "baselineShort": "Baseline {day}",
+      "setBaseline": "Chọn baseline",
+      "snapshotting": "Đang chụp… (tới 2 phút)",
+      "snapshotNow": "Chụp số liệu ngay",
+      "view": {
+        "overview": "Tổng quan",
+        "audit": "Kiểm tra trang",
+        "crawls": "Bot crawl",
+        "gsc": "Search Console"
+      },
+      "latestSnapshot": "Snapshot gần nhất: {at} ({trigger})",
+      "trigger": {
+        "manual": "chụp tay",
+        "cron": "tự động"
+      },
+      "noSnapshot": "Chưa có snapshot nào. Cron chụp lúc 23:50 mỗi ngày, hoặc bấm \"Chụp số liệu ngay\".",
+      "crawlSince": "Ghi lượt bot từ {day}",
+      "noCrawl": "Chưa ghi được lượt bot nào.",
+      "baselineInfo": "Baseline: {day}",
+      "source": {
+        "index": "D1",
+        "audit": "Kiểm tra trang",
+        "psi": "PageSpeed",
+        "gsc": "Search Console",
+        "inspect": "URL Inspection",
+        "gscLive": "Search Console (trực tiếp)"
+      },
+      "sourceState": {
+        "ok": "OK",
+        "skipped": "bỏ qua",
+        "error": "lỗi",
+        "not_configured": "chưa cấu hình"
+      },
+      "gscHint": "Chưa nối Google Search Console: thêm secret GSC_SERVICE_ACCOUNT (JSON service account đã được cấp quyền đọc property) và biến GSC_PROPERTY nếu dùng domain property (vd sc-domain:mihb.site).",
+      "baselineTitle": "Baseline so sánh",
+      "baselineHelp": "Mọi chỉ số sẽ so với kỳ cùng độ dài kết thúc ở ngày baseline. Chỉ số chụp hằng ngày lấy snapshot gần nhất không sau ngày này.",
+      "baselineDay": "Ngày baseline",
+      "baselineNoSnapshot": "Ngày này chưa có snapshot: chỉ số D1/PageSpeed/kiểm tra trang lấy snapshot gần nhất trước đó; Search Console và bot crawl vẫn có số thật.",
+      "baselineNote": "Ghi chú",
+      "baselineNotePlaceholder": "vd: trước khi đổi title trang số",
+      "baselineClear": "Bỏ baseline",
+      "baselineSave": "Lưu baseline",
+      "metric": {
+        "gsc": {
+          "clicks": "Lượt nhấp từ Google",
+          "impressions": "Lượt hiển thị trên Google",
+          "ctr": "CTR",
+          "position": "Vị trí trung bình",
+          "indexed": "Trang mẫu đã được Google index"
+        },
+        "index": {
+          "indexable": "Trang số được index",
+          "sitemap_urls": "URL trong sitemap",
+          "comments": "Bình luận đang hiện",
+          "thin": "Số chưa có bình luận (noindex)",
+          "blocked": "Số bị khoá/gỡ (410)"
+        },
+        "crawl": {
+          "google": "Googlebot",
+          "bing": "Bingbot",
+          "coccoc": "Cốc Cốc bot",
+          "ai": "Bot AI",
+          "errors": "Lỗi 4xx/5xx trả cho bot"
+        },
+        "psi": {
+          "mobile": {
+            "performance": "Hiệu năng mobile",
+            "seo": "Điểm SEO Lighthouse",
+            "lcp_ms": "LCP mobile (lab)",
+            "cls": "CLS mobile (lab)"
+          },
+          "desktop": {
+            "performance": "Hiệu năng desktop"
+          }
+        },
+        "crux": {
+          "lcp_ms": "LCP người dùng thật (p75)",
+          "inp_ms": "INP người dùng thật (p75)"
+        },
+        "audit": {
+          "issues": "Lỗi on-page",
+          "errors": "URL trả mã khác 200",
+          "clean": "URL không lỗi",
+          "avg_ms": "Thời gian tải TB"
+        }
+      },
+      "vsBaseline": "baseline {value}",
+      "noBaseline": "Chưa chọn baseline. Bấm \"Chọn baseline\" để so sánh với một thời điểm.",
+      "compareNote": "Kỳ đang xem {from} – {to} so với kỳ baseline {bfrom} – {bto}.",
+      "agg": {
+        "last": "Giá trị mới nhất trong kỳ",
+        "sum": "Theo ngày, KPI là tổng cả kỳ",
+        "ctr": "Theo ngày, KPI tính trên tổng click/hiển thị",
+        "position": "Theo ngày, KPI là trung bình theo lượt hiển thị"
+      },
+      "group": {
+        "index": "Lập chỉ mục (D1)",
+        "gsc": "Google Search Console",
+        "crawl": "Bot crawl (tổng kỳ)",
+        "speed": "Tốc độ trang chủ (PageSpeed)",
+        "audit": "Kiểm tra on-page"
+      },
+      "chartEmpty": "Chưa có dữ liệu cho chỉ số này trong kỳ.",
+      "chartBaseline": "Baseline",
+      "snapshotDay": "Ngày snapshot",
+      "baselineTag": "Baseline",
+      "auditAt": "Kiểm lúc {at}",
+      "colPage": "Trang",
+      "colTime": "Thời gian",
+      "colTitleDesc": "Title / mô tả",
+      "colIssues": "Vấn đề",
+      "groupName": {
+        "home": "Trang chủ",
+        "list": "Danh sách",
+        "static": "Trang tĩnh",
+        "file": "robots/sitemap",
+        "phone_top": "Số nhiều báo cáo",
+        "phone_new": "Số mới báo cáo"
+      },
+      "issue": {
+        "status": "Mã HTTP khác 200",
+        "title_missing": "Thiếu title",
+        "title_long": "Title > 70 ký tự",
+        "title_short": "Title < 15 ký tự",
+        "desc_missing": "Thiếu mô tả",
+        "desc_long": "Mô tả > 170 ký tự",
+        "desc_short": "Mô tả < 50 ký tự",
+        "canonical_missing": "Thiếu canonical",
+        "canonical_mismatch": "Canonical khác URL",
+        "noindex": "Bị noindex",
+        "hreflang": "Thiếu hreflang",
+        "h1": "Số thẻ H1 khác 1",
+        "lang": "Thiếu lang",
+        "og_image": "Thiếu og:image",
+        "jsonld_invalid": "JSON-LD lỗi",
+        "slow": "Tải > 1,5 s",
+        "fetch_error": "Không tải được",
+        "robots_sitemap": "robots.txt thiếu Sitemap",
+        "robots_block_all": "robots.txt chặn toàn site",
+        "sitemap_invalid": "Sitemap sai định dạng",
+        "google_not_indexed": "Google chưa index"
+      },
+      "issueNone": "Không lỗi",
+      "crawlNote": "Đếm theo user agent mọi request bot vào Worker (trang, sitemap, ảnh OG…), ghi từ {day}. User agent có thể bị giả mạo.",
+      "colHits": "Lượt",
+      "colLastSeen": "Lần cuối",
+      "totalRow": "Tổng",
+      "bot": {
+        "google": "Google",
+        "bing": "Bing",
+        "coccoc": "Cốc Cốc",
+        "yandex": "Yandex",
+        "baidu": "Baidu",
+        "duckduckgo": "DuckDuckGo",
+        "apple": "Apple",
+        "ai": "Bot AI (GPTBot, ClaudeBot…)",
+        "social": "Mạng xã hội (Facebook, Zalo…)",
+        "seo_tool": "Công cụ SEO (Ahrefs, Semrush…)"
+      },
+      "gscDimension": "Nhóm theo",
+      "dim": {
+        "query": "Truy vấn",
+        "page": "Trang"
+      },
+      "gscNote": "Top 100 theo click, property {property}. Dữ liệu Google trễ 2–3 ngày.",
+      "gscCol": {
+        "clicks": "Click",
+        "impressions": "Hiển thị",
+        "ctr": "CTR",
+        "position": "Vị trí"
+      },
+      "newRow": "mới"
     }
   }
 }
