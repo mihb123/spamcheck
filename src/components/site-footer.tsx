@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { AppLogo } from "@/components/app-logo";
 import { Separator } from "@/components/ui/separator";
 import { Link } from "@/i18n/navigation";
 
@@ -16,7 +17,7 @@ export async function SiteFooter() {
       <Separator />
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>
-          <span className="font-semibold text-foreground">spamcheck</span> · {t("tagline")}
+          <AppLogo /> · {t("tagline")}
         </p>
         <nav className="flex flex-wrap gap-x-6 gap-y-2">
           {links.map((l) => (

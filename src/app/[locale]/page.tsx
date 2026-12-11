@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/routing";
 import { getCatalog } from "@/lib/call-types";
 import { localName } from "@/lib/categories";
 import { listPhones } from "@/lib/phones";
-import { alternates, localeUrl } from "@/lib/site";
+import { alternates, localeUrl, siteUrl } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -36,6 +36,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
     url: home,
     description: tm("description"),
     inLanguage: locale,
+    publisher: { "@type": "Organization", name: "spamcheck", url: siteUrl("/"), logo: siteUrl("/icon/512") },
     potentialAction: {
       "@type": "SearchAction",
       target: { "@type": "EntryPoint", urlTemplate: `${localeUrl("/tim", locale)}?q={search_term_string}` },

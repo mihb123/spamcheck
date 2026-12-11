@@ -9,7 +9,7 @@ Người tìm một số trên Google thấy trang spamcheck với tiêu đề n
 - Metadata luôn nằm trong `<head>` (`htmlLimitedBots: /.*/` trong `next.config.ts`).
 - Canonical + hreflang `vi`, `en`, `x-default` cho mọi trang có `alternates`.
 - Tiêu đề trang số dùng số viết liền như người dùng gõ khi tìm (ví dụ `02020909801 – Lừa đảo, vay tiền – 12 báo cáo`); mô tả và H1 dùng dạng có dấu cách. Dưới H1 có một câu tóm tắt chứa cả hai dạng số + loại báo cáo chính (khi đã có bình luận).
-- Favicon `/icon` (PNG 192×192, `src/app/icon.tsx`, màu từ bảng dark của `tokens.css`).
+- Logo: icon khiên cảnh báo (`ShieldAlert`) cạnh chữ spamcheck ở header/footer (`src/components/app-logo.tsx`). Favicon `/icon/192`, `/icon/512`, `/apple-icon` (180) vẽ từ `src/lib/app-icon.tsx` (màu bảng dark của `tokens.css`); `/manifest.webmanifest`; JSON-LD trang chủ có `publisher` Organization với `logo = /icon/512`.
 - JSON-LD: `WebSite` + `SearchAction` ở trang chủ; `WebPage` + `Comment` + `BreadcrumbList` ở trang số.
 - Ảnh OG động 1200×630 theo số.
 - `robots.txt`, sitemap index chia khối.
@@ -23,7 +23,7 @@ Người tìm một số trên Google thấy trang spamcheck với tiêu đề n
 - `src/app/[locale]/[phone]/page.tsx` — `generateMetadata` (3 trường hợp: chưa có bình luận / chỉ an toàn / có báo cáo), JSON-LD.
 - `src/components/list-page.tsx` — `listMetadata` cho trang danh sách.
 - `src/components/json-ld.tsx` — chèn `<script type="application/ld+json">`.
-- `src/app/icon.tsx` — favicon.
+- `src/app/{icon,apple-icon}.tsx`, `src/app/manifest.ts`, `src/lib/app-icon.tsx` — favicon, icon ứng dụng, manifest.
 - `src/app/og/[file]/route.tsx` — ảnh OG (`next/og`), màu lấy từ bảng dark của `tokens.css` qua `src/lib/palette.ts`.
 - `src/app/robots.ts`, `src/app/sitemap.xml/route.ts`, `src/app/sitemaps/[file]/route.ts`, `src/lib/sitemap.ts`.
 - `next.config.ts` — `headers()` gắn `Cache-Control`.
