@@ -8,7 +8,7 @@ Tài khoản không bắt buộc để bình luận; nó để hiện tên thậ
 
 - Đăng ký email + mật khẩu + tên hiển thị, tự đăng nhập, gửi OTP 6 số xác thực email.
 - Đăng nhập, làm mới token im lặng, đăng xuất.
-- Đăng nhập/đăng ký nhanh bằng Google (nút Google Identity Services ở `/dang-nhap`, `/dang-ky`; ẩn khi `GOOGLE_CLIENT_ID` rỗng).
+- Đăng nhập/đăng ký nhanh bằng Google: nút tự vẽ (spinner khi GIS chưa tải xong) ở `/dang-nhap`, `/dang-ky`, và Google One Tap hiện ở mọi trang khi chưa đăng nhập (chọn tài khoản là vào); ẩn hết khi `GOOGLE_CLIENT_ID` rỗng.
 - Trang `/dang-ky`, `/dang-nhap` (`?next=`), `/xac-thuc` (`?sent=1`), menu tài khoản ở header.
 - Admin = email trong `ADMIN_EMAILS` và đã xác thực; `isAdmin`, `requireAdmin` (trang `/admin`), `authenticateAdmin` (`/api/v1/admin/*`), menu tài khoản hiện mục quản trị. Tính năng admin: [moderation.md](moderation.md).
 - Đổi mật khẩu `/tai-khoan/mat-khau` (đăng xuất thiết bị khác); quên mật khẩu `/quen-mat-khau` (OTP email → mật khẩu mới → tự đăng nhập, thu hồi mọi phiên cũ).
@@ -31,7 +31,7 @@ Frontend:
 - `src/lib/client/dpop.ts` — tạo/lưu cặp khoá ES256 (IndexedDB `spamcheck.dpop-key`), `dpopProof`.
 - `src/lib/client/api.ts` — `api()` tự kèm token + proof, tự refresh một lần khi 401; `login`, `register`, `logout`, `refresh`; cờ `spamcheck.signed-in`, sự kiện `spamcheck:auth`.
 - `src/lib/client/use-me.ts` — hook `useMe()` (`loading` / `anon` / `user`).
-- `src/components/auth/*` — form đăng ký, đăng nhập, OTP, `forgot-password-form.tsx`, `google-button.tsx` (nạp `accounts.google.com/gsi/client`, popup); `src/components/account/account-menu.tsx`, `change-password-form.tsx`.
+- `src/components/auth/*` — form đăng ký, đăng nhập, OTP, `forgot-password-form.tsx`, `google-button.tsx` (nút giao diện riêng, nút GIS thật trong suốt phủ lên trên để nhận click, popup), `google-one-tap.tsx` (mount ở `[locale]/layout.tsx`, gọi `prompt()` khi chưa đăng nhập); `src/lib/client/google-id.ts` nạp `accounts.google.com/gsi/client` và `initialize` một lần cho cả hai; `src/components/account/account-menu.tsx`, `change-password-form.tsx`.
 
 ## Luồng xử lý
 
@@ -54,7 +54,7 @@ sequenceDiagram
 ```
 
 1. Đăng ký: rate limit IP → kiểm input → kiểm DPoP → insert `users` → tạo phiên → gửi OTP (lỗi gửi chỉ log) → 201. Client chuyển `/xac-thuc?sent=1`.
-2. Google: nút GIS trả ID token (`nonce` = thumbprint khoá DPoP của trình duyệt) → `POST /auth/google` + DPoP proof → kiểm token, `nonce` khớp `jkt` → tìm theo `google_sub`; chưa có thì tạo user (đã xác thực, mật khẩu ngẫu nhiên 12 ký tự) hoặc liên kết với user cùng email → tạo phiên → gửi email chứa mật khẩu (lỗi gửi chỉ log).
+2. Google: nút GIS hoặc One Tap trả ID token (`nonce` = thumbprint khoá DPoP của trình duyệt) → `POST /auth/google` + DPoP proof → kiểm token, `nonce` khớp `jkt` → tìm theo `google_sub`; chưa có thì tạo user (đã xác thực, mật khẩu ngẫu nhiên 12 ký tự) hoặc liên kết với user cùng email → tạo phiên → gửi email chứa mật khẩu (lỗi gửi chỉ log).
 3. Xác thực email: `POST /verify-email/otp` với mã → `verifyOtp` → đặt `email_verified_at`.
 4. Trang server (RSC) biết người dùng qua `getCurrentUser()`: tra `sessions` theo hash cookie `sc_rt`, không cần DPoP.
 5. Client giữ access token trong bộ nhớ; tải lại trang thì `refresh()` lấy token mới (chỉ khi cờ `spamcheck.signed-in` bật). Refresh lỗi 401 thử lại 1 lần sau 300 ms rồi coi như đăng xuất.
