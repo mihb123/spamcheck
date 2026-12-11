@@ -64,7 +64,7 @@ export function GoogleButton({ clientId, next, mode }: { clientId: string; next?
             callback: async ({ credential }: { credential: string }) => {
               setError(null);
               try {
-                await googleLogin(credential);
+                await googleLogin({ credential, locale });
                 router.replace(safeNext(next));
                 router.refresh();
               } catch (err) {

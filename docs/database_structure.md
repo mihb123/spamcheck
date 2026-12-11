@@ -72,7 +72,7 @@ Dùng bởi kiểm duyệt ([feature/moderation.md](feature/moderation.md)).
 
 ### `users`
 
-`email` UNIQUE NOCASE, `password_hash` dạng `pbkdf2-sha256$100000$<salt>$<hash>`, `display_name` 2–40 ký tự, `email_verified_at` (NULL = chưa xác thực), `status` `active` · `disabled`, `google_sub` (id Google, NULL = chưa liên kết). `password_hash = ''` = tài khoản chỉ đăng nhập Google.
+`email` UNIQUE NOCASE, `password_hash` dạng `pbkdf2-sha256$100000$<salt>$<hash>`, `display_name` 2–40 ký tự, `email_verified_at` (NULL = chưa xác thực), `status` `active` · `disabled`, `google_sub` (id Google, NULL = chưa liên kết). `password_hash = ''` = tài khoản Google cũ chưa có mật khẩu (tài khoản Google mới được mật khẩu ngẫu nhiên).
 
 ### `sessions`
 

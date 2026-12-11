@@ -24,7 +24,7 @@ Backend:
 - `src/lib/auth/input.ts` — kiểm email, mật khẩu, tên hiển thị, `safeNext`.
 - `src/lib/auth/google.ts` — `verifyGoogleCredential` (jose + JWKS Google, kiểm `aud`, `iss`, `nonce`, `email_verified`), `upsertGoogleUser`.
 - `src/lib/auth/user.ts` — `isAdmin`, `publicUser`.
-- `src/lib/email.ts` — `sendOtpEmail(to, code, locale, minutes, kind)` (Email Service hoặc console; `kind` `account` · `takedown`).
+- `src/lib/email.ts` — `sendPasswordEmail(to, password, locale)`, `sendOtpEmail(to, code, locale, minutes, kind)` (Email Service hoặc console; `kind` `account` · `takedown`).
 
 Frontend:
 - `src/lib/client/dpop.ts` — tạo/lưu cặp khoá ES256 (IndexedDB `spamcheck.dpop-key`), `dpopProof`.
@@ -53,7 +53,7 @@ sequenceDiagram
 ```
 
 1. Đăng ký: rate limit IP → kiểm input → kiểm DPoP → insert `users` → tạo phiên → gửi OTP (lỗi gửi chỉ log) → 201. Client chuyển `/xac-thuc?sent=1`.
-2. Google: nút GIS trả ID token (`nonce` = thumbprint khoá DPoP của trình duyệt) → `POST /auth/google` + DPoP proof → kiểm token, `nonce` khớp `jkt` → tìm theo `google_sub`; chưa có thì tạo user (đã xác thực, không mật khẩu) hoặc liên kết với user cùng email → tạo phiên.
+2. Google: nút GIS trả ID token (`nonce` = thumbprint khoá DPoP của trình duyệt) → `POST /auth/google` + DPoP proof → kiểm token, `nonce` khớp `jkt` → tìm theo `google_sub`; chưa có thì tạo user (đã xác thực, mật khẩu ngẫu nhiên 12 ký tự) hoặc liên kết với user cùng email → tạo phiên → gửi email chứa mật khẩu (lỗi gửi chỉ log).
 3. Xác thực email: `POST /verify-email/otp` với mã → `verifyOtp` → đặt `email_verified_at`.
 4. Trang server (RSC) biết người dùng qua `getCurrentUser()`: tra `sessions` theo hash cookie `sc_rt`, không cần DPoP.
 5. Client giữ access token trong bộ nhớ; tải lại trang thì `refresh()` lấy token mới (chỉ khi cờ `spamcheck.signed-in` bật). Refresh lỗi 401 thử lại 1 lần sau 300 ms rồi coi như đăng xuất.
@@ -72,13 +72,14 @@ sequenceDiagram
 - Mật khẩu sai và email không tồn tại cùng trả `invalid_credentials`, và vẫn chạy PBKDF2 trên hash giả để thời gian như nhau.
 - OTP: mã mới vô hiệu mã cũ cùng email/purpose; sai 5 lần → `otp_blocked`, phải xin mã mới. Gửi lại tối đa 1/phút, 5/giờ mỗi user.
 - Email OTP gửi từ `noreply@<host SITE_URL>`; host localhost/127.* hoặc thiếu binding `EMAIL` thì in `[otp] <email>: <mã>` (gỡ số: `[otp:takedown]`) ra log.
-- Liên kết Google với tài khoản cùng email: nếu tài khoản đó chưa xác thực email thì xoá mật khẩu và thu hồi mọi phiên (chống người khác đăng ký trước bằng email của chủ Google). Email đã liên kết với `google_sub` khác → 409 `google_account_conflict`.
-- Tài khoản chỉ Google có `password_hash = ''`, đăng nhập mật khẩu luôn `invalid_credentials` (vẫn chạy PBKDF2 hash giả).
+- Liên kết Google với tài khoản cùng email: nếu tài khoản đó chưa xác thực email thì thay mật khẩu bằng mật khẩu ngẫu nhiên (gửi qua email) và thu hồi mọi phiên (chống người khác đăng ký trước bằng email của chủ Google). Email đã liên kết với `google_sub` khác → 409 `google_account_conflict`.
+- Mật khẩu ngẫu nhiên: `randomPassword(12)` (chữ + số, bỏ ký tự dễ nhầm `0O1lI`); email `Email.passwordSubject/passwordBody`; dev in `[password] <email>: <mật khẩu>` ra log.
+- `password_hash = ''` (tài khoản Google tạo trước khi có mật khẩu ngẫu nhiên): đăng nhập mật khẩu luôn `invalid_credentials` (vẫn chạy PBKDF2 hash giả).
 - `safeNext` chỉ chấp nhận đường dẫn nội bộ (bắt đầu `/`, không `//`, không `/\`).
 - `GET /api/v1/auth/verify-email` cũng gửi OTP (GET có tác dụng phụ), giữ để tương thích; client dùng POST.
 
 ## Còn để lại
 
-- Huỷ liên kết Google, đặt mật khẩu cho tài khoản chỉ Google.
+- Huỷ liên kết Google.
 - Quên/đổi mật khẩu (`email_otps.purpose = 'reset_password'` đã có trong schema).
 - Dọn `sessions` hết hạn; trang quản lý phiên.

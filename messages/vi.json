@@ -294,7 +294,9 @@
     "otpSubject": "Mã xác thực spamcheck: {code}",
     "otpBody": "Mã xác thực email của bạn là {code}. Mã có hiệu lực {minutes} phút.\n\nNếu bạn không đăng ký tài khoản tại {site}, hãy bỏ qua email này.",
     "takedownSubject": "Xác nhận yêu cầu gỡ số spamcheck: {code}",
-    "takedownBody": "Mã xác nhận yêu cầu gỡ số của bạn là {code}. Mã có hiệu lực {minutes} phút.\n\nNếu bạn không gửi yêu cầu gỡ số tại {site}, hãy bỏ qua email này."
+    "takedownBody": "Mã xác nhận yêu cầu gỡ số của bạn là {code}. Mã có hiệu lực {minutes} phút.\n\nNếu bạn không gửi yêu cầu gỡ số tại {site}, hãy bỏ qua email này.",
+    "passwordSubject": "Mật khẩu tài khoản spamcheck của bạn",
+    "passwordBody": "Tài khoản spamcheck của bạn đã được tạo bằng Google.\n\nBạn cũng có thể đăng nhập bằng email và mật khẩu:\nEmail: {email}\nMật khẩu: {password}\n\nHãy đổi mật khẩu sau khi đăng nhập. Đăng nhập tại {site}/dang-nhap"
   },
   "Report": {
     "button": "Báo sai",
