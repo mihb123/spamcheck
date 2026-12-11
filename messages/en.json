@@ -173,7 +173,7 @@
     "latestTitle": "Recently reported numbers",
     "latestDescription": "Phone numbers the community just reported as spam, scam or telemarketing.",
     "mostTitle": "Most reported numbers",
-    "mostDescription": "Phone numbers with the most spam and scam reports from the community, with report counts and call types. Check before you answer an unknown number.",
+    "mostDescription": "Phone numbers with the most spam and scam reports, with report counts and call types. Check before you answer an unknown number.",
     "categoryTitle": "{category} phone numbers",
     "categoryDescription": "Phone numbers the community reported as {category} calls, newest first. See report counts and comments before you answer.",
     "prefixTitle": "Phone numbers starting with {prefix}",
