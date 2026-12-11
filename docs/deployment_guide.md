@@ -46,6 +46,8 @@ Biến runtime của Worker (`env.*`, khai báo trong `wrangler.jsonc` → `vars
 | `GSC_PROPERTY` | rỗng (= `SITE_URL/`) | property Search Console, vd `sc-domain:mihb.site` |
 | `GSC_SERVICE_ACCOUNT` | — (secret) | nguyên file JSON service account có quyền xem property; thiếu thì tab SEO báo "chưa cấu hình" ([seo.md](feature/seo.md#quản-lý-seo-trong-admin)) |
 | `PAGESPEED_API_KEY` | — (secret) | tuỳ chọn, API key Google để PageSpeed không bị giới hạn quota |
+| `WRITER_TOKEN` | — (secret) | token chung giữa site và agent viết bài local ([writer-agent.md](feature/writer-agent.md)); thiếu thì `/api/v1/writer/*` luôn 401 |
+| `WRITER_AGENT_URL` | rỗng | URL server agent local qua Cloudflare Tunnel (vd `https://writer-agent.mihb.site`); rỗng thì job chỉ nằm trong D1 chờ server lấy |
 
 Cron: `triggers.crons` = `50 16 * * *` (23:50 giờ VN) chụp snapshot SEO. Thử local: `make preview` rồi `curl "localhost:8787/cdn-cgi/handler/scheduled?cron=50+16+*+*+*"`.
 
@@ -61,8 +63,8 @@ Biến của `scripts/ship.sh deploy`, đọc từ `~/.config/spamcheck/.env.dep
 | `D1_DATABASE_NAME` | `spamcheck` | tên D1 remote, chưa có thì tự tạo |
 | `D1_DATABASE_ID` | tự tra theo tên | id D1 remote |
 | `ADMIN_EMAILS`, `EMAIL_DOMAIN`, `TURNSTILE_SITE_KEY`, `GOOGLE_CLIENT_ID` | giữ giá trị trong `wrangler.jsonc` | ghi đè var tương ứng nếu khác rỗng |
-| `TURNSTILE_SECRET_KEY`, `GSC_SERVICE_ACCOUNT`, `PAGESPEED_API_KEY` | — | có thì upload làm secret của Worker mỗi lần deploy |
-| `GSC_PROPERTY` | giữ giá trị trong `wrangler.jsonc` | ghi đè var nếu khác rỗng |
+| `TURNSTILE_SECRET_KEY`, `GSC_SERVICE_ACCOUNT`, `PAGESPEED_API_KEY`, `WRITER_TOKEN` | — | có thì upload làm secret của Worker mỗi lần deploy |
+| `GSC_PROPERTY`, `WRITER_AGENT_URL` | giữ giá trị trong `wrangler.jsonc` | ghi đè var nếu khác rỗng |
 
 Biến của `scripts/check.sh`: `CHECK_ALL=1` (chạy mọi bước dù không đổi file app), `CHECK_FORCE=1` (bỏ qua dấu đã xanh ở `~/.cache/spamcheck-check`), `CHECK_FILES` (danh sách file đổi, CI tự đặt).
 

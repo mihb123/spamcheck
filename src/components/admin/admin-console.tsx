@@ -1,9 +1,10 @@
 "use client";
 
-import { LineChartIcon, MessageSquareTextIcon, PhoneIcon, ShieldOffIcon, TagsIcon } from "lucide-react";
+import { LineChartIcon, MessageSquareTextIcon, NewspaperIcon, PhoneIcon, ShieldOffIcon, TagsIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ArticlesPanel } from "./articles/articles-panel";
 import { CallTypesPanel } from "./call-types-panel";
 import { CommentsPanel } from "./comments-panel";
 import { PhonesPanel } from "./phones-panel";
@@ -11,10 +12,10 @@ import { SeoPanel } from "./seo/seo-panel";
 import type { Params } from "./shared";
 import { TakedownsPanel } from "./takedowns-panel";
 
-const TABS = ["comments", "takedowns", "phones", "call-types", "seo"] as const;
+const TABS = ["comments", "takedowns", "phones", "call-types", "seo", "articles"] as const;
 type Tab = (typeof TABS)[number];
-const TAB_LABELS = { comments: "tabComments", takedowns: "tabTakedowns", phones: "tabPhones", "call-types": "tabCallTypes", seo: "tabSeo" } as const;
-const TAB_ICONS = { comments: MessageSquareTextIcon, takedowns: ShieldOffIcon, phones: PhoneIcon, "call-types": TagsIcon, seo: LineChartIcon } as const;
+const TAB_LABELS = { comments: "tabComments", takedowns: "tabTakedowns", phones: "tabPhones", "call-types": "tabCallTypes", seo: "tabSeo", articles: "tabArticles" } as const;
+const TAB_ICONS = { comments: MessageSquareTextIcon, takedowns: ShieldOffIcon, phones: PhoneIcon, "call-types": TagsIcon, seo: LineChartIcon, articles: NewspaperIcon } as const;
 
 export function AdminConsole({ initial }: { initial: Params }) {
   const t = useTranslations("Admin");
@@ -56,6 +57,7 @@ export function AdminConsole({ initial }: { initial: Params }) {
       )}
       {tab === "call-types" && <CallTypesPanel />}
       {tab === "seo" && <SeoPanel params={params} update={update} />}
+      {tab === "articles" && <ArticlesPanel params={params} update={update} />}
     </Tabs>
   );
 }

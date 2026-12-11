@@ -28,7 +28,8 @@
     "takedown": "Number removal request",
     "terms": "Terms",
     "tagline": "Community reports of spam and scam phone numbers.",
-    "api": "API"
+    "api": "API",
+    "articles": "Articles"
   },
   "Home": {
     "title": "Is this number spam?",
@@ -476,7 +477,14 @@
       "invalid_day": "Invalid baseline day.",
       "invalid_range": "Invalid date range (max 366 days).",
       "rate_limited": "Just captured, wait a minute and retry.",
-      "gsc_error": "Search Console returned an error, see data sources."
+      "gsc_error": "Search Console returned an error, see data sources.",
+      "no_comments": "There are no open comments to send.",
+      "job_pending": "The agent is busy with another job, wait for it to finish.",
+      "invalid_status": "Invalid status.",
+      "invalid_title": "Title must be 10–120 characters.",
+      "invalid_description": "Description is at most 300 characters.",
+      "invalid_content": "Content must be 200–60000 characters.",
+      "invalid_body": "Invalid comment body."
     },
     "callTypes": {
       "hint": "Call types are grouped on the comment form. Risk weight 0–1 feeds the risk score (0 = safe, not counted as a report); a new weight applies to a number on its next comment or vote. Call types cannot be deleted, to keep comment history; turn off \"In use\" to hide one from the form.",
@@ -692,6 +700,119 @@
         "position": "Position"
       },
       "newRow": "new"
+    },
+    "tabArticles": "Articles",
+    "articles": {
+      "tabs": {
+        "list": "Articles",
+        "topics": "Topics"
+      },
+      "searchPlaceholder": "Search by title or topic",
+      "filters": {
+        "active": "Needs action",
+        "review": "In review",
+        "revising": "Revising",
+        "published": "Published",
+        "rejected": "Rejected",
+        "all": "All"
+      },
+      "status": {
+        "review": "In review",
+        "revising": "Revising",
+        "published": "Published",
+        "rejected": "Rejected"
+      },
+      "colTitle": "Title",
+      "colStatus": "Status",
+      "colRevision": "Rev.",
+      "colOpen": "Open comments",
+      "colUpdated": "Updated",
+      "revisionShort": "Rev. {n}",
+      "openComments": "{count} open comments",
+      "back": "Back",
+      "viewPublic": "View public article",
+      "sendAgent": "Send to agent ({count})",
+      "publish": "Approve and publish",
+      "reject": "Reject",
+      "rejectTitle": "Reject this article?",
+      "rejectDescription": "The article will be marked rejected and will not be published.",
+      "translate": "Create en version",
+      "edit": "Edit",
+      "save": "Save",
+      "cancelEdit": "Cancel editing",
+      "sent": "Sent to the agent.",
+      "sentQueued": "Queued, the agent will pick it up when it connects.",
+      "translateQueued": "Asked the agent to translate the article to English.",
+      "fieldTitle": "Title",
+      "fieldDescription": "Description",
+      "fieldContent": "Content (markdown)",
+      "preview": "Preview",
+      "description": "Description",
+      "sources": "Sources",
+      "commentSelection": "Comment on this passage",
+      "commentsTitle": "Comments",
+      "commentPlaceholder": "Write feedback for the agent…",
+      "commentAdd": "Add comment",
+      "commentNone": "No comments yet.",
+      "commentStatus": {
+        "open": "Open",
+        "sent": "Sent",
+        "resolved": "Resolved"
+      },
+      "commentDelete": "Delete comment",
+      "clearQuote": "Remove quote",
+      "job": {
+        "pending": "Waiting for the agent to pick up",
+        "running": "Agent is working",
+        "failed": "Last job failed",
+        "kind": {
+          "revise": "revision",
+          "translate": "translation",
+          "write": "writing"
+        }
+      },
+      "history": "Revision history",
+      "historyAuthor": {
+        "agent": "Agent",
+        "admin": "Admin"
+      },
+      "historyView": "View this revision",
+      "historyClose": "Close",
+      "locale": {
+        "vi": "vi",
+        "en": "en"
+      },
+      "topics": {
+        "addTitle": "Add a topic",
+        "fieldTitle": "Topic",
+        "fieldNote": "Note for the agent",
+        "add": "Add",
+        "list": "Topic queue",
+        "status": {
+          "queued": "Queued",
+          "used": "Used"
+        },
+        "delete": "Delete topic",
+        "empty": "No topics yet.",
+        "sessions": "Last 7 sessions",
+        "noSessions": "No sessions yet.",
+        "chosen": "Chosen",
+        "sessionStatus": "Status",
+        "openArticle": "Open article"
+      }
     }
+  },
+  "Articles": {
+    "title": "Articles",
+    "description": "Alerts on new scam tactics and how to recognise and avoid scam calls and messages.",
+    "page": "Page {page}",
+    "empty": "No articles yet.",
+    "author": "spamcheck editorial team",
+    "published": "Published {date}",
+    "readTime": "{minutes} min read",
+    "sources": "Sources",
+    "home": "Home",
+    "breadcrumb": "Breadcrumb",
+    "otherLanguage": "Đọc bản tiếng Việt"
   }
 }

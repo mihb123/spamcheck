@@ -18,7 +18,8 @@
     "EMAIL_DOMAIN": "",
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
     "GOOGLE_CLIENT_ID": "",
-    "GSC_PROPERTY": ""
+    "GSC_PROPERTY": "",
+    "WRITER_AGENT_URL": ""
   },
   "triggers": { "crons": ["50 16 * * *"] },
   "d1_databases": [

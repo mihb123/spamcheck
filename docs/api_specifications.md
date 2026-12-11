@@ -130,3 +130,32 @@ SEO (khoảng ngày `from`, `to` dạng `YYYY-MM-DD` giờ VN, mặc định 30 
 | GET | `/api/v1/admin/seo/gsc` | `dimension` `query` (mặc định) · `page`, `from`, `to` | top 100 theo click kèm số kỳ baseline; chưa cấu hình → `configured: false`; Google lỗi → 502 `gsc_error` |
 
 Lỗi danh mục: `invalid_name`, `invalid_slug`, `invalid_weight`, `invalid_sort_order`, `invalid_group` (400).
+
+Bài viết (admin):
+
+| Method | Path | Query / body | Ghi chú |
+|---|---|---|---|
+| GET | `/api/v1/admin/articles` | `status` `active` (mặc định: review + revising) · `review` · `revising` · `published` · `rejected` · `all`, `q` (tiêu đề/chủ đề) | kèm `open_comments` |
+| GET / PATCH | `/api/v1/admin/articles/{id}` | PATCH: `title` (10–120), `description` (≤ 300), `content_md` (200–60000) | GET: `{ article, revisions, comments, jobs, related }`; PATCH tạo bản mới `author = admin` |
+| POST | `/api/v1/admin/articles/{id}/comments` | `body` (2–4000), `quote` (≤ 2000, tuỳ chọn) | |
+| DELETE | `/api/v1/admin/articles/{id}/comments/{cid}` | — | chỉ comment `open` |
+| POST | `/api/v1/admin/articles/{id}/send` | — | job `revise` gồm mọi comment `open`, đẩy tới `WRITER_AGENT_URL/jobs`; `{ job, delivered }`; 409 `no_comments`, `job_pending` |
+| POST | `/api/v1/admin/articles/{id}/translate` | — | job `translate` (chỉ bài vi chưa có bản en); 409 `duplicate`, `job_pending` |
+| POST | `/api/v1/admin/articles/{id}/status` | `status` `published` · `rejected` | 409 `job_pending` khi đang `revising` |
+| GET / POST | `/api/v1/admin/writer-topics` | POST: `title` (5–200), `note` | GET: `{ topics, sessions }` (7 phiên gần nhất) |
+| DELETE | `/api/v1/admin/writer-topics/{id}` | — | |
+
+## 9. Agent viết bài — `src/app/api/v1/writer`
+
+Header `Authorization: Bearer <WRITER_TOKEN>` (secret Worker); sai/thiếu → 401 `unauthorized`. Chỉ CLI `scripts/writer/writer.mjs` gọi.
+
+| Method | Path | Body | Ghi chú |
+|---|---|---|---|
+| GET | `/api/v1/writer/context` | — | `queued_topics`, 30 `recent_articles`, `stats_7d` (loại cuộc gọi, số bị báo nhiều, tổng) |
+| GET / PUT | `/api/v1/writer/sessions/{day}` | `session_id` (UUID), `topics`, `chosen`, `status`, `used_topic_ids` | upsert |
+| POST | `/api/v1/writer/articles` | `title`, `description`, `content_md`, `sources`, `topic`, `slug?`, `session_day?`, `locale?`, `parent_id?`, `note?` | 201, `status = review`; bản en (`parent_id`) đã có thì thành cập nhật |
+| GET / PUT | `/api/v1/writer/articles/{id}` | PUT như POST + `job_id` | PUT: bản mới, `review` (giữ `published`), comment `sent` → `resolved`, job → `done` |
+| GET | `/api/v1/writer/jobs` | `status` `pending` (mặc định) · `running` | tối đa 50 |
+| GET / PATCH | `/api/v1/writer/jobs/{id}` | PATCH: `status`, `error` | `failed` với job `revise` trả bài về `review`, comment về `open` |
+| GET | `/api/v1/writer/feedback` | `day` (mặc định hôm nay) | comment, bản admin sửa (kèm bản trước), bài đã duyệt/từ chối trong ngày |
+

@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       ...cached([`/${PHONE}`], PUBLIC_PAGE),
-      ...cached(["/", "/moi-nhat", "/bao-nhieu-nhat", "/loai/:category", "/dau-so/:prefix"], LIST_PAGE),
+      ...cached(["/", "/moi-nhat", "/bao-nhieu-nhat", "/loai/:category", "/dau-so/:prefix", "/bai-viet", "/bai-viet/:slug"], LIST_PAGE),
     ];
   },
 };

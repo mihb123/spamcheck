@@ -1,0 +1,9 @@
+[Unit]
+Description=spamcheck-writer: tự chọn chủ đề 1 nếu chưa ai chọn (10:00)
+
+[Timer]
+OnCalendar=*-*-* 10:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

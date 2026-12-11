@@ -1,0 +1,9 @@
+[Unit]
+Description=spamcheck-writer: đề xuất 3 chủ đề bài viết
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO@
+Environment=PATH=@PATH@
+ExecStart=@NODE@ @REPO@/scripts/writer/writer.mjs daily
+TimeoutStartSec=60min

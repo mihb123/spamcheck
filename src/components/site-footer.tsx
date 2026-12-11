@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 export async function SiteFooter() {
   const t = await getTranslations("Footer");
   const links = [
+    { href: "/bai-viet", label: t("articles") },
     { href: "/gioi-thieu", label: t("about") },
     { href: "/yeu-cau-go-so", label: t("takedown") },
     { href: "/dieu-khoan", label: t("terms") },

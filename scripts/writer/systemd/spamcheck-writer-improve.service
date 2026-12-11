@@ -1,0 +1,9 @@
+[Unit]
+Description=spamcheck-writer: tự cải thiện skill từ phản hồi admin
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO@
+Environment=PATH=@PATH@
+ExecStart=@NODE@ @REPO@/scripts/writer/writer.mjs improve
+TimeoutStartSec=60min

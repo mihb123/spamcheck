@@ -104,3 +104,4 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - 11/12: đổi mật khẩu `/tai-khoan/mat-khau`, quên mật khẩu `/quen-mat-khau` (OTP email), `POST /api/v1/auth/password{,/forgot,/reset}`
 - 11/12: loại cuộc gọi cấu hình được — `call_groups`/`call_types` (`0005_call_types.sql`), tab admin "Loại cuộc gọi", form gom theo nhóm, loại "Khác" bắt buộc ghi chi tiết (`comments.category_detail`)
 - 11/12: tab SEO trong `/admin` — snapshot hằng ngày (cron 23:50, `worker/index.ts`), baseline tự chọn, bot crawl, kiểm tra on-page, PageSpeed, Search Console (`0009_seo.sql`)
+- 11/12: agent viết bài SEO — `/bai-viet`, tab admin "Bài viết", CLI/timer local `spamcheck-writer`, Telegram, tunnel ([PLAN-WRITER-AGENT.md](PLAN-WRITER-AGENT.md))
