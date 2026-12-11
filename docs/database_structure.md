@@ -11,6 +11,7 @@ Nguồn chuẩn: `migrations/*.sql` (wrangler d1 migrations, bảng theo dõi `d
 | `0005_call_types.sql` | `call_groups`, `call_types` (seed 9 loại cũ vào 4 nhóm); dựng lại `comments` bỏ CHECK `category`, thêm `category_detail` (`comment_votes`, `comment_reports` được sao lưu rồi tạo lại để tránh xoá theo FK) |
 | `0006_avatar_anonymous.sql` | cột `users.avatar_url` (ảnh Google), `comments.is_anonymous` |
 | `0008_anon_name.sql` | cột `users.anon_name` + unique index `idx_users_anon_name`; gán mã cho user đã có bình luận ẩn danh và ghi vào `comments.username` |
+| `0009_seo.sql` | `seo_snapshots`, `seo_crawls`, `settings` |
 
 ## Quy ước chung
 
@@ -104,6 +105,20 @@ Một dòng mỗi lần đăng nhập. `id` UUID (claim `sid` trong access token
 - `app_secrets`: `access_token_hs256` tự sinh lần đầu cần ký token.
 - `dpop_jtis`: `jti` đã dùng, giữ 10 phút.
 - `rate_limits`: `key` (vd `comment:10m:<ip>`), cửa sổ cố định `window_start`, `count`, `expires_at`.
+
+## SEO
+
+### `seo_snapshots`
+
+Một dòng/ngày (`day` `YYYY-MM-DD` giờ VN, khoá chính), ghi đè khi chụp lại. `metrics` JSON phẳng `{"index.indexable": 12, "psi.mobile.seo": 92, …}` (null = nguồn lỗi/thiếu), `audit` JSON mảng kết quả kiểm tra từng URL (kèm `google` từ URL Inspection), `sources` JSON trạng thái từng nguồn, `trigger` `cron` · `manual`.
+
+### `seo_crawls`
+
+Khoá `(day, bot, status)`: `hits` cộng dồn mỗi request bot, `last_at`, `last_path`. `bot` là nhóm UA trong `src/lib/seo/crawl.ts`.
+
+### `settings`
+
+Khoá–giá trị cấu hình do admin đặt: `key`, `value` (JSON), `updated_by` (FK `users`, xoá thì NULL), `updated_at`. Hiện có `seo_baseline` = `{"day": "2026-12-11", "note": "…"}`.
 
 ## Phía client
 

@@ -5,14 +5,17 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { api, ApiClientError } from "@/lib/client/api";
 import { cn } from "@/lib/utils";
+import type { Params } from "./params";
 
 export type Page<T> = { items: T[]; total: number; page: number; per_page: number };
 
-export type Params = Partial<Record<"tab" | "status" | "q" | "footprint" | "ip" | "page" | "per_page", string>>;
+export type { Params } from "./params";
 
 export type PanelProps = { params: Params; update: (patch: Params, keepPage?: boolean) => void };
 
@@ -29,20 +32,20 @@ export function useAdminError() {
   );
 }
 
-export function useAdminList<T, X = object>(path: string, query: Record<string, string | undefined>) {
+export function useAdminData<T>(path: string, query: Record<string, string | undefined>) {
   const errorMessage = useAdminError();
   const qs = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => !!e[1])).toString();
   const key = qs ? `${path}?${qs}` : path;
   const [nonce, setNonce] = useState(0);
   const req = `${key}#${nonce}`;
-  const [state, setState] = useState<{ req: string; data: (Page<T> & X) | null; error: string | null }>({
+  const [state, setState] = useState<{ req: string; data: T | null; error: string | null }>({
     req: "",
     data: null,
     error: null,
   });
   useEffect(() => {
     let alive = true;
-    api<Page<T> & X>(key)
+    api<T>(key)
       .then((data) => alive && setState({ req, data, error: null }))
       .catch((err) => alive && setState((s) => ({ req, data: s.data, error: errorMessage(err) })));
     return () => {
@@ -51,6 +54,10 @@ export function useAdminList<T, X = object>(path: string, query: Record<string, 
   }, [key, req, errorMessage]);
   const reload = useCallback(() => setNonce((n) => n + 1), []);
   return { data: state.data, error: state.error, loading: state.req !== req, reload };
+}
+
+export function useAdminList<T, X = object>(path: string, query: Record<string, string | undefined>) {
+  return useAdminData<Page<T> & X>(path, query);
 }
 
 export function useAction(reload: () => void) {
@@ -238,5 +245,20 @@ export function StatusBadge({ status, label }: { status: string; label: string }
     <Badge variant="outline" className={cn("whitespace-nowrap", TONE[status])}>
       {label}
     </Badge>
+  );
+}
+
+export function TextField({
+  id,
+  label,
+  value,
+  onChange,
+  ...props
+}: { id: string; label: string; value: string; onChange: (v: string) => void } & Omit<React.ComponentProps<typeof Input>, "onChange" | "value">) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} className="h-9" {...props} />
+    </div>
   );
 }

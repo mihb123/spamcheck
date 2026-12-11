@@ -56,6 +56,8 @@
   --color-risk-high: var(--risk-high);
   --color-code: var(--code-bg);
   --color-code-foreground: var(--code-fg);
+  --color-chart-current: var(--chart-current);
+  --color-chart-baseline: var(--chart-baseline);
   --color-google-blue: var(--google-blue);
   --color-google-red: var(--google-red);
   --color-google-yellow: var(--google-yellow);

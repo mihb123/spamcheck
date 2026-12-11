@@ -8,10 +8,11 @@ Cộng đồng tự ẩn được bình luận sai/xúc phạm mà không cần 
 
 - Nút "Báo sai" (cờ) trên mỗi bình luận: lý do tuỳ chọn, Turnstile; đủ ngưỡng thì bình luận tự chuyển `hidden_pending`.
 - `/yeu-cau-go-so` (`?so=<số>` điền sẵn, link "Bạn là chủ số này?" ở trang số): số + email + lý do + Turnstile → OTP email → yêu cầu chờ duyệt.
-- `/admin` (chỉ admin) 4 tab (màn hẹp chỉ hiện icon):
+- `/admin` (chỉ admin) 5 tab (màn hẹp chỉ hiện icon):
   - **Bình luận**: hàng chờ (bị ẩn chờ duyệt + đang hiện có báo cáo), lọc theo trạng thái/footprint/IP, tìm theo số hoặc nội dung; xem footprint, số bình luận cùng footprint/IP, danh sách báo cáo; hiện/ẩn/xoá hàng loạt (≤ 100).
   - **Yêu cầu gỡ**: lọc trạng thái, tìm theo số/email; duyệt (số → `takedown`) hoặc từ chối, kèm ghi chú.
   - **Số**: lọc số bị khoá/gỡ, tìm số; đổi trạng thái `active` / `locked` / `takedown`.
+  - **SEO**: số liệu SEO theo thời gian so với baseline, xem [seo.md](seo.md#quản-lý-seo-trong-admin).
   - **Loại cuộc gọi**: một bảng gom theo nhóm; thêm/sửa/xoá nhóm (chỉ xoá nhóm rỗng), thêm/sửa loại (tên vi/en, nhóm, slug, mức nguy hiểm 0–1, bắt buộc chi tiết, đang dùng, thứ tự). Loại không xoá, chỉ tắt "Đang dùng".
 - Số `locked`/`takedown` → trang 410, bỏ khỏi danh sách/sitemap, không nhận bình luận ([phone-numbers.md](phone-numbers.md)).
 

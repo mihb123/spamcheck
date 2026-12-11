@@ -117,4 +117,16 @@ Chỉ phiên DPoP của admin (`authenticateAdmin`): API key → 403 `session_on
 | POST | `/api/v1/admin/call-groups` | `name_vi`, `name_en`, `sort_order` | 201 `{ id }` |
 | PATCH / DELETE | `/api/v1/admin/call-groups/{id}` | như POST / — | DELETE: 409 `group_not_empty` khi còn loại |
 
+SEO (khoảng ngày `from`, `to` dạng `YYYY-MM-DD` giờ VN, mặc định 30 ngày tới hôm nay, tối đa 366 ngày, sai → 400 `invalid_range`):
+
+| Method | Path | Query / body | Ghi chú |
+|---|---|---|---|
+| GET | `/api/v1/admin/seo` | `from`, `to` | `{ baseline, series, baseline_series, snapshot_days, crawl_since, latest, gsc, psi_key }`; `series` = `[{ day, m: { "<chỉ số>": số \| null } }]` gộp snapshot + bot crawl + Search Console theo ngày |
+| PUT | `/api/v1/admin/seo/baseline` | `day` (≤ hôm nay), `note` (≤ 200) | 400 `invalid_day` |
+| DELETE | `/api/v1/admin/seo/baseline` | — | 204 |
+| POST | `/api/v1/admin/seo/snapshots` | — | chụp ngay (có thể ~1–2 phút vì PageSpeed), 201 `{ day, metrics, sources }`; 429 `rate_limited` nếu < 1 phút từ lần trước |
+| GET | `/api/v1/admin/seo/audit` | `day` (mặc định snapshot mới nhất) | `{ day, updated_at, items }` |
+| GET | `/api/v1/admin/seo/crawls` | `from`, `to` | theo bot: `hits`, `ok`, `redirect`, `client_error`, `server_error`, `last_at`, `last_path`, `baseline_hits` |
+| GET | `/api/v1/admin/seo/gsc` | `dimension` `query` (mặc định) · `page`, `from`, `to` | top 100 theo click kèm số kỳ baseline; chưa cấu hình → `configured: false`; Google lỗi → 502 `gsc_error` |
+
 Lỗi danh mục: `invalid_name`, `invalid_slug`, `invalid_weight`, `invalid_sort_order`, `invalid_group` (400).

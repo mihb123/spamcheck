@@ -90,6 +90,7 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - [ ] Tạo D1 remote, Turnstile site key thật, bật Email Service cho domain, deploy, kiểm `/healthz`
 - [ ] Gửi sitemap lên Google Search Console (user xác minh domain)
 - [ ] Tạo OAuth Client ID Google cho domain, điền `GOOGLE_CLIENT_ID`
+- [ ] Service account Search Console (`GSC_SERVICE_ACCOUNT`, `GSC_PROPERTY`) + tuỳ chọn `PAGESPEED_API_KEY` cho tab SEO
 
 ## Tiến độ
 
@@ -102,3 +103,4 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - 11/12: đăng nhập Google — `POST /api/v1/auth/google`, migration `0004_google_login.sql`, nút Google ở `/dang-nhap`, `/dang-ky`
 - 11/12: đổi mật khẩu `/tai-khoan/mat-khau`, quên mật khẩu `/quen-mat-khau` (OTP email), `POST /api/v1/auth/password{,/forgot,/reset}`
 - 11/12: loại cuộc gọi cấu hình được — `call_groups`/`call_types` (`0005_call_types.sql`), tab admin "Loại cuộc gọi", form gom theo nhóm, loại "Khác" bắt buộc ghi chi tiết (`comments.category_detail`)
+- 11/12: tab SEO trong `/admin` — snapshot hằng ngày (cron 23:50, `worker/index.ts`), baseline tự chọn, bot crawl, kiểm tra on-page, PageSpeed, Search Console (`0009_seo.sql`)

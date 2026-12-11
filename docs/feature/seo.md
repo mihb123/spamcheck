@@ -13,6 +13,7 @@ Người tìm một số trên Google thấy trang spamcheck với tiêu đề n
 - Ảnh OG động 1200×630 theo số.
 - `robots.txt`, sitemap index chia khối.
 - Cache edge qua header `Cache-Control`.
+- Tab **SEO** trong `/admin`: số liệu SEO thật theo ngày, so với baseline admin tự chọn (mục [Quản lý SEO trong admin](#quản-lý-seo-trong-admin)).
 
 ## Code map
 
@@ -25,6 +26,7 @@ Người tìm một số trên Google thấy trang spamcheck với tiêu đề n
 - `src/app/robots.ts`, `src/app/sitemap.xml/route.ts`, `src/app/sitemaps/[file]/route.ts`, `src/lib/sitemap.ts`.
 - `next.config.ts` — `headers()` gắn `Cache-Control`.
 - Chuỗi SEO: namespace `Seo` trong `messages/{vi,en}.json`.
+- Quản lý SEO: `worker/index.ts` (bọc handler vinext: ghi lượt bot, cron snapshot), `src/lib/seo/{crawl,audit,google,snapshot,days}.ts`, `src/app/api/v1/admin/seo/**`, `src/components/admin/seo/*` (chuỗi `Admin.seo`), bảng `seo_snapshots`, `seo_crawls`, `settings`.
 
 ## Luồng xử lý
 
@@ -45,10 +47,30 @@ Người tìm một số trên Google thấy trang spamcheck với tiêu đề n
 
 `purgePhoneCache(slug)` gọi `revalidatePath` cho trang số, ảnh OG, trang chủ, `/moi-nhat`. Lệnh này chỉ xoá cache edge khi bật CDN adapter của vinext (`workersCacheCdnAdapter`, việc P4); hiện tại cache tự hết hạn theo `s-maxage`.
 
+## Quản lý SEO trong admin
+
+`/admin?tab=seo` — 4 tab con: Tổng quan (thẻ KPI + biểu đồ theo ngày), Kiểm tra trang, Bot crawl, Search Console. Khoảng ngày: 7/30/90 ngày, tháng này, tháng trước, 3 tháng gần nhất hoặc tự chọn (tối đa 366 ngày); giữ trên URL (`from`, `to`, `view`, `metric`, `day`, `dim`).
+
+| Nguồn | Lấy lúc | Chỉ số |
+|---|---|---|
+| D1 | snapshot | trang số index được (`active` + có bình luận), URL sitemap = (số index được + trang tĩnh) × 2, số noindex, số bị khoá/gỡ, bình luận đang hiện |
+| Kiểm tra trang (Worker tự `fetch` `SITE_URL`, UA `spamcheck-seo-audit/1.0`) | snapshot | ~12 URL: `/`, `/en`, 2 danh sách, `/gioi-thieu`, `robots.txt`, `sitemap.xml`, 3 số nhiều báo cáo + 3 số mới (+1 bản en). Mã HTTP, thời gian, title/mô tả (độ dài), canonical, hreflang, H1, `lang`, `og:image`, JSON-LD hợp lệ, noindex |
+| PageSpeed Insights | snapshot | trang chủ mobile + desktop: điểm performance/SEO/accessibility/best-practices, LCP, CLS, TBT; CrUX p75 (LCP, INP, CLS) của origin nếu Google có. Bỏ qua khi `SITE_URL` là localhost |
+| Search Console URL Inspection | snapshot | trạng thái index của từng URL trang kiểm tra (`gsc.indexed`) |
+| Search Console Search Analytics | trực tiếp khi mở trang | click, hiển thị, CTR, vị trí theo ngày; top 100 truy vấn/trang. Lọc `page` bắt đầu bằng `SITE_URL` |
+| Bot crawl | mỗi request | Worker đếm request có UA bot (Google, Bing, Cốc Cốc, Yandex, Baidu, DuckDuckGo, Apple, AI, mạng xã hội, công cụ SEO) theo ngày + mã HTTP vào `seo_crawls` |
+
+- Snapshot: cron `50 16 * * *` UTC (23:50 giờ VN) qua `worker/index.ts` → `takeSnapshot("cron")`; nút "Chụp số liệu ngay" (1 lần/phút). Một dòng/ngày, chụp lại thì ghi đè.
+- Baseline: một ngày + ghi chú (bảng `settings`, khoá `seo_baseline`). Kỳ baseline = cùng số ngày với kỳ đang xem, kết thúc ở ngày baseline. KPI dạng tổng (click, hiển thị, lượt bot) so tổng hai kỳ; CTR = Σclick/Σhiển thị; vị trí = trung bình theo lượt hiển thị; chỉ số còn lại lấy giá trị mới nhất trong kỳ. Xanh/đỏ theo chiều tốt của từng chỉ số.
+- Biểu đồ: giá trị từng ngày của KPI đang chọn, đường đứt = baseline (KPI dạng tổng dùng trung bình/ngày của kỳ baseline).
+- Không có dữ liệu thì hiện "—", không ước lượng. Trạng thái từng nguồn (OK / bỏ qua / lỗi / chưa cấu hình) hiện ở đầu tab.
+
+Cấu hình Search Console: tạo service account trên Google Cloud, bật *Google Search Console API*, thêm email service account làm user (quyền xem) của property; đặt secret `GSC_SERVICE_ACCOUNT` (nguyên file JSON) và `GSC_PROPERTY` (`sc-domain:mihb.site` khi dùng domain property; rỗng = `SITE_URL/`). `PAGESPEED_API_KEY` tuỳ chọn (không có vẫn gọi được nhưng quota thấp). Xem [deployment_guide.md](../deployment_guide.md#2-biến-môi-trường).
+
 ## Dữ liệu & API
 
 - Đọc `phones` (cột tổng hợp, `updated_at`), `comments` trang đầu cho JSON-LD.
-- Endpoint: [api_specifications.md](../api_specifications.md#7-seo-và-ảnh).
+- Endpoint: [api_specifications.md](../api_specifications.md#7-seo-và-ảnh); quản lý SEO ở [mục 8 admin](../api_specifications.md#8-admin--srcappapiv1admin).
 
 ## Quy tắc & lưu ý
 
@@ -61,3 +83,6 @@ Người tìm một số trên Google thấy trang spamcheck với tiêu đề n
 
 - P4: bật CDN adapter để purge thật; gửi sitemap lên Google Search Console.
 - Sitemap cho trang đầu số.
+- Trang không phải số chưa có `og:image` (kiểm tra trang báo `og_image`).
+- Bot crawl chỉ đếm theo UA, chưa xác minh IP (bot giả vẫn được đếm). Chưa lấy số liệu Cloudflare Analytics / Bing Webmaster.
+- Chưa kiểm chứng trên production: Search Console, PageSpeed và việc Worker tự `fetch` custom domain của chính nó.
