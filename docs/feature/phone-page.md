@@ -12,7 +12,7 @@ Trang `/<số>` cho người vừa nhận cuộc gọi lạ biết nhanh số đ
 - Danh sách bình luận 20/trang, sắp theo hữu ích (mặc định) hoặc mới nhất (`?sort=new`), phân trang `?page=`.
 - Nút "Báo sai" trên mỗi bình luận ([moderation.md](moderation.md)).
 - Form bình luận ở cuối (`#binh-luan`); số chưa có bình luận thì hiện "Báo cáo số này" và trang `noindex`.
-- Link "chủ số" tới `/yeu-cau-go-so?so=<slug>` (`rel=nofollow`).
+- Link "chủ số" tới `/yeu-cau-go-so?so=<slug>` (không nofollow; trang đích canonical về `/yeu-cau-go-so`).
 - Số bị gỡ: chỉ hiện thông báo, HTTP 410, `noindex`.
 - Breadcrumb: Trang chủ → Đầu số (4 số đầu, VN) → số.
 

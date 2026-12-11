@@ -373,7 +373,7 @@ export default async function PhonePage({ params, searchParams }: { params: Prom
       </section>
 
       <p className="text-sm text-muted-foreground">
-        <Link href={{ pathname: "/yeu-cau-go-so", query: { so: phone.slug } }} rel="nofollow" className="underline underline-offset-4 hover:text-foreground">
+        <Link href={{ pathname: "/yeu-cau-go-so", query: { so: phone.slug } }} className="underline underline-offset-4 hover:text-foreground">
           {t("ownerLink")}
         </Link>
       </p>
