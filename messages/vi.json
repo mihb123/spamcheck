@@ -209,6 +209,20 @@
     "alreadyVerified": "Email {email} đã được xác thực.",
     "continue": "Tiếp tục",
     "or": "hoặc",
+    "forgotLink": "Quên mật khẩu?",
+    "forgotTitle": "Quên mật khẩu",
+    "forgotDescription": "Nhập email tài khoản, chúng tôi sẽ gửi mã 6 số để đặt mật khẩu mới.",
+    "sendCode": "Gửi mã",
+    "resetSent": "Nếu {email} có tài khoản, mã đã được gửi tới email đó. Mã có hiệu lực 10 phút.",
+    "newPassword": "Mật khẩu mới",
+    "submitReset": "Đặt mật khẩu mới",
+    "useDifferentEmail": "Dùng email khác",
+    "backToLogin": "Quay lại đăng nhập",
+    "changePasswordTitle": "Đổi mật khẩu",
+    "changePasswordDescription": "Đổi mật khẩu sẽ đăng xuất tài khoản trên các thiết bị khác.",
+    "currentPassword": "Mật khẩu hiện tại",
+    "submitChange": "Đổi mật khẩu",
+    "passwordChanged": "Đã đổi mật khẩu.",
     "errors": {
       "invalid_credentials": "Email hoặc mật khẩu không đúng.",
       "email_taken": "Email này đã được đăng ký.",
@@ -227,6 +241,7 @@
       "unauthorized": "Phiên đăng nhập đã hết, hãy đăng nhập lại.",
       "invalid_refresh_token": "Phiên đăng nhập đã hết, hãy đăng nhập lại.",
       "network": "Không kết nối được máy chủ.",
+      "wrong_password": "Mật khẩu hiện tại không đúng.",
       "google_unavailable": "Không tải được đăng nhập Google, thử lại sau.",
       "invalid_google_token": "Đăng nhập Google không hợp lệ, thử lại.",
       "google_email_unverified": "Email Google chưa được xác thực.",
@@ -238,6 +253,7 @@
   "Account": {
     "menu": "Tài khoản",
     "apiKeys": "API key",
+    "changePassword": "Đổi mật khẩu",
     "verifyEmail": "Xác thực email",
     "unverified": "Chưa xác thực",
     "signOut": "Đăng xuất",
@@ -296,7 +312,9 @@
     "takedownSubject": "Xác nhận yêu cầu gỡ số spamcheck: {code}",
     "takedownBody": "Mã xác nhận yêu cầu gỡ số của bạn là {code}. Mã có hiệu lực {minutes} phút.\n\nNếu bạn không gửi yêu cầu gỡ số tại {site}, hãy bỏ qua email này.",
     "passwordSubject": "Mật khẩu tài khoản spamcheck của bạn",
-    "passwordBody": "Tài khoản spamcheck của bạn đã được tạo bằng Google.\n\nBạn cũng có thể đăng nhập bằng email và mật khẩu:\nEmail: {email}\nMật khẩu: {password}\n\nHãy đổi mật khẩu sau khi đăng nhập. Đăng nhập tại {site}/dang-nhap"
+    "passwordBody": "Tài khoản spamcheck của bạn đã được tạo bằng Google.\n\nBạn cũng có thể đăng nhập bằng email và mật khẩu:\nEmail: {email}\nMật khẩu: {password}\n\nHãy đổi mật khẩu sau khi đăng nhập. Đăng nhập tại {site}/dang-nhap",
+    "resetSubject": "Mã đặt lại mật khẩu spamcheck: {code}",
+    "resetBody": "Mã đặt lại mật khẩu của bạn là {code}. Mã có hiệu lực {minutes} phút.\n\nNếu bạn không yêu cầu đặt lại mật khẩu tại {site}, hãy bỏ qua email này."
   },
   "Report": {
     "button": "Báo sai",

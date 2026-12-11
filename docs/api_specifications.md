@@ -50,9 +50,12 @@ Mã lỗi: `invalid_request`, `invalid_phone`, `invalid_username`, `invalid_cont
 | POST | `/api/v1/auth/logout` | cookie | thu hồi phiên, xoá cookie; 204 | — |
 | GET | `/api/v1/auth/me` | phiên hoặc API key | `{ id, email, display_name, email_verified, is_admin }` | — |
 | GET, POST | `/api/v1/auth/verify-email?locale=` | phiên | gửi lại OTP; 201 `{ sent, expires_in }`; 409 `already_verified` | 1/phút + 5/giờ mỗi user |
+| POST | `/api/v1/auth/password` | phiên | `current_password`, `new_password` (8–128); 204, thu hồi phiên khác; 400 `wrong_password` | 10/15 phút mỗi user |
+| POST | `/api/v1/auth/password/forgot` | — | `email`, `locale`; luôn 200 `{ sent, expires_in }` | 10/giờ mỗi IP; gửi 1/phút + 5/giờ mỗi email |
+| POST | `/api/v1/auth/password/reset` | DPoP proof | `email`, `otp`, `new_password`; thu hồi mọi phiên, tạo phiên mới; 400 `invalid_otp`/`otp_expired`, 429 `otp_blocked` | 10/10 phút mỗi IP |
 | POST | `/api/v1/auth/verify-email/otp` | phiên | `otp` 6 số; 400 `invalid_otp`/`otp_expired`, 429 `otp_blocked` | 10/10 phút mỗi IP |
 
-`register`, `login`, `google`, `token` trả `{ access_token, token_type: "DPoP", expires_in: 900, user }` và đặt cookie `sc_rt`.
+`register`, `login`, `google`, `password/reset`, `token` trả `{ access_token, token_type: "DPoP", expires_in: 900, user }` và đặt cookie `sc_rt`.
 
 ## 4b. Yêu cầu gỡ số — `src/app/api/takedown`
 

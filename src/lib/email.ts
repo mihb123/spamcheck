@@ -18,19 +18,20 @@ export async function sendOtpEmail(
   code: string,
   locale: Locale,
   minutes: number,
-  kind: "account" | "takedown" = "account",
+  kind: "account" | "takedown" | "reset" = "account",
 ): Promise<void> {
   const host = new URL(siteUrl()).hostname;
   if (isLocalSite(host) || !env.EMAIL) {
-    console.log(`[otp${kind === "takedown" ? ":takedown" : ""}] ${to}: ${code}`);
+    console.log(`[otp${kind === "account" ? "" : `:${kind}`}] ${to}: ${code}`);
     return;
   }
   const t = createTranslator({ locale, messages: locale === "en" ? en : vi, namespace: "Email" });
+  const key = kind === "account" ? "otp" : kind;
   await env.EMAIL.send({
     from: { name: "spamcheck", email: `noreply@${host}` },
     to,
-    subject: t(kind === "takedown" ? "takedownSubject" : "otpSubject", { code }),
-    text: t(kind === "takedown" ? "takedownBody" : "otpBody", { code, minutes, site: siteUrl() }),
+    subject: t(`${key}Subject`, { code }),
+    text: t(`${key}Body`, { code, minutes, site: siteUrl() }),
   });
 }
 

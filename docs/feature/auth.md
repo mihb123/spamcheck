@@ -11,12 +11,13 @@ Tài khoản không bắt buộc để bình luận; nó để hiện tên thậ
 - Đăng nhập/đăng ký nhanh bằng Google (nút Google Identity Services ở `/dang-nhap`, `/dang-ky`; ẩn khi `GOOGLE_CLIENT_ID` rỗng).
 - Trang `/dang-ky`, `/dang-nhap` (`?next=`), `/xac-thuc` (`?sent=1`), menu tài khoản ở header.
 - Admin = email trong `ADMIN_EMAILS` và đã xác thực; `isAdmin`, `requireAdmin` (trang `/admin`), `authenticateAdmin` (`/api/v1/admin/*`), menu tài khoản hiện mục quản trị. Tính năng admin: [moderation.md](moderation.md).
-- Chưa có: quên mật khẩu, đổi mật khẩu/email, danh sách phiên, khoá tài khoản từ giao diện.
+- Đổi mật khẩu `/tai-khoan/mat-khau` (đăng xuất thiết bị khác); quên mật khẩu `/quen-mat-khau` (OTP email → mật khẩu mới → tự đăng nhập, thu hồi mọi phiên cũ).
+- Chưa có: đổi email, danh sách phiên, khoá tài khoản từ giao diện.
 
 ## Code map
 
 Backend:
-- `src/app/api/v1/auth/{register,login,google,token,logout,me}/route.ts`, `verify-email/route.ts`, `verify-email/otp/route.ts`.
+- `src/app/api/v1/auth/{register,login,google,token,logout,me}/route.ts`, `password/route.ts` (đổi), `password/{forgot,reset}/route.ts`., `verify-email/route.ts`, `verify-email/otp/route.ts`.
 - `src/lib/auth/session.ts` — `createSession`, `rotateSession`, `revokeSession`, `authenticate`, `getCurrentUser` (cho RSC, đọc cookie), `authResponse`, `requireAdmin`, `authenticateAdmin`; cookie `sc_rt`, `REFRESH_TTL` 30 ngày.
 - `src/lib/auth/dpop.ts` — `verifyDpopProof`, `signAccessToken`, `verifyAccessToken`; `ACCESS_TTL` 15 phút, proof sống 5 phút.
 - `src/lib/auth/otp.ts` — `createOtp`, `verifyOtp`, `sendVerificationOtp`; `OTP_TTL` 10 phút, `OTP_MAX_ATTEMPTS` 5.
@@ -24,13 +25,13 @@ Backend:
 - `src/lib/auth/input.ts` — kiểm email, mật khẩu, tên hiển thị, `safeNext`.
 - `src/lib/auth/google.ts` — `verifyGoogleCredential` (jose + JWKS Google, kiểm `aud`, `iss`, `nonce`, `email_verified`), `upsertGoogleUser`.
 - `src/lib/auth/user.ts` — `isAdmin`, `publicUser`.
-- `src/lib/email.ts` — `sendPasswordEmail(to, password, locale)`, `sendOtpEmail(to, code, locale, minutes, kind)` (Email Service hoặc console; `kind` `account` · `takedown`).
+- `src/lib/email.ts` — `sendPasswordEmail(to, password, locale)`, `sendOtpEmail(to, code, locale, minutes, kind)` (Email Service hoặc console; `kind` `account` · `takedown` · `reset`).
 
 Frontend:
 - `src/lib/client/dpop.ts` — tạo/lưu cặp khoá ES256 (IndexedDB `spamcheck.dpop-key`), `dpopProof`.
 - `src/lib/client/api.ts` — `api()` tự kèm token + proof, tự refresh một lần khi 401; `login`, `register`, `logout`, `refresh`; cờ `spamcheck.signed-in`, sự kiện `spamcheck:auth`.
 - `src/lib/client/use-me.ts` — hook `useMe()` (`loading` / `anon` / `user`).
-- `src/components/auth/*` — form đăng ký, đăng nhập, OTP, `google-button.tsx` (nạp `accounts.google.com/gsi/client`, popup); `src/components/account/account-menu.tsx`.
+- `src/components/auth/*` — form đăng ký, đăng nhập, OTP, `forgot-password-form.tsx`, `google-button.tsx` (nạp `accounts.google.com/gsi/client`, popup); `src/components/account/account-menu.tsx`, `change-password-form.tsx`.
 
 ## Luồng xử lý
 
@@ -75,11 +76,11 @@ sequenceDiagram
 - Liên kết Google với tài khoản cùng email: nếu tài khoản đó chưa xác thực email thì thay mật khẩu bằng mật khẩu ngẫu nhiên (gửi qua email) và thu hồi mọi phiên (chống người khác đăng ký trước bằng email của chủ Google). Email đã liên kết với `google_sub` khác → 409 `google_account_conflict`.
 - Mật khẩu ngẫu nhiên: `randomPassword(12)` (chữ + số, bỏ ký tự dễ nhầm `0O1lI`); email `Email.passwordSubject/passwordBody`; dev in `[password] <email>: <mật khẩu>` ra log.
 - `password_hash = ''` (tài khoản Google tạo trước khi có mật khẩu ngẫu nhiên): đăng nhập mật khẩu luôn `invalid_credentials` (vẫn chạy PBKDF2 hash giả).
+- Quên mật khẩu luôn trả `{ sent: true }` dù email có tồn tại hay không; gửi mã tối đa 1/phút, 5/giờ mỗi email (vượt thì im lặng không gửi). Đặt lại thành công thì email coi như đã xác thực. Mã gửi với `kind` `reset`, dev in `[otp:reset]`.
 - `safeNext` chỉ chấp nhận đường dẫn nội bộ (bắt đầu `/`, không `//`, không `/\`).
 - `GET /api/v1/auth/verify-email` cũng gửi OTP (GET có tác dụng phụ), giữ để tương thích; client dùng POST.
 
 ## Còn để lại
 
 - Huỷ liên kết Google.
-- Quên/đổi mật khẩu (`email_otps.purpose = 'reset_password'` đã có trong schema).
 - Dọn `sessions` hết hạn; trang quản lý phiên.

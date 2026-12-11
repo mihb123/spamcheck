@@ -25,6 +25,8 @@ Mọi trang có bản tiếng Anh ở `/en/...`. File trang nằm trong `src/app
 | `/dang-ky` | `dang-ky/page.tsx` | `AuthCard`, `RegisterForm`, `GoogleButton` | [auth.md](../feature/auth.md) |
 | `/dang-nhap?next=` | `dang-nhap/page.tsx` | `AuthCard`, `LoginForm`, `GoogleButton` | [auth.md](../feature/auth.md) |
 | `/xac-thuc?sent=1` | `xac-thuc/page.tsx` | `AuthCard`, `VerifyEmailForm` | [auth.md](../feature/auth.md) |
+| `/quen-mat-khau` | `quen-mat-khau/page.tsx` | `AuthCard`, `ForgotPasswordForm` | [auth.md](../feature/auth.md) |
+| `/tai-khoan/mat-khau` | `tai-khoan/mat-khau/page.tsx` | `AuthCard`, `ChangePasswordForm` | [auth.md](../feature/auth.md) |
 | `/tai-khoan/api` | `tai-khoan/api/page.tsx` | `ApiKeysManager` | [api-keys.md](../feature/api-keys.md) |
 | `/admin?tab=&status=&q=&page=` | `admin/page.tsx` | `AdminConsole` → `CommentsPanel`, `TakedownsPanel`, `PhonesPanel` | [moderation.md](../feature/moderation.md) |
 
