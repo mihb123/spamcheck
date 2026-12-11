@@ -274,6 +274,24 @@ export async function setArticleStatus(id: number, status: "published" | "reject
   return toArticle(await getRow(id));
 }
 
+export async function autoPublishArticle(id: number): Promise<Article> {
+  const row = await getRow(id);
+  if (row.status !== "review") throw new ApiError(409, "invalid_status", `Article is ${row.status}`);
+  const [comments, edits, jobs] = await db().batch<{ n: number }>([
+    db().prepare("SELECT COUNT(*) AS n FROM article_comments WHERE article_id = ?").bind(id),
+    db().prepare("SELECT COUNT(*) AS n FROM article_revisions WHERE article_id = ? AND author = 'admin'").bind(id),
+    db().prepare("SELECT COUNT(*) AS n FROM agent_jobs WHERE article_id = ? AND status IN ('pending', 'running')").bind(id),
+  ]);
+  if (comments.results[0]?.n || edits.results[0]?.n) throw new ApiError(409, "admin_reviewed", "Admin already commented on or edited this article");
+  if (jobs.results[0]?.n) throw new ApiError(409, "job_pending", "Agent is working on this article");
+  const res = await db()
+    .prepare("UPDATE articles SET status = 'published', published_at = unixepoch(), published_by = NULL, updated_at = unixepoch() WHERE id = ? AND status = 'review'")
+    .bind(id)
+    .run();
+  if (!res.meta.changes) throw new ApiError(409, "invalid_status", "Article status changed");
+  return toArticle(await getRow(id));
+}
+
 export async function listArticles(opts: { filter: ArticleFilter; q: string; page: number; perPage: number }) {
   const where: string[] = [];
   const args: Bind[] = [];
@@ -437,7 +455,10 @@ export async function writerFeedback(day: string) {
       )
       .bind(from, to),
     db()
-      .prepare("SELECT id, title, status, revision, topic FROM articles WHERE status IN ('published', 'rejected') AND updated_at >= ? AND updated_at < ?")
+      .prepare(
+        `SELECT id, title, status, revision, topic FROM articles
+         WHERE status IN ('published', 'rejected') AND NOT (status = 'published' AND published_by IS NULL) AND updated_at >= ? AND updated_at < ?`,
+      )
       .bind(from, to),
   ]);
   return { day, comments: comments.results, admin_edits: edits.results, decisions: decided.results };

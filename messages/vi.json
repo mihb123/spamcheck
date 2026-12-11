@@ -813,7 +813,13 @@
         "sessionStatus": "Trạng thái",
         "openArticle": "Mở bài"
       },
-      "cover": "Ảnh bìa"
+      "cover": "Ảnh bìa",
+      "autoPublished": "Agent tự đăng",
+      "editTab": "Soạn",
+      "savePublished": "Lưu và cập nhật bài",
+      "unsaved": "Chưa lưu · Ctrl+S để lưu",
+      "noChanges": "Chưa có thay đổi",
+      "editPublishedHint": "Bài đang công khai: lưu là cập nhật trang ngay (trình duyệt/CDN có thể giữ bản cũ tối đa 5 phút)."
     }
   },
   "Articles": {
@@ -827,6 +833,7 @@
     "sources": "Nguồn tham khảo",
     "home": "Trang chủ",
     "breadcrumb": "Đường dẫn",
-    "otherLanguage": "Read in English"
+    "otherLanguage": "Read in English",
+    "edit": "Sửa bài"
   }
 }

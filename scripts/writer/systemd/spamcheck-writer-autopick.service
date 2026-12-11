@@ -1,5 +1,5 @@
 [Unit]
-Description=spamcheck-writer: tự chọn chủ đề 1 nếu chưa ai chọn
+Description=spamcheck-writer: 10h chưa ai chọn hay gợi ý chủ đề thì agent tự chọn
 
 [Service]
 Type=oneshot

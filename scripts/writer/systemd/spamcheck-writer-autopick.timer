@@ -1,5 +1,5 @@
 [Unit]
-Description=spamcheck-writer: tự chọn chủ đề 1 nếu chưa ai chọn (10:00)
+Description=spamcheck-writer: 10h chưa ai chọn hay gợi ý chủ đề thì agent tự chọn (10:00)
 
 [Timer]
 OnCalendar=*-*-* 10:00:00
