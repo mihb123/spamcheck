@@ -4,6 +4,7 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { RegisterForm } from "@/components/auth/register-form";
 import { Link, redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { googleClientId } from "@/lib/auth/google";
 import { getCurrentUser } from "@/lib/auth/session";
 import { alternates } from "@/lib/site";
 
@@ -32,7 +33,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
         </>
       }
     >
-      <RegisterForm />
+      <RegisterForm googleClientId={googleClientId()} />
     </AuthCard>
   );
 }

@@ -8,9 +8,10 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { useRouter } from "@/i18n/navigation";
 import { register } from "@/lib/client/api";
+import { GoogleButton } from "./google-button";
 import { useErrorMessage } from "./use-error-message";
 
-export function RegisterForm() {
+export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
   const t = useTranslations("Auth");
   const locale = useLocale();
   const errorMessage = useErrorMessage();
@@ -41,6 +42,7 @@ export function RegisterForm() {
   return (
     <form onSubmit={onSubmit}>
       <FieldGroup>
+        {googleClientId && <GoogleButton clientId={googleClientId} mode="signup" />}
         <Field>
           <FieldLabel htmlFor="display_name">{t("displayName")}</FieldLabel>
           <Input id="display_name" name="display_name" autoComplete="nickname" minLength={2} maxLength={40} required />

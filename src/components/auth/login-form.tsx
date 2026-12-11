@@ -9,9 +9,10 @@ import { Input } from "@/components/ui/input";
 import { useRouter } from "@/i18n/navigation";
 import { safeNext } from "@/lib/auth/input";
 import { login } from "@/lib/client/api";
+import { GoogleButton } from "./google-button";
 import { useErrorMessage } from "./use-error-message";
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, googleClientId }: { next?: string; googleClientId?: string }) {
   const t = useTranslations("Auth");
   const errorMessage = useErrorMessage();
   const router = useRouter();
@@ -36,6 +37,7 @@ export function LoginForm({ next }: { next?: string }) {
   return (
     <form onSubmit={onSubmit}>
       <FieldGroup>
+        {googleClientId && <GoogleButton clientId={googleClientId} next={next} mode="signin" />}
         <Field>
           <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
           <Input id="email" name="email" type="email" autoComplete="email" required />

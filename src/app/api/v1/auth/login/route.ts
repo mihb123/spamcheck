@@ -19,7 +19,7 @@ export const POST = route(async (req) => {
     .prepare("SELECT id, email, display_name, email_verified_at, status, password_hash FROM users WHERE email = ?")
     .bind(email)
     .first<UserRow & { password_hash: string }>();
-  const ok = await verifyPassword(password, row?.password_hash ?? null);
+  const ok = await verifyPassword(password, row?.password_hash || null);
   if (!row || !ok) throw new ApiError(401, "invalid_credentials", "Wrong email or password");
   if (row.status !== "active") throw new ApiError(403, "account_disabled", "Account is disabled");
   return authResponse(await createSession(req, row.id, jkt), toAuthUser(row));

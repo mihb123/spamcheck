@@ -1,5 +1,5 @@
 import { get, update } from "idb-keyval";
-import { exportJWK, SignJWT, type JWTPayload } from "jose";
+import { calculateJwkThumbprint, exportJWK, SignJWT, type JWTPayload } from "jose";
 import { b64url, sha256 } from "@/lib/auth/crypto";
 
 const KEY = "spamcheck.dpop-key";
@@ -30,4 +30,8 @@ export async function dpopProof(method: string, url: string, accessToken?: strin
   const payload: JWTPayload = { htm: method.toUpperCase(), htu: url, jti: crypto.randomUUID() };
   if (accessToken) payload.ath = b64url(await sha256(accessToken));
   return new SignJWT(payload).setProtectedHeader({ alg: "ES256", typ: "dpop+jwt", jwk }).setIssuedAt().sign(privateKey);
+}
+
+export async function dpopThumbprint(): Promise<string> {
+  return calculateJwkThumbprint(await exportJWK((await keyPair()).publicKey));
 }

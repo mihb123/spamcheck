@@ -78,6 +78,7 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - [x] API công khai bằng key: `GET /api/v1/phones/{phone}` (tổng hợp + bình luận), `POST /api/v1/phones/{phone}/comments`; rate limit theo key
 - [x] Trang `/docs/api` (vi/en) mô tả endpoint + ví dụ curl
 - [x] Bình luận của người đã đăng nhập hiện tên tài khoản
+- [x] Đăng nhập/đăng ký nhanh bằng Google (GIS ID token gắn DPoP, liên kết theo email)
 
 ### P3 — Kiểm duyệt, admin (area: moderation, admin) — sau P1 + P2
 - [x] Nút "Báo sai" trên bình luận; ≥3 footprint khác nhau → `hidden_pending`
@@ -88,6 +89,7 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - [ ] User cấp `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (quyền Workers, D1, DNS mihb.site, Email Service, Turnstile) vào `~/.config/spamcheck/.env.deploy`
 - [ ] Tạo D1 remote, Turnstile site key thật, bật Email Service cho domain, deploy, kiểm `/healthz`
 - [ ] Gửi sitemap lên Google Search Console (user xác minh domain)
+- [ ] Tạo OAuth Client ID Google cho domain, điền `GOOGLE_CLIENT_ID`
 
 ## Tiến độ
 
@@ -97,3 +99,4 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - 11/12: xong P2 — auth email/mật khẩu + OTP + access/refresh gắn DPoP (`src/lib/auth/*`), API key `spc_`, API công khai `/api/v1/phones/*`, `/docs/api`; helper `isAdmin`/`requireAdmin`/`authenticateAdmin` cho P3
 - 11/12: xong P3 — báo sai (tự ẩn khi ≥3 thiết bị và ≥3 IP/tài khoản đã xác thực, Turnstile + rate limit IP), `/yeu-cau-go-so` (OTP email), `/admin` (hàng chờ bình luận, yêu cầu gỡ, khoá/gỡ số → 410)
 - 11/12: viết bộ tài liệu `docs/` (index, kiến trúc, DB, API, deploy, feature, frontend) + `Makefile`; chuyển plan vào `docs/plan/`, `getting_started.md` → `deployment_guide.md`
+- 11/12: đăng nhập Google — `POST /api/v1/auth/google`, migration `0004_google_login.sql`, nút Google ở `/dang-nhap`, `/dang-ky`

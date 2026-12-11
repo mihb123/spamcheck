@@ -102,6 +102,7 @@ cmd_deploy() {
     | .vars.SITE_URL = $url
     | .vars.ADMIN_EMAILS = envor("ADMIN_EMAILS"; .vars.ADMIN_EMAILS)
     | .vars.TURNSTILE_SITE_KEY = envor("TURNSTILE_SITE_KEY"; .vars.TURNSTILE_SITE_KEY)
+    | .vars.GOOGLE_CLIENT_ID = envor("GOOGLE_CLIENT_ID"; .vars.GOOGLE_CLIENT_ID)
     | .routes = [{ pattern: $host, custom_domain: true }]' "$cfg" >"$cfg.tmp"
   mv -f "$cfg.tmp" "$cfg"
   npx wrangler d1 migrations apply DB --remote --config "$cfg"
