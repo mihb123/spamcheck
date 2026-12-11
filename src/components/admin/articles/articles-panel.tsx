@@ -15,7 +15,14 @@ export function ArticlesPanel({ params, update }: PanelProps) {
   const id = Number(params.id);
 
   if (view === "list" && Number.isInteger(id) && id > 0) {
-    return <ArticleDetailView id={id} onBack={() => update({ id: undefined }, true)} onOpen={(next) => update({ id: String(next) }, true)} />;
+    return (
+      <ArticleDetailView
+        id={id}
+        autoEdit={params.edit === "1"}
+        onBack={() => update({ id: undefined, edit: undefined }, true)}
+        onOpen={(next) => update({ id: String(next), edit: undefined }, true)}
+      />
+    );
   }
 
   return (

@@ -157,7 +157,7 @@ const cmds = {
     const used = topics.map((t) => t.topic_id).filter(Number.isInteger);
     await api("PUT", `/sessions/${day}`, { session_id: sessionId, topics, status: "proposed", used_topic_ids: used });
     const lines = topics.map((t, i) => `<b>${i + 1}. ${esc(t.title)}</b>${t.angle ? `\n${esc(t.angle)}` : ""}${t.why ? `\n<i>${esc(t.why)}</i>` : ""}`);
-    const sent = await notify(`📝 Chủ đề bài viết ${day}\n\n${lines.join("\n\n")}\n\nChọn một chủ đề (10h chưa chọn thì tự viết đề 1):`, {
+    const sent = await notify(`📝 Chủ đề bài viết ${day}\n\n${lines.join("\n\n")}\n\nBấm số để chọn, hoặc nhắn chủ đề khác để agent viết. 10h chưa có lựa chọn thì agent tự chọn; 15h bài chưa được duyệt/comment thì agent soát lỗi rồi tự đăng.`, {
       reply_markup: { inline_keyboard: [topics.map((_, i) => ({ text: String(i + 1), callback_data: `pick:${day}:${i + 1}` }))] },
     });
     console.log(sent ? "đã gửi Telegram" : "đã lưu đề xuất (Telegram chưa cấu hình)");
@@ -247,27 +247,74 @@ const cmds = {
   async pick(n, day = vnDay()) {
     const choice = Number(n);
     const s = await api("GET", `/sessions/${day}`);
-    if (!Number.isInteger(choice) || choice < 1 || choice > s.topics.length) die(`chủ đề ${n} không hợp lệ`);
+    if (!Number.isInteger(choice) || choice < 1 || choice > s.topics.length) throw new Error(`chủ đề ${n} không hợp lệ`);
     if (s.status !== "proposed") return log(`pick: phiên ${day} đang ${s.status}, bỏ qua`);
     await api("PUT", `/sessions/${day}`, { chosen: choice, status: "writing" });
     const topic = s.topics[choice - 1];
-    await notify(`✍️ Đang viết: <b>${esc(topic.title)}</b>`);
-    const prompt = `Admin chọn chủ đề số ${choice}: "${topic.title}". Dùng skill spamcheck-writer, làm BƯỚC 2 (viết bài) rồi gửi bằng spamcheck-writer submit.`;
-    const r = await runClaude(["--resume", s.session_id], prompt, { WRITER_DAY: day, WRITER_SESSION_ID: s.session_id });
-    const after = await api("GET", `/sessions/${day}`);
-    if (after.article_id) await notify(`✅ Bài nháp đã sẵn sàng: <a href="${adminLink(after.article_id)}">mở trong admin</a>`);
-    else {
-      await api("PUT", `/sessions/${day}`, { status: "failed" }).catch(() => {});
-      await notify(`⚠️ Agent chưa gửi được bài ${day} (exit ${r.code}). Gửi lại: spamcheck-writer pick ${choice} ${day}`);
-    }
+    await write(day, s.session_id, `Admin chọn chủ đề số ${choice}: "${topic.title}".`, topic.title, `spamcheck-writer pick ${choice} ${day}`);
+  },
+
+  async suggest(day, title) {
+    const s = await api("GET", `/sessions/${day}`).catch(() => null);
+    if (s && s.status !== "proposed" && s.status !== "failed") return "taken";
+    if (s?.status === "proposed" && !s.topics?.length) return "busy";
+    const fresh = !s?.topics?.length;
+    const sessionId = fresh ? randomUUID() : s.session_id;
+    if (fresh) saveState({ day, session_id: sessionId });
+    const topics = [...(s?.topics ?? []), { title, why: "Admin gợi ý qua Telegram" }];
+    await api("PUT", `/sessions/${day}`, { session_id: sessionId, topics, chosen: topics.length, status: "writing" });
+    const intro = fresh ? "Đây là phiên mới: chạy spamcheck-writer context trước để tránh trùng bài cũ. " : "";
+    await write(day, sessionId, `${intro}Admin gợi ý chủ đề: "${title}". Giữ ý admin, tự đặt góc viết và từ khoá.`, title, "", fresh);
+    return "ok";
   },
 
   async autopick() {
     const day = vnDay();
     const s = await api("GET", `/sessions/${day}`).catch(() => null);
-    if (s?.status === "proposed" && !s.chosen && s.topics.length) {
-      log("autopick: chưa ai chọn, tự viết chủ đề 1");
-      await cmds.pick(1, day);
+    if (s?.article_id || s?.status === "writing" || s?.status === "done") return log(`autopick: phiên ${day} đang ${s.status}, bỏ qua`);
+    const { queued_topics: queued } = await api("GET", "/context");
+    const sessionId = s?.topics?.length ? s.session_id : randomUUID();
+    const fresh = !s?.topics?.length;
+    if (fresh) saveState({ day, session_id: sessionId });
+    if (queued.length) {
+      const t = queued[0];
+      log(`autopick: viết chủ đề admin gợi ý #${t.id}`);
+      const topics = [...(s?.topics ?? []), { title: t.title, angle: t.note, why: "Admin gợi ý trong /admin", topic_id: t.id }];
+      await api("PUT", `/sessions/${day}`, { session_id: sessionId, topics, chosen: topics.length, status: "writing", used_topic_ids: [t.id] });
+      const note = t.note ? ` Ghi chú của admin: "${t.note}".` : "";
+      return write(day, sessionId, `${fresh ? "Đây là phiên mới: chạy spamcheck-writer context trước để tránh trùng bài cũ. " : ""}Admin gợi ý chủ đề: "${t.title}".${note}`, t.title, "", fresh);
+    }
+    log("autopick: chưa ai chọn hay gợi ý, agent tự chọn");
+    await api("PUT", `/sessions/${day}`, { session_id: sessionId, ...(fresh ? { topics: [] } : {}), status: "writing" });
+    const intro = fresh
+      ? "Sáng nay chưa có đề xuất chủ đề và admin không chọn/gợi ý gì. Làm nhanh BƯỚC 1 (spamcheck-writer context + tìm tin 7 ngày) nhưng không chạy propose: tự chọn 1 chủ đề tốt nhất."
+      : "Đã 10h, admin không chọn và không gợi ý chủ đề nào. Xem lại các chủ đề đã đề xuất trong phiên này và tin mới trong sáng nay, tự chọn 1 chủ đề người đọc đang tìm nhiều nhất và chưa trùng bài cũ (có thể là chủ đề mới nếu có tin nóng hơn).";
+    await write(day, sessionId, `${intro} Ghi lý do chọn vào note của bài.`, "chủ đề agent tự chọn", "spamcheck-writer autopick", fresh);
+  },
+
+  async autopublish(day = vnDay()) {
+    const s = await api("GET", `/sessions/${day}`).catch(() => null);
+    if (!s?.article_id) return log(`autopublish: ${day} chưa có bài, bỏ qua`);
+    const d = await api("GET", `/articles/${s.article_id}`);
+    const a = d.article;
+    const touched = d.comments.length > 0 || d.revisions.some((r) => r.author === "admin") || d.jobs.some((j) => j.status === "pending" || j.status === "running");
+    if (a.status !== "review" || touched) return log(`autopublish: bài #${a.id} đang ${a.status}${touched ? ", admin đã xử lý" : ""}, bỏ qua`);
+    log(`autopublish: soát lỗi bài #${a.id}`);
+    const prompt = `Bạn là agent soát lỗi độc lập, không phải người viết. Bài #${a.id} (bản ${a.revision}) đến 15h chưa được admin duyệt hay comment. Dùng skill spamcheck-writer, làm BƯỚC 5 (soát lỗi trước khi tự đăng) cho bài #${a.id}: lấy bài bằng spamcheck-writer article ${a.id}, kiểm theo danh sách trong skill, sửa ngay các lỗi, nếu có sửa thì ghi file .md có article_id: ${a.id} và note liệt kê lỗi đã sửa rồi chạy spamcheck-writer submit <file>. Không tự đăng bài. Dòng cuối cùng của câu trả lời phải là đúng "PUBLISH" nếu bài đủ tốt để đăng, hoặc "HOLD: <lý do>" nếu còn lỗi nghiêm trọng không tự sửa được.`;
+    const r = await runClaude(["--session-id", randomUUID()], prompt, { WRITER_DAY: day });
+    const verdict = r.out.trim().split("\n").filter((l) => /^\s*(PUBLISH|HOLD:)/.test(l)).pop()?.trim() ?? "";
+    if (r.code !== 0 || !verdict.startsWith("PUBLISH")) {
+      const why = verdict.startsWith("HOLD:") ? verdict.slice(5).trim() : `agent soát lỗi không xong (exit ${r.code})`;
+      log(`autopublish: giữ bài #${a.id}: ${why}`);
+      return notify(`⏸ Chưa tự đăng bài <a href="${adminLink(a.id)}">${esc(a.title)}</a>: ${esc(why)}`);
+    }
+    try {
+      const pub = await api("POST", `/articles/${a.id}/publish`);
+      log(`autopublish: đã đăng bài #${a.id} bản ${pub.revision}`);
+      await notify(`🤖 Agent đã soát lỗi và tự đăng: <a href="${SITE}/bai-viet/${pub.slug}">${esc(pub.title)}</a>\nSửa lại trong admin: <a href="${adminLink(a.id)}">mở bài</a>`);
+    } catch (err) {
+      log(`autopublish: không đăng bài #${a.id}: ${err.message}`);
+      await notify(`⏸ Không tự đăng bài <a href="${adminLink(a.id)}">${esc(a.title)}</a>: ${esc(err.message)}`);
     }
   },
 
@@ -351,7 +398,7 @@ const cmds = {
     if (!TG || !TG_CHAT) return log("Telegram chưa cấu hình, không nghe nút chọn chủ đề");
     let offset = state().tg_offset ?? 0;
     for (;;) {
-      const updates = await telegram("getUpdates", { offset, timeout: 50, allowed_updates: ["callback_query"] });
+      const updates = await telegram("getUpdates", { offset, timeout: 50, allowed_updates: ["callback_query", "message"] });
       if (!updates) {
         await new Promise((r) => setTimeout(r, 5000));
         continue;
@@ -359,6 +406,20 @@ const cmds = {
       for (const u of updates) {
         offset = u.update_id + 1;
         saveState({ tg_offset: offset });
+        const msg = u.message;
+        if (msg?.text && String(msg.chat?.id) === String(TG_CHAT)) {
+          const text = msg.text.trim();
+          if (/^[1-5]$/.test(text)) enqueue(`pick:${vnDay()}`, () => cmds.pick(text, vnDay()));
+          else if (text.length >= 5 && !text.startsWith("/")) {
+            const day = vnDay();
+            enqueue(`pick:${day}`, async () => {
+              const r = await cmds.suggest(day, text.slice(0, 200));
+              if (r === "taken") await notify("Hôm nay agent đã có chủ đề. Thêm chủ đề cho ngày sau trong /admin → Bài viết → Chủ đề.");
+              if (r === "busy") await notify("Agent đang đề xuất chủ đề, đợi tin nhắn chủ đề rồi nhắn lại.");
+            });
+          }
+          continue;
+        }
         const q = u.callback_query;
         const m = q?.data?.match(/^pick:(\d{4}-\d{2}-\d{2}):(\d)$/);
         if (!m || String(q.message?.chat?.id) !== String(TG_CHAT)) continue;
@@ -368,6 +429,16 @@ const cmds = {
     }
   },
 };
+
+async function write(day, sessionId, intro, label, retry, fresh = false) {
+  await notify(`✍️ Đang viết: <b>${esc(label)}</b>`);
+  const prompt = `${intro} Dùng skill spamcheck-writer, làm BƯỚC 2 (viết bài) rồi gửi bằng spamcheck-writer submit.`;
+  const r = await runClaude([fresh ? "--session-id" : "--resume", sessionId], prompt, { WRITER_DAY: day, WRITER_SESSION_ID: sessionId });
+  const after = await api("GET", `/sessions/${day}`);
+  if (after.article_id) return notify(`✅ Bài nháp đã sẵn sàng: <a href="${adminLink(after.article_id)}">mở trong admin</a>`);
+  await api("PUT", `/sessions/${day}`, { status: "failed" }).catch(() => {});
+  await notify(`⚠️ Agent chưa gửi được bài ${day} (exit ${r.code}).${retry ? ` Gửi lại: ${esc(retry)}` : ""}`);
+}
 
 function git(args) {
   return new Promise((done, fail) => {
@@ -381,7 +452,7 @@ function git(args) {
 
 const [cmd, ...args] = process.argv.slice(2);
 if (!cmds[cmd]) {
-  console.error("spamcheck-writer <context|propose|image|submit|article|jobs|feedback|daily|pick|autopick|job|improve|server>");
+  console.error("spamcheck-writer <context|propose|image|submit|article|jobs|feedback|daily|pick|suggest|autopick|autopublish|job|improve|server>");
   process.exit(1);
 }
 await cmds[cmd](...args).catch((err) => die(err.message));

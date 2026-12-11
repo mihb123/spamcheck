@@ -813,7 +813,13 @@
         "sessionStatus": "Status",
         "openArticle": "Open article"
       },
-      "cover": "Cover image"
+      "cover": "Cover image",
+      "autoPublished": "Auto-published by agent",
+      "editTab": "Write",
+      "savePublished": "Save and update article",
+      "unsaved": "Unsaved · Ctrl+S to save",
+      "noChanges": "No changes",
+      "editPublishedHint": "This article is live: saving updates the page right away (browsers/CDN may keep the old copy for up to 5 minutes)."
     }
   },
   "Articles": {
@@ -827,6 +833,7 @@
     "sources": "Sources",
     "home": "Home",
     "breadcrumb": "Breadcrumb",
-    "otherLanguage": "Đọc bản tiếng Việt"
+    "otherLanguage": "Đọc bản tiếng Việt",
+    "edit": "Edit article"
   }
 }

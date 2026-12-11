@@ -1,0 +1,9 @@
+[Unit]
+Description=spamcheck-writer: 15h bài chưa được duyệt/comment thì agent soát lỗi rồi tự đăng (15:00)
+
+[Timer]
+OnCalendar=*-*-* 15:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

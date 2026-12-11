@@ -1,0 +1,9 @@
+[Unit]
+Description=spamcheck-writer: 15h bài chưa được duyệt/comment thì agent soát lỗi rồi tự đăng
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO@
+Environment=PATH=@PATH@
+ExecStart=@NODE@ @REPO@/scripts/writer/writer.mjs autopublish
+TimeoutStartSec=60min

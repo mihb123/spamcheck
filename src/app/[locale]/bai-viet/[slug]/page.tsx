@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
+import { ArticleAdminLink } from "@/components/article-admin-link";
 import { JsonLd } from "@/components/json-ld";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -115,6 +116,7 @@ export default async function ArticlePage({ params }: Props) {
               {t("otherLanguage")}
             </Link>
           )}
+          <ArticleAdminLink id={article.id} />
         </p>
       </header>
       {cover && (

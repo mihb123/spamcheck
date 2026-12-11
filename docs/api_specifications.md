@@ -159,8 +159,9 @@ Header `Authorization: Bearer <WRITER_TOKEN>` (secret Worker); sai/thiếu → 4
 | GET / PUT | `/api/v1/writer/sessions/{day}` | `session_id` (UUID), `topics`, `chosen`, `status`, `used_topic_ids` | upsert |
 | POST | `/api/v1/writer/articles` | `title`, `description`, `content_md`, `sources`, `topic`, `cover_image_id?`, `slug?`, `session_day?`, `locale?`, `parent_id?`, `note?` | 201, `status = review`; bản en (`parent_id`) đã có thì thành cập nhật |
 | GET / PUT | `/api/v1/writer/articles/{id}` | PUT như POST + `job_id` | PUT: bản mới, `review` (giữ `published`), comment `sent` → `resolved`, job → `done` |
+| POST | `/api/v1/writer/articles/{id}/publish` | — | agent tự đăng: chỉ khi `review`, chưa có comment/bản admin/job chạy; `published_by = NULL`. 409 `invalid_status` · `admin_reviewed` · `job_pending` |
 | POST | `/api/v1/writer/images` | `data_base64`, `alt` (≥ 5), `source_url`, `image_url`, `license_url`, `license` (CC0 · Public domain · CC BY · CC BY-SA · CC BY-ND · Pexels · Unsplash · Pixabay · Freepik · StockSnap · Burst · Kaboompics), `author` | 201 `{ id, path, markdown }`; ≤ 1,5 MB, JPEG/PNG/WebP (kiểm magic bytes) |
 | GET | `/api/v1/writer/jobs` | `status` `pending` (mặc định) · `running` | tối đa 50 |
 | GET / PATCH | `/api/v1/writer/jobs/{id}` | PATCH: `status`, `error` | `failed` với job `revise` trả bài về `review`, comment về `open` |
-| GET | `/api/v1/writer/feedback` | `day` (mặc định hôm nay) | comment, bản admin sửa (kèm bản trước), bài đã duyệt/từ chối trong ngày |
+| GET | `/api/v1/writer/feedback` | `day` (mặc định hôm nay) | comment, bản admin sửa (kèm bản trước), bài admin duyệt/từ chối trong ngày (bỏ bài agent tự đăng) |
 

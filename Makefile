@@ -61,14 +61,14 @@ seo-check: ## Soát SEO production theo tài liệu Google, lưu lịch sử + s
 backup: ## Backup D1 production → Postgres local (spamcheck) + làm mới spamcheck_dev; FILE=<dump.sql[.gz]> để nạp file có sẵn
 	scripts/db-backup.sh $(FILE)
 
-writer-install: ## Cài agent viết bài: lệnh spamcheck-writer + systemd user (server + timer 6h/10h/22h30)
+writer-install: ## Cài agent viết bài: lệnh spamcheck-writer + systemd user (server + timer 6h/10h/15h/22h30)
 	@mkdir -p $(HOME)/.local/bin $(HOME)/.config/systemd/user
 	ln -sf $(CURDIR)/scripts/writer/writer.mjs $(HOME)/.local/bin/spamcheck-writer
 	@for f in scripts/writer/systemd/*; do \
 	  sed -e 's|@REPO@|$(CURDIR)|g' -e "s|@NODE@|$$(command -v node)|g" -e "s|@PATH@|$(HOME)/.local/bin:$$(dirname $$(command -v node)):$$(dirname $$(command -v claude)):/usr/local/bin:/usr/bin:/bin|g" $$f > $(HOME)/.config/systemd/user/$$(basename $$f); \
 	done
 	systemctl --user daemon-reload
-	systemctl --user enable --now spamcheck-writer.service spamcheck-writer-daily.timer spamcheck-writer-autopick.timer spamcheck-writer-improve.timer
+	systemctl --user enable --now spamcheck-writer.service spamcheck-writer-daily.timer spamcheck-writer-autopick.timer spamcheck-writer-autopublish.timer spamcheck-writer-improve.timer
 	@curl -sf http://127.0.0.1:$${WRITER_PORT:-7691}/healthz >/dev/null && echo "spamcheck-writer server: ok" || echo "server chưa lên, xem: journalctl --user -u spamcheck-writer -n 50"
 
 writer-status: ## Trạng thái agent viết bài (server, timer, log hôm nay)

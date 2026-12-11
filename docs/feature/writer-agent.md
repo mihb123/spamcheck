@@ -2,22 +2,25 @@
 
 ## Mục tiêu
 
-Mỗi ngày 1 bài về thủ đoạn lừa đảo để kéo người tìm trên Google về spamcheck; bài chỉ lên `/bai-viet` khi admin duyệt.
+Mỗi ngày 1 bài về thủ đoạn lừa đảo để kéo người tìm trên Google về spamcheck; admin duyệt trước, admin vắng thì agent tự chọn chủ đề và tự soát lỗi rồi đăng.
 
 ## Phạm vi hiện tại
 
-- 6:00 agent (Claude Code trên máy local) nghiên cứu, gửi 3 chủ đề qua Telegram (có nút chọn); chủ đề admin đặt trong `/admin` được ưu tiên. 10:00 chưa ai chọn thì tự viết đề 1.
+- 6:00 agent (Claude Code trên máy local) nghiên cứu, gửi 3 chủ đề qua Telegram (có nút chọn); chủ đề admin đặt trong `/admin` được ưu tiên. Admin có thể nhắn chủ đề khác vào chat Telegram (≥ 5 ký tự; nhắn `1`–`5` = chọn đề) → agent viết ngay.
+- 10:00 chưa có bài: có chủ đề admin thêm trong `/admin` sau 6h thì viết chủ đề đó; không thì agent tự chọn 1 chủ đề tốt nhất (trong đề xuất hoặc tin mới hơn, lý do ghi trong note bài). 6h đề xuất lỗi thì 10h tự nghiên cứu + chọn + viết trong phiên mới.
+- 15:00 bài hôm nay vẫn `review`, không có comment, không có bản admin sửa, không có job chạy → agent soát lỗi (session Claude mới, độc lập với người viết, skill BƯỚC 5) sửa và nộp bản mới, in `PUBLISH` thì CLI gọi `POST writer/articles/{id}/publish`; `HOLD: lý do` thì giữ bài, nhắn Telegram. Bài tự đăng có `published_by = NULL`, admin thấy nhãn "Agent tự đăng".
 - Mỗi ngày 1 session Claude (`--session-id`); viết bài, sửa bài đều `--resume` đúng session đó.
-- `/admin?tab=articles`: danh sách, xem trước, bôi đen đoạn để comment hoặc comment chung, sửa markdown, lịch sử bản, **Gửi agent**, **Duyệt đăng**, **Từ chối**, **Tạo bản en**; tab con "Chủ đề" (đặt chủ đề, 7 phiên gần nhất).
+- `/admin?tab=articles`: danh sách, xem trước, bôi đen đoạn để comment hoặc comment chung, sửa markdown (cả bài đã đăng; xem trước giống trang công khai song song trên màn rộng, tab Soạn/Xem trước trên màn hẹp, đếm ký tự tiêu đề 45–65 và mô tả 120–160, Ctrl+S lưu, cảnh báo rời trang khi chưa lưu), lịch sử bản, **Gửi agent**, **Duyệt đăng**, **Từ chối**, **Tạo bản en**; tab con "Chủ đề" (đặt chủ đề, 7 phiên gần nhất).
 - 22:30 job tự cải thiện skill từ comment/chỉnh sửa/quyết định trong ngày, commit vào `~/dotfile`, nhắn Telegram.
 - Ảnh: agent tự tìm ảnh hợp nội dung (Openverse, Wikimedia Commons, Pexels, Unsplash, Pixabay…), chỉ nhận ảnh có giấy phép dùng lại (CC0, Public domain, CC BY, CC BY-SA, CC BY-ND, giấy phép miễn phí của Pexels/Unsplash/Pixabay/Freepik/StockSnap/Burst/Kaboompics) kèm link giấy phép; tải về `~/.local/share/spamcheck-writer/work/images/` rồi upload (≤ 1,5 MB, JPEG/PNG/WebP) vào D1, phục vụ ở `/img/a/<id>.<ext>`. Ảnh bìa (`cover_image_id`) hiện đầu bài, làm `og:image` và `image` của JSON-LD; mọi ảnh có chú thích "tác giả / giấy phép" tự sinh.
+- Trang bài công khai hiện link "Sửa bài" cho admin → `/admin?tab=articles&id=<id>&edit=1` mở thẳng trình soạn.
 - Trang công khai `/bai-viet`, `/bai-viet/<slug>` (vi), `/en/bai-viet/<slug>` khi có bản en; `BlogPosting` + `BreadcrumbList` JSON-LD; `/sitemaps/articles.xml`.
 
 ## Code map
 
-- Site: `src/lib/articles.ts`, `src/lib/article-images.ts`, `src/app/img/a/[file]/route.ts`, `src/lib/markdown.ts` (marked, bỏ HTML thô, link ngoài `nofollow`), `src/app/api/v1/writer/**` (token agent), `src/app/api/v1/admin/{articles,writer-topics}/**`, `src/app/[locale]/bai-viet/**`, `src/components/admin/articles/*`, `migrations/0010_articles.sql`, `migrations/0011_article_images.sql`, class `.article-body` trong `src/app/globals.css`.
+- Site: `src/lib/articles.ts` (`autoPublishArticle`), `src/components/admin/articles/article-editor.tsx`, `src/components/article-admin-link.tsx`, `src/lib/article-images.ts`, `src/app/img/a/[file]/route.ts`, `src/lib/markdown.ts` (marked, bỏ HTML thô, link ngoài `nofollow`), `src/app/api/v1/writer/**` (token agent), `src/app/api/v1/admin/{articles,writer-topics}/**`, `src/app/[locale]/bai-viet/**`, `src/components/admin/articles/*`, `migrations/0010_articles.sql`, `migrations/0011_article_images.sql`, class `.article-body` trong `src/app/globals.css`.
 - Local: `scripts/writer/writer.mjs` (lệnh `spamcheck-writer`), `scripts/writer/systemd/*`, `make writer-install`, `make writer-status`.
-- Skill: `~/dotfile/agents/skills/spamcheck-writer/SKILL.md` (BƯỚC 1–4 + mục "Bài học từ admin").
+- Skill: `~/dotfile/agents/skills/spamcheck-writer/SKILL.md` (BƯỚC 1–5 + mục "Bài học từ admin").
 
 ## Luồng xử lý
 
@@ -35,6 +38,7 @@ sequenceDiagram
   A->>G: bấm chọn
   G->>L: getUpdates callback
   L->>C: resume, viết bài
+  T->>C: 10:00 chưa chọn: chủ đề admin gợi ý hoặc agent tự chọn, viết bài
   C->>S: POST writer/articles (review)
   A->>S: comment, Gửi agent
   S->>S: agent_jobs pending
@@ -42,10 +46,14 @@ sequenceDiagram
   L->>C: resume, sửa theo comment
   C->>S: PUT writer/articles/id (bản mới, job done)
   A->>S: Duyệt đăng → /bai-viet/slug
+  T->>C: 15:00 admin chưa đụng tới: agent soát lỗi (session mới), nộp bản sửa
+  C->>S: POST writer/articles/id/publish (published_by NULL)
   T->>C: 22:30 improve, sửa SKILL.md, commit dotfile
 ```
 
 - Trạng thái bài: `review` → (Gửi agent) `revising` → (agent nộp bản mới) `review` → `published` / `rejected`. Bài đã đăng vẫn sửa/gửi agent được, giữ `published`.
+- Tự đăng chỉ khi bài `review`, chưa có comment nào (kể cả đã xử lý), chưa có bản admin, không có job đang chạy; kiểm lại ở site lúc đăng (admin comment trong lúc agent soát → 409 `admin_reviewed`, không đăng).
+- Job 22:30 bỏ bài tự đăng khỏi `decisions` (không phải quyết định của admin).
 - Mỗi lần agent nộp hoặc admin lưu tạo 1 dòng `article_revisions`; comment gắn số bản lúc viết. Gửi agent: comment `open` → `sent`; agent nộp → `resolved`; job lỗi → bài về `review`, comment về `open`.
 - Push không tới được (tunnel/máy tắt) thì job vẫn `pending`; server local lấy job `pending` khi khởi động và mỗi 10 phút.
 - Agent không nộp được (claude thoát mà job chưa `done`) → job `failed` kèm 500 ký tự cuối log, nhắn Telegram.
@@ -65,8 +73,8 @@ sequenceDiagram
        service: http://127.0.0.1:7691
    ```
    rồi `cloudflared tunnel route dns dell writer-agent.mihb.site` và `sudo systemctl restart cloudflared`.
-4. `make writer-install` (symlink `~/.local/bin/spamcheck-writer`, systemd user: server + timer 6:00 / 10:00 / 22:30), kiểm `make writer-status`.
-5. Chạy tay: `spamcheck-writer image --url … --source … --license CC0 --license-url … --author … --alt …`, `spamcheck-writer daily`, `spamcheck-writer pick 2`, `spamcheck-writer improve`. Log: `~/.local/share/spamcheck-writer/logs/<ngày>.log`.
+4. `make writer-install` (symlink `~/.local/bin/spamcheck-writer`, systemd user: server + timer 6:00 / 10:00 / 15:00 / 22:30), kiểm `make writer-status`.
+5. Chạy tay: `spamcheck-writer image --url … --source … --license CC0 --license-url … --author … --alt …`, `spamcheck-writer daily`, `spamcheck-writer pick 2`, `spamcheck-writer suggest <ngày> "<chủ đề>"`, `spamcheck-writer autopick`, `spamcheck-writer autopublish`, `spamcheck-writer improve`. Log: `~/.local/share/spamcheck-writer/logs/<ngày>.log`.
 
 ## Quy tắc & lưu ý
 
@@ -77,6 +85,7 @@ sequenceDiagram
 
 ## Còn để lại
 
-- Chưa chọn chủ đề được trong `/admin` (chỉ Telegram hoặc `spamcheck-writer pick`).
+- Chưa chọn chủ đề được trong `/admin` (chỉ Telegram hoặc `spamcheck-writer pick`); chủ đề thêm trong `/admin` sau 6h được viết lúc 10h.
+- Tự đăng chỉ bản vi, chưa tự tạo bản en.
 - Chưa purge cache edge khi duyệt bài (trang cache `s-maxage=300`).
 - Giấy phép ảnh do agent khai (kèm link), site không tự xác minh; ảnh chưa được nén/đổi cỡ (agent chọn bản ~1200px).

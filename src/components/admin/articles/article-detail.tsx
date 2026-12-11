@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, CheckIcon, ExternalLinkIcon, LanguagesIcon, Loader2Icon, PencilIcon, SendIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, BotIcon, CheckIcon, ExternalLinkIcon, LanguagesIcon, Loader2Icon, PencilIcon, SendIcon, XIcon } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
@@ -13,13 +13,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/client/api";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { ListState, TextField, useAdminData, useAdminError } from "../shared";
+import { ListState, useAdminData, useAdminError } from "../shared";
+import { ArticleEditor, type Draft } from "./article-editor";
 import { ArticleStatusBadge, LocaleBadge } from "./article-status";
 import { CommentsColumn } from "./comments-column";
 import { MarkdownView } from "./markdown-view";
@@ -51,9 +51,17 @@ function useMutate(reload: () => void) {
   return { busy, error, run, setError };
 }
 
-type Draft = { title: string; description: string; content_md: string };
-
-export function ArticleDetailView({ id, onBack, onOpen }: { id: number; onBack: () => void; onOpen: (id: number) => void }) {
+export function ArticleDetailView({
+  id,
+  autoEdit,
+  onBack,
+  onOpen,
+}: {
+  id: number;
+  autoEdit: boolean;
+  onBack: () => void;
+  onOpen: (id: number) => void;
+}) {
   const t = useTranslations("Admin.articles");
   const tAdmin = useTranslations("Admin");
   const locale = useLocale();
@@ -115,6 +123,11 @@ export function ArticleDetailView({ id, onBack, onOpen }: { id: number; onBack: 
     setViewRev(null);
     setDraft({ title: article.title, description: article.description, content_md: article.content_md });
   };
+  const [autoOpened, setAutoOpened] = useState(false);
+  if (autoEdit && article && !autoOpened) {
+    setAutoOpened(true);
+    setDraft({ title: article.title, description: article.description, content_md: article.content_md });
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -133,6 +146,12 @@ export function ArticleDetailView({ id, onBack, onOpen }: { id: number; onBack: 
               <LocaleBadge locale={article.locale} />
               <h2 className="min-w-0 text-lg font-semibold break-words">{article.title}</h2>
               <ArticleStatusBadge status={article.status} />
+              {article.status === "published" && article.published_at && !article.published_by && (
+                <Badge variant="outline" className="gap-1 whitespace-nowrap">
+                  <BotIcon />
+                  {t("autoPublished")}
+                </Badge>
+              )}
               <span className="text-xs text-muted-foreground">{t("revisionShort", { n: article.revision })}</span>
               {article.status === "published" && (
                 <a href={publicPath} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm underline-offset-4 hover:underline">
@@ -181,44 +200,22 @@ export function ArticleDetailView({ id, onBack, onOpen }: { id: number; onBack: 
             {notice && !act.error && <p className="text-sm text-success">{notice}</p>}
           </div>
 
+          {draft && (
+            <ArticleEditor
+              draft={draft}
+              original={{ title: article.title, description: article.description, content_md: article.content_md }}
+              coverId={article.cover_image_id}
+              published={article.status === "published"}
+              busy={act.busy}
+              onChange={setDraft}
+              onSave={save}
+              onCancel={() => setDraft(null)}
+            />
+          )}
+
           <div className="grid items-start gap-6 lg:grid-cols-3">
             <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-              {draft ? (
-                <div className="flex flex-col gap-3">
-                  <TextField id="article-title" label={t("fieldTitle")} value={draft.title} maxLength={120} onChange={(v) => setDraft({ ...draft, title: v })} />
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="article-description">{t("fieldDescription")}</Label>
-                    <Textarea id="article-description" value={draft.description} maxLength={300} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
-                  </div>
-                  <div className="grid gap-4 xl:grid-cols-2">
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="article-content">{t("fieldContent")}</Label>
-                      <Textarea
-                        id="article-content"
-                        value={draft.content_md}
-                        maxLength={60000}
-                        onChange={(e) => setDraft({ ...draft, content_md: e.target.value })}
-                        className="min-h-96 font-mono"
-                      />
-                    </div>
-                    <div className="flex min-w-0 flex-col gap-1.5">
-                      <span className="text-sm font-medium">{t("preview")}</span>
-                      <div className="rounded-xl border p-3">
-                        <MarkdownView md={draft.content_md} />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button size="sm" disabled={act.busy} onClick={save}>
-                      {act.busy && <Loader2Icon className="animate-spin" />}
-                      {t("save")}
-                    </Button>
-                    <Button variant="outline" size="sm" disabled={act.busy} onClick={() => setDraft(null)}>
-                      {t("cancelEdit")}
-                    </Button>
-                  </div>
-                </div>
-              ) : (
+              {!draft &&
                 shown && (
                   <div className="flex flex-col gap-4">
                     {revision && (
@@ -270,8 +267,7 @@ export function ArticleDetailView({ id, onBack, onOpen }: { id: number; onBack: 
                       </div>
                     )}
                   </div>
-                )
-              )}
+                )}
 
               <div className="flex flex-col gap-2">
                 <h3 className="text-sm font-medium">{t("history")}</h3>

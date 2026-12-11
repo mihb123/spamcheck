@@ -18,7 +18,13 @@ export type ArticleItem = {
   open_comments: number;
 };
 
-export type ArticleFull = ArticleItem & { content_md: string; description: string; sources: { title: string; url: string }[]; cover_image_id: number | null };
+export type ArticleFull = ArticleItem & {
+  content_md: string;
+  description: string;
+  sources: { title: string; url: string }[];
+  cover_image_id: number | null;
+  published_by: number | null;
+};
 export type Revision = {
   revision: number;
   title: string;
