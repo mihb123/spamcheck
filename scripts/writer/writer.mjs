@@ -177,7 +177,7 @@ const cmds = {
       note: meta.note,
       locale: meta.locale === "en" ? "en" : "vi",
       session_day: meta.session_day || env.WRITER_DAY || state().day,
-      ...(meta.slug ? { slug: meta.slug } : {}),
+      ...(meta.category ? { category: meta.category } : {}),
       ...(meta.cover_image_id ? { cover_image_id: Number(meta.cover_image_id) } : {}),
       ...(meta.parent_id ? { parent_id: Number(meta.parent_id) } : {}),
       ...(jobId ? { job_id: jobId } : {}),
@@ -185,7 +185,7 @@ const cmds = {
     const article = meta.article_id
       ? await api("PUT", `/articles/${Number(meta.article_id)}`, payload)
       : await api("POST", "/articles", payload);
-    console.log(JSON.stringify({ id: article.id, slug: article.slug, revision: article.revision, status: article.status, admin: adminLink(article.id) }));
+    console.log(JSON.stringify({ id: article.id, slug: article.slug, category: article.category_slug, revision: article.revision, status: article.status, admin: adminLink(article.id) }));
   },
 
   async image(...args) {

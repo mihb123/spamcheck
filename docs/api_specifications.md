@@ -139,13 +139,15 @@ Bài viết (admin):
 
 | Method | Path | Query / body | Ghi chú |
 |---|---|---|---|
-| GET | `/api/v1/admin/articles` | `status` `active` (mặc định: review + revising) · `review` · `revising` · `published` · `rejected` · `all`, `q` (tiêu đề/chủ đề) | kèm `open_comments` |
-| GET / PATCH | `/api/v1/admin/articles/{id}` | PATCH: `title` (10–120), `description` (≤ 300), `content_md` (200–60000) | GET: `{ article, revisions, comments, jobs, related }`; PATCH tạo bản mới `author = admin` |
+| GET | `/api/v1/admin/articles` | `status` `active` (mặc định: review + revising) · `review` · `revising` · `published` · `rejected` · `all`, `category` (id nhóm), `q` (tiêu đề/chủ đề/slug) | kèm `open_comments` |
+| GET / PATCH | `/api/v1/admin/articles/{id}` | PATCH: `title` (10–120), `description` (≤ 300), `content_md` (200–60000), `category_id` (bắt buộc nếu bài chưa có nhóm) | GET: `{ article, revisions, comments, jobs, related }`; PATCH tạo bản mới `author = admin` (chỉ đổi nhóm thì không tạo bản), đổi `title` thì `slug` đổi theo. 400 `invalid_category` |
 | POST | `/api/v1/admin/articles/{id}/comments` | `body` (2–4000), `quote` (≤ 2000, tuỳ chọn) | |
 | DELETE | `/api/v1/admin/articles/{id}/comments/{cid}` | — | chỉ comment `open` |
 | POST | `/api/v1/admin/articles/{id}/send` | — | job `revise` gồm mọi comment `open`, đẩy tới `WRITER_AGENT_URL/jobs`; `{ job, delivered }`; 409 `no_comments`, `job_pending` |
 | POST | `/api/v1/admin/articles/{id}/translate` | — | job `translate` (chỉ bài vi chưa có bản en); 409 `duplicate`, `job_pending` |
 | POST | `/api/v1/admin/articles/{id}/status` | `status` `published` · `rejected` | 409 `job_pending` khi đang `revising` |
+| GET / POST | `/api/v1/admin/article-categories` | POST: `name_vi`, `name_en` (2–40) | GET: `{ items }` kèm `article_count`; 409 `duplicate_category` |
+| PATCH / DELETE | `/api/v1/admin/article-categories/{id}` | PATCH như POST | DELETE: 409 `category_not_empty` |
 | GET / POST | `/api/v1/admin/writer-topics` | POST: `title` (5–200), `note` | GET: `{ topics, sessions }` (7 phiên gần nhất) |
 | DELETE | `/api/v1/admin/writer-topics/{id}` | — | |
 
@@ -155,10 +157,10 @@ Header `Authorization: Bearer <WRITER_TOKEN>` (secret Worker); sai/thiếu → 4
 
 | Method | Path | Body | Ghi chú |
 |---|---|---|---|
-| GET | `/api/v1/writer/context` | — | `queued_topics`, 30 `recent_articles`, `stats_7d` (loại cuộc gọi, số bị báo nhiều, tổng) |
+| GET | `/api/v1/writer/context` | — | `queued_topics`, `article_categories`, 30 `recent_articles`, `stats_7d` (loại cuộc gọi, số bị báo nhiều, tổng) |
 | GET / PUT | `/api/v1/writer/sessions/{day}` | `session_id` (UUID), `topics`, `chosen`, `status`, `used_topic_ids` | upsert |
-| POST | `/api/v1/writer/articles` | `title`, `description`, `content_md`, `sources`, `topic`, `cover_image_id?`, `slug?`, `session_day?`, `locale?`, `parent_id?`, `note?` | 201, `status = review`; bản en (`parent_id`) đã có thì thành cập nhật |
-| GET / PUT | `/api/v1/writer/articles/{id}` | PUT như POST + `job_id` | PUT: bản mới, `review` (giữ `published`), comment `sent` → `resolved`, job → `done` |
+| POST | `/api/v1/writer/articles` | `title`, `description`, `content_md`, `sources`, `topic`, `category` (slug có sẵn, hoặc `Tên \| English name` để tạo nhóm), `cover_image_id?`, `session_day?`, `locale?`, `parent_id?`, `note?` | 201, `status = review`; bản en (`parent_id`) đã có thì thành cập nhật |
+| GET / PUT | `/api/v1/writer/articles/{id}` | PUT như POST + `job_id`; `category` bỏ trống = giữ nhóm cũ | PUT: bản mới, đổi `title` thì `slug` đổi theo, `review` (giữ `published`), comment `sent` → `resolved`, job → `done` |
 | POST | `/api/v1/writer/articles/{id}/publish` | — | agent tự đăng: chỉ khi `review`, chưa có comment/bản admin/job chạy; `published_by = NULL`. 409 `invalid_status` · `admin_reviewed` · `job_pending` |
 | POST | `/api/v1/writer/images` | `data_base64`, `alt` (≥ 5), `source_url`, `image_url`, `license_url`, `license` (CC0 · Public domain · CC BY · CC BY-SA · CC BY-ND · Pexels · Unsplash · Pixabay · Freepik · StockSnap · Burst · Kaboompics), `author` | 201 `{ id, path, markdown }`; ≤ 1,5 MB, JPEG/PNG/WebP (kiểm magic bytes) |
 | GET | `/api/v1/writer/jobs` | `status` `pending` (mặc định) · `running` | tối đa 50 |

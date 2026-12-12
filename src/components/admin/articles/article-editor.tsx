@@ -8,11 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { articleSlug } from "@/lib/categories";
 import { cn } from "@/lib/utils";
 import { TextField } from "../shared";
+import { CategoryPicker } from "./categories";
 import { MarkdownView } from "./markdown-view";
 
-export type Draft = { title: string; description: string; content_md: string };
+export type Draft = { title: string; description: string; content_md: string; category_id: number | null };
 
 function Counter({ n, min, max }: { n: number; min: number; max: number }) {
   return <span className={cn("text-xs tabular-nums", n < min || n > max ? "text-warning" : "text-muted-foreground")}>{`${n} / ${min}–${max}`}</span>;
@@ -21,6 +23,7 @@ function Counter({ n, min, max }: { n: number; min: number; max: number }) {
 export function ArticleEditor({
   draft,
   original,
+  slug,
   coverId,
   published,
   busy,
@@ -30,6 +33,7 @@ export function ArticleEditor({
 }: {
   draft: Draft;
   original: Draft;
+  slug: string;
   coverId: number | null;
   published: boolean;
   busy: boolean;
@@ -39,7 +43,13 @@ export function ArticleEditor({
 }) {
   const t = useTranslations("Admin.articles");
   const [mode, setMode] = useState<"edit" | "preview">("edit");
-  const dirty = draft.title !== original.title || draft.description !== original.description || draft.content_md !== original.content_md;
+  const dirty =
+    draft.title !== original.title ||
+    draft.description !== original.description ||
+    draft.content_md !== original.content_md ||
+    draft.category_id !== original.category_id;
+  const canSave = dirty && !busy && draft.category_id !== null;
+  const nextSlug = draft.title === original.title ? slug : articleSlug(draft.title);
 
   useEffect(() => {
     if (!dirty) return;
@@ -51,7 +61,7 @@ export function ArticleEditor({
   const onKeyDown = (e: React.KeyboardEvent) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
       e.preventDefault();
-      if (dirty && !busy) onSave();
+      if (canSave) onSave();
     }
   };
 
@@ -69,7 +79,12 @@ export function ArticleEditor({
           <div className="flex flex-col gap-1">
             <TextField id="article-title" label={t("fieldTitle")} value={draft.title} maxLength={120} onChange={(v) => onChange({ ...draft, title: v })} />
             <Counter n={[...draft.title].length} min={45} max={65} />
+            <p className="text-xs break-all text-muted-foreground">
+              {t("slug")}: <span className={cn("font-mono", nextSlug !== slug && "text-foreground")}>{nextSlug}</span>
+            </p>
+            {nextSlug !== slug && <p className="text-xs text-muted-foreground">{published ? t("slugChangedPublished") : t("slugChanged")}</p>}
           </div>
+          <CategoryPicker value={draft.category_id} onChange={(id) => onChange({ ...draft, category_id: id })} />
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="article-description">{t("fieldDescription")}</Label>
             <Textarea id="article-description" value={draft.description} maxLength={300} onChange={(e) => onChange({ ...draft, description: e.target.value })} />
@@ -100,14 +115,14 @@ export function ArticleEditor({
         </div>
       </div>
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t bg-background py-3">
-        <Button size="sm" disabled={busy || !dirty} onClick={onSave}>
+        <Button size="sm" disabled={!canSave} onClick={onSave}>
           {busy && <Loader2Icon className="animate-spin" />}
           {published ? t("savePublished") : t("save")}
         </Button>
         <Button variant="outline" size="sm" disabled={busy} onClick={onCancel}>
           {t("cancelEdit")}
         </Button>
-        <span className="text-xs text-muted-foreground">{dirty ? t("unsaved") : t("noChanges")}</span>
+        <span className="text-xs text-muted-foreground">{draft.category_id === null ? t("categories.required") : dirty ? t("unsaved") : t("noChanges")}</span>
       </div>
     </div>
   );

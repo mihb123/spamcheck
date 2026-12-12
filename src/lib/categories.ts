@@ -92,3 +92,7 @@ export function slugify(text: string, max = 40): string {
     .slice(0, max)
     .replace(/-+$/, "");
 }
+
+export function articleSlug(title: string): string {
+  return slugify(title, 80) || "bai-viet";
+}

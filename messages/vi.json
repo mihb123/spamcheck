@@ -497,7 +497,10 @@
       "invalid_title": "Tiêu đề cần 10–120 ký tự.",
       "invalid_description": "Mô tả tối đa 300 ký tự.",
       "invalid_content": "Nội dung cần 200–60000 ký tự.",
-      "invalid_body": "Nội dung comment không hợp lệ."
+      "invalid_body": "Nội dung comment không hợp lệ.",
+      "invalid_category": "Bài viết cần có nhóm, hãy chọn một nhóm.",
+      "duplicate_category": "Nhóm này đã có.",
+      "category_not_empty": "Nhóm còn bài viết, hãy chuyển bài sang nhóm khác trước."
     },
     "callTypes": {
       "hint": "Loại cuộc gọi được gom theo nhóm trên form bình luận. Mức nguy hiểm 0–1 dùng để tính điểm (0 = an toàn, không tính là báo cáo); đổi mức chỉ áp dụng cho số khi có bình luận hoặc vote mới. Loại cuộc gọi không xoá được để giữ lịch sử bình luận; tắt \"Đang dùng\" để ẩn khỏi form.",
@@ -718,9 +721,10 @@
     "articles": {
       "tabs": {
         "list": "Bài viết",
+        "categories": "Nhóm",
         "topics": "Chủ đề"
       },
-      "searchPlaceholder": "Tìm theo tiêu đề, chủ đề",
+      "searchPlaceholder": "Tìm theo tiêu đề, chủ đề, slug",
       "filters": {
         "active": "Cần xử lý",
         "review": "Chờ duyệt",
@@ -819,7 +823,26 @@
       "savePublished": "Lưu và cập nhật bài",
       "unsaved": "Chưa lưu · Ctrl+S để lưu",
       "noChanges": "Chưa có thay đổi",
-      "editPublishedHint": "Bài đang công khai: lưu là cập nhật trang ngay (trình duyệt/CDN có thể giữ bản cũ tối đa 5 phút)."
+      "editPublishedHint": "Bài đang công khai: lưu là cập nhật trang ngay (trình duyệt/CDN có thể giữ bản cũ tối đa 5 phút).",
+      "slug": "Slug",
+      "slugChanged": "Slug tự đổi theo tiêu đề khi lưu.",
+      "slugChangedPublished": "Slug tự đổi theo tiêu đề khi lưu; link cũ tự chuyển hướng sang link mới.",
+      "categories": {
+        "field": "Nhóm bài viết",
+        "all": "Tất cả nhóm",
+        "none": "Chưa phân nhóm",
+        "required": "Chọn nhóm bài viết để lưu",
+        "add": "Thêm nhóm",
+        "edit": "Sửa nhóm",
+        "delete": "Xoá nhóm",
+        "save": "Lưu",
+        "nameVi": "Tên tiếng Việt",
+        "nameEn": "Tên tiếng Anh",
+        "slug": "Slug",
+        "articles": "Số bài",
+        "count": "{count} bài",
+        "hint": "Mỗi bài thuộc một nhóm; agent chọn nhóm có sẵn hoặc tự tạo nhóm mới. Chỉ xoá được nhóm chưa có bài."
+      }
     }
   },
   "Articles": {

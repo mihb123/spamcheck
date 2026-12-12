@@ -8,5 +8,5 @@ export const dynamic = "force-dynamic";
 export const GET = route(async (req) => {
   await authenticateAdmin(req);
   const sp = new URL(req.url).searchParams;
-  return ok(await listArticles({ ...pageParams(sp), filter: pick(sp.get("status"), ARTICLE_FILTERS, "active") }));
+  return ok(await listArticles({ ...pageParams(sp), filter: pick(sp.get("status"), ARTICLE_FILTERS, "active"), category: Number(sp.get("category")) || 0 }));
 });

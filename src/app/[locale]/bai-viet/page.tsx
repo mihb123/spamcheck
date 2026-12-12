@@ -53,9 +53,10 @@ export default async function ArticlesPage({ params, searchParams }: Props) {
                 {a.title}
               </Link>
               {a.description && <p className="text-sm text-muted-foreground">{a.description}</p>}
-              <time dateTime={new Date(a.published_at * 1000).toISOString()} className="text-xs text-muted-foreground">
-                {formatDate(a.published_at, locale)}
-              </time>
+              <p className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                {a.category_vi && <span className="font-medium text-foreground">{locale === "en" ? a.category_en : a.category_vi}</span>}
+                <time dateTime={new Date(a.published_at * 1000).toISOString()}>{formatDate(a.published_at, locale)}</time>
+              </p>
             </li>
           ))}
         </ul>

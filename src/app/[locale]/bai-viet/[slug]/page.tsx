@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
 import { ArticleAdminLink } from "@/components/article-admin-link";
 import { JsonLd } from "@/components/json-ld";
-import { Link } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { imageCredit, imageIds, imagePath, imagesMeta } from "@/lib/article-images";
-import { getPublished } from "@/lib/articles";
+import { getPublished, movedSlug } from "@/lib/articles";
 import { formatDate, isoDate } from "@/lib/format";
 import { readingMinutes, renderMarkdown } from "@/lib/markdown";
 import { localeUrl, siteUrl } from "@/lib/site";
@@ -54,9 +54,14 @@ export default async function ArticlePage({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const data = await load(locale, slug);
-  if (!data) notFound();
+  if (!data) {
+    const moved = await movedSlug(locale, decodeURIComponent(slug).slice(0, 120));
+    if (moved) permanentRedirect(getPathname({ href: `/bai-viet/${moved}`, locale }));
+    notFound();
+  }
   const { article, alternate, images, cover } = data;
   const t = await getTranslations("Articles");
+  const category = locale === "en" ? article.category_en : article.category_vi;
   const credits = new Map([...images].map(([id, m]) => [id, imageCredit(m)]));
   const url = localeUrl(`/bai-viet/${article.slug}`, locale);
   const html = renderMarkdown(article.content_md, siteUrl("/"), credits);
@@ -74,6 +79,7 @@ export default async function ArticlePage({ params }: Props) {
               headline: article.title,
               description: article.description,
               inLanguage: locale,
+              ...(category ? { articleSection: category } : {}),
               mainEntityOfPage: url,
               datePublished: article.published_at ? isoDate(article.published_at) : undefined,
               dateModified: isoDate(article.updated_at),
@@ -106,6 +112,7 @@ export default async function ArticlePage({ params }: Props) {
         <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{article.title}</h1>
         {article.description && <p className="text-lg text-muted-foreground">{article.description}</p>}
         <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          {category && <span className="font-medium text-foreground">{category}</span>}
           <span>{t("author")}</span>
           {article.published_at && (
             <time dateTime={isoDate(article.published_at)}>{t("published", { date: formatDate(article.published_at, locale) })}</time>

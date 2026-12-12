@@ -31,7 +31,7 @@ Mọi trang có bản tiếng Anh ở `/en/...`. File trang nằm trong `src/app
 | `/tai-khoan/mat-khau` | `tai-khoan/mat-khau/page.tsx` | `AuthCard`, `ChangePasswordForm` | [auth.md](../feature/auth.md) |
 | `/tai-khoan/api` | `tai-khoan/api/page.tsx` | `ApiKeysManager` | [api-keys.md](../feature/api-keys.md) |
 | `/admin?tab=&status=&q=&page=` | `admin/page.tsx` | `AdminConsole` → `CommentsPanel`, `TakedownsPanel`, `PhonesPanel`, `CallTypesPanel` | [moderation.md](../feature/moderation.md) |
-| `/admin?tab=articles&id=&edit=1&view=&status=&q=` | `admin/page.tsx` | `ArticlesPanel` → `ArticleList`, `ArticleDetailView` (+ `ArticleEditor`, `CommentsColumn`), `TopicsPanel` | [writer-agent.md](../feature/writer-agent.md) |
+| `/admin?tab=articles&id=&edit=1&view=&status=&category=&q=` | `admin/page.tsx` | `ArticlesPanel` → `ArticleList`, `ArticleDetailView` (+ `ArticleEditor`, `CategoryPicker`, `CommentsColumn`), `CategoriesPanel`, `TopicsPanel` | [writer-agent.md](../feature/writer-agent.md) |
 | `/bai-viet?page=`, `/bai-viet/<slug>` (+ `/en`) | `bai-viet/page.tsx`, `bai-viet/[slug]/page.tsx` | markdown render server, `.article-body`, `ArticleAdminLink` (admin: Sửa bài) | [writer-agent.md](../feature/writer-agent.md) |
 | `/admin?tab=seo&view=&from=&to=&metric=&day=&dim=` | `admin/page.tsx` | `SeoPanel` → `SeoOverview` (+ `SeoChart` nạp lười, recharts), `SeoAudit`, `SeoCrawls`, `SeoGsc` | [seo.md](../feature/seo.md#quản-lý-seo-trong-admin) |
 
