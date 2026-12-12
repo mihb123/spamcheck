@@ -3,9 +3,11 @@
 import { Loader2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { localName } from "@/lib/categories";
 import { formatDateTime } from "@/lib/format";
 import { AdminPagination, FilterSelect, ListState, SearchBox, useAdminList, type PanelProps } from "../shared";
-import { ArticleStatusBadge, LocaleBadge } from "./article-status";
+import { ArticleStatusBadge, CategoryBadge, LocaleBadge } from "./article-status";
+import { useArticleCategories } from "./categories";
 import type { ArticleFilter, ArticleItem } from "./types";
 
 const FILTERS: ArticleFilter[] = ["active", "review", "revising", "published", "rejected", "all"];
@@ -16,10 +18,12 @@ export function ArticleList({ params, update }: PanelProps) {
   const filter = FILTERS.find((f) => f === params.status) ?? "active";
   const list = useAdminList<ArticleItem>("/api/v1/admin/articles", {
     status: filter,
+    category: params.category,
     q: params.q,
     page: params.page,
     per_page: params.per_page,
   });
+  const categories = useArticleCategories();
   const items = list.data?.items ?? [];
   const open = (id: number) => update({ id: String(id) }, true);
 
@@ -31,6 +35,12 @@ export function ArticleList({ params, update }: PanelProps) {
           value={filter}
           options={FILTERS.map((f) => ({ value: f, label: t(`filters.${f}`) }))}
           onChange={(v) => update({ status: v === "active" ? undefined : v })}
+        />
+        <FilterSelect
+          label={t("categories.field")}
+          value={params.category ?? "all"}
+          options={[{ value: "all", label: t("categories.all") }, ...categories.items.map((c) => ({ value: String(c.id), label: localName(c, locale) }))]}
+          onChange={(v) => update({ category: v === "all" ? undefined : v })}
         />
         <SearchBox value={params.q ?? ""} placeholder={t("searchPlaceholder")} onSearch={(q) => update({ q: q || undefined })} />
         {list.loading && list.data && <Loader2Icon className="size-4 animate-spin text-muted-foreground" />}
@@ -44,6 +54,7 @@ export function ArticleList({ params, update }: PanelProps) {
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("colTitle")}</TableHead>
+                  <TableHead className="w-52">{t("categories.field")}</TableHead>
                   <TableHead className="w-32">{t("colStatus")}</TableHead>
                   <TableHead className="w-16 text-right">{t("colRevision")}</TableHead>
                   <TableHead className="w-32 text-right">{t("colOpen")}</TableHead>
@@ -60,6 +71,12 @@ export function ArticleList({ params, update }: PanelProps) {
                           {a.title}
                         </button>
                       </div>
+                      <span className="block truncate font-mono text-xs text-muted-foreground" title={a.slug}>
+                        {a.slug}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <CategoryBadge article={a} />
                     </TableCell>
                     <TableCell>
                       <ArticleStatusBadge status={a.status} />
@@ -81,7 +98,9 @@ export function ArticleList({ params, update }: PanelProps) {
                     <LocaleBadge locale={a.locale} />
                     <span className="font-medium">{a.title}</span>
                   </span>
+                  <span className="font-mono text-xs break-all text-muted-foreground">{a.slug}</span>
                   <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <CategoryBadge article={a} />
                     <ArticleStatusBadge status={a.status} />
                     <span>{t("revisionShort", { n: a.revision })}</span>
                     {a.open_comments > 0 && <span>{t("openComments", { count: a.open_comments })}</span>}

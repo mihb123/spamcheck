@@ -106,3 +106,4 @@ Ghi chú P1 (dùng lại ở P2/P3):
 - 11/12: tab SEO trong `/admin` — snapshot hằng ngày (cron 23:50, `worker/index.ts`), baseline tự chọn, bot crawl, kiểm tra on-page, PageSpeed, Search Console (`0009_seo.sql`)
 - 11/12: agent viết bài SEO — `/bai-viet`, tab admin "Bài viết", CLI/timer local `spamcheck-writer`, Telegram, tunnel ([PLAN-WRITER-AGENT.md](PLAN-WRITER-AGENT.md))
 - 12/12: agent viết bài tự vận hành — 10h tự chọn chủ đề (ưu tiên chủ đề admin gợi ý qua `/admin` hoặc Telegram), 15h agent soát lỗi rồi tự đăng nếu admin chưa duyệt/comment, trình soạn bài admin có xem trước + link "Sửa bài" trên trang công khai
+- 12/12: bài viết có nhóm (`article_categories`, `0012_article_categories.sql`), slug tự đổi theo tiêu đề kèm chuyển hướng slug cũ, admin hiện slug, con trỏ pointer cho mọi nút

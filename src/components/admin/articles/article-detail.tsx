@@ -20,12 +20,14 @@ import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ListState, useAdminData, useAdminError } from "../shared";
 import { ArticleEditor, type Draft } from "./article-editor";
-import { ArticleStatusBadge, LocaleBadge } from "./article-status";
+import { ArticleStatusBadge, CategoryBadge, LocaleBadge } from "./article-status";
 import { CommentsColumn } from "./comments-column";
 import { MarkdownView } from "./markdown-view";
-import type { ArticleDetail } from "./types";
+import type { ArticleDetail, ArticleFull } from "./types";
 
 const MAX_QUOTE = 2000;
+
+const toDraft = (a: ArticleFull): Draft => ({ title: a.title, description: a.description, content_md: a.content_md, category_id: a.category_id });
 
 function useMutate(reload: () => void) {
   const errorMessage = useAdminError();
@@ -121,12 +123,12 @@ export function ArticleDetailView({
   const startEdit = () => {
     if (!article) return;
     setViewRev(null);
-    setDraft({ title: article.title, description: article.description, content_md: article.content_md });
+    setDraft(toDraft(article));
   };
   const [autoOpened, setAutoOpened] = useState(false);
   if (autoEdit && article && !autoOpened) {
     setAutoOpened(true);
-    setDraft({ title: article.title, description: article.description, content_md: article.content_md });
+    setDraft(toDraft(article));
   }
 
   return (
@@ -159,6 +161,12 @@ export function ArticleDetailView({
                   {t("viewPublic")}
                 </a>
               )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              <CategoryBadge article={article} />
+              <span className="min-w-0 break-all">
+                {t("slug")}: <span className="font-mono text-foreground select-all">{article.slug}</span>
+              </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" disabled={act.busy || openCount === 0 || busyJob} onClick={send}>
@@ -203,7 +211,8 @@ export function ArticleDetailView({
           {draft && (
             <ArticleEditor
               draft={draft}
-              original={{ title: article.title, description: article.description, content_md: article.content_md }}
+              original={toDraft(article)}
+              slug={article.slug}
               coverId={article.cover_image_id}
               published={article.status === "published"}
               busy={act.busy}

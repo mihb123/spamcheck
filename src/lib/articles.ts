@@ -1,8 +1,10 @@
 import { env } from "cloudflare:workers";
+import { categoryInput, listCategories } from "@/lib/article-categories";
 import { imagesMeta, linkImages } from "@/lib/article-images";
 import { safeEqual, sha256Hex } from "@/lib/auth/crypto";
-import { slugify } from "@/lib/categories";
+import { articleSlug } from "@/lib/categories";
 import { db } from "@/lib/db";
+import { purgeEdgeCache } from "@/lib/edge-cache";
 import { ApiError, invalid } from "@/lib/http";
 import { phoneFromE164 } from "@/lib/phone";
 
@@ -28,6 +30,10 @@ export type ArticleRow = {
   session_day: string | null;
   published_at: number | null;
   cover_image_id: number | null;
+  category_id: number | null;
+  category_slug: string | null;
+  category_vi: string | null;
+  category_en: string | null;
   created_at: number;
   updated_at: number;
 };
@@ -36,6 +42,8 @@ export type Article = Omit<ArticleRow, "sources"> & { sources: Source[] };
 
 type Bind = string | number | null;
 
+const WITH_CATEGORY = `SELECT a.*, c.slug AS category_slug, c.name_vi AS category_vi, c.name_en AS category_en
+  FROM articles a LEFT JOIN article_categories c ON c.id = a.category_id`;
 const LIMITS = { title: [10, 120], description: [0, 300], content: [200, 60000] } as const;
 
 function toArticle(r: ArticleRow): Article {
@@ -93,18 +101,45 @@ export async function authenticateWriter(req: Request): Promise<void> {
   }
 }
 
-async function uniqueSlug(base: string, locale: ArticleLocale): Promise<string> {
-  const root = slugify(base, 80) || "bai-viet";
+async function uniqueSlug(title: string, locale: ArticleLocale, selfId = 0): Promise<string> {
+  const root = articleSlug(title);
   for (let i = 1; i < 50; i++) {
     const slug = i === 1 ? root : `${root}-${i}`;
-    const hit = await db().prepare("SELECT 1 FROM articles WHERE locale = ? AND slug = ?").bind(locale, slug).first();
+    const hit = await db()
+      .prepare(
+        `SELECT 1 FROM articles WHERE locale = ?1 AND slug = ?2 AND id <> ?3
+         UNION ALL SELECT 1 FROM article_slug_redirects WHERE locale = ?1 AND slug = ?2 AND article_id <> ?3 LIMIT 1`,
+      )
+      .bind(locale, slug, selfId)
+      .first();
     if (!hit) return slug;
   }
   throw new ApiError(409, "duplicate", "Slug already used");
 }
 
+function slugStatements(row: ArticleRow, slug: string) {
+  if (slug === row.slug) return [];
+  const stmts = [db().prepare("DELETE FROM article_slug_redirects WHERE locale = ? AND slug = ?").bind(row.locale, slug)];
+  if (row.published_at) {
+    stmts.push(db().prepare("INSERT INTO article_slug_redirects (locale, slug, article_id) VALUES (?, ?, ?)").bind(row.locale, row.slug, row.id));
+  }
+  return stmts;
+}
+
+function categoryStatement(row: ArticleRow, categoryId: number) {
+  return db()
+    .prepare("UPDATE articles SET category_id = ? WHERE id = ? OR parent_id = ? OR id = ?")
+    .bind(categoryId, row.id, row.id, row.parent_id ?? -1);
+}
+
+function purgeArticle(row: ArticleRow, slug: string): void {
+  if (!row.published_at) return;
+  const prefix = row.locale === "en" ? "/en" : "";
+  purgeEdgeCache([`${prefix}/bai-viet`, `${prefix}/bai-viet/${row.slug}`, `${prefix}/bai-viet/${slug}`]);
+}
+
 async function getRow(id: number): Promise<ArticleRow> {
-  const row = await db().prepare("SELECT * FROM articles WHERE id = ?").bind(id).first<ArticleRow>();
+  const row = await db().prepare(`${WITH_CATEGORY} WHERE a.id = ?`).bind(id).first<ArticleRow>();
   if (!row) throw new ApiError(404, "not_found", "Article not found");
   return row;
 }
@@ -113,24 +148,23 @@ export async function createArticle(body: Record<string, unknown>): Promise<Arti
   const input = articleInput(body);
   const locale: ArticleLocale = body.locale === "en" ? "en" : "vi";
   const parentId = typeof body.parent_id === "number" ? body.parent_id : null;
-  let slug = typeof body.slug === "string" && body.slug.trim() ? body.slug.trim() : input.title;
-  if (parentId) {
-    const parent = await getRow(parentId);
+  const parent = parentId ? await getRow(parentId) : null;
+  if (parent) {
     if (parent.locale !== "vi" || locale !== "en") throw invalid("parent", "parent must be a vi article and locale en");
     const existing = await db().prepare("SELECT id FROM articles WHERE parent_id = ?").bind(parentId).first<{ id: number }>();
     if (existing) return agentUpdateArticle(existing.id, body);
-    slug = parent.slug;
   }
-  slug = parentId ? slug : await uniqueSlug(slug, locale);
   const topic = typeof body.topic === "string" ? body.topic.trim().slice(0, 200) : "";
   const day = typeof body.session_day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.session_day) ? body.session_day : null;
   const cover = await coverInput(body, null);
+  const category = parent?.category_id ?? (await categoryInput(body, null));
+  const slug = await uniqueSlug(input.title, locale);
   const row = await db()
     .prepare(
-      `INSERT INTO articles (slug, locale, parent_id, title, description, content_md, sources, topic, session_day, cover_image_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
+      `INSERT INTO articles (slug, locale, parent_id, title, description, content_md, sources, topic, session_day, cover_image_id, category_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
     )
-    .bind(slug, locale, parentId, input.title, input.description, input.content_md, JSON.stringify(input.sources ?? []), topic, day, cover)
+    .bind(slug, locale, parentId, input.title, input.description, input.content_md, JSON.stringify(input.sources ?? []), topic, day, cover, category)
     .first<ArticleRow>();
   if (!row) throw new ApiError(500, "internal", "Insert failed");
   const stmts = [
@@ -142,7 +176,7 @@ export async function createArticle(body: Record<string, unknown>): Promise<Arti
   if (parentId) stmts.push(db().prepare("UPDATE agent_jobs SET status = 'done', updated_at = unixepoch() WHERE article_id = ? AND kind = 'translate' AND status IN ('pending', 'running')").bind(parentId));
   await db().batch(stmts);
   await linkImages(row.id, row.content_md, cover);
-  return toArticle(row);
+  return toArticle(await getRow(row.id));
 }
 
 export async function agentUpdateArticle(id: number, body: Record<string, unknown>): Promise<Article> {
@@ -153,12 +187,16 @@ export async function agentUpdateArticle(id: number, body: Record<string, unknow
   const nextStatus: ArticleStatus = row.status === "published" ? "published" : "review";
   const jobId = typeof body.job_id === "number" ? body.job_id : null;
   const cover = await coverInput(body, row.cover_image_id);
+  const category = await categoryInput(body, row.category_id);
+  const slug = input.title === row.title ? row.slug : await uniqueSlug(input.title, row.locale, id);
   await db().batch([
+    ...slugStatements(row, slug),
+    categoryStatement(row, category),
     db()
       .prepare(
-        `UPDATE articles SET title = ?, description = ?, content_md = ?, sources = ?, revision = ?, status = ?, cover_image_id = ?, updated_at = unixepoch() WHERE id = ?`,
+        `UPDATE articles SET slug = ?, title = ?, description = ?, content_md = ?, sources = ?, revision = ?, status = ?, cover_image_id = ?, updated_at = unixepoch() WHERE id = ?`,
       )
-      .bind(input.title, input.description, input.content_md, sources, revision, nextStatus, cover, id),
+      .bind(slug, input.title, input.description, input.content_md, sources, revision, nextStatus, cover, id),
     db()
       .prepare("INSERT INTO article_revisions (article_id, revision, title, description, content_md, author, note) VALUES (?, ?, ?, ?, ?, 'agent', ?)")
       .bind(id, revision, input.title, input.description, input.content_md, typeof body.note === "string" ? body.note.slice(0, 1000) : ""),
@@ -168,18 +206,28 @@ export async function agentUpdateArticle(id: number, body: Record<string, unknow
       : db().prepare("UPDATE agent_jobs SET status = 'done', updated_at = unixepoch() WHERE article_id = ? AND kind = 'revise' AND status IN ('pending', 'running')").bind(id),
   ]);
   await linkImages(id, input.content_md, cover);
+  purgeArticle(row, slug);
   return toArticle(await getRow(id));
 }
 
 export async function adminEditArticle(id: number, body: Record<string, unknown>, userId: number): Promise<Article> {
   const row = await getRow(id);
   const input = articleInput(body, false);
-  if (input.title === row.title && input.description === row.description && input.content_md === row.content_md) return toArticle(row);
+  const category = await categoryInput(body, row.category_id);
+  if (input.title === row.title && input.description === row.description && input.content_md === row.content_md) {
+    if (category === row.category_id) return toArticle(row);
+    await categoryStatement(row, category).run();
+    purgeArticle(row, row.slug);
+    return toArticle(await getRow(id));
+  }
   const revision = row.revision + 1;
+  const slug = input.title === row.title ? row.slug : await uniqueSlug(input.title, row.locale, id);
   await db().batch([
+    ...slugStatements(row, slug),
+    categoryStatement(row, category),
     db()
-      .prepare("UPDATE articles SET title = ?, description = ?, content_md = ?, revision = ?, updated_at = unixepoch() WHERE id = ?")
-      .bind(input.title, input.description, input.content_md, revision, id),
+      .prepare("UPDATE articles SET slug = ?, title = ?, description = ?, content_md = ?, revision = ?, updated_at = unixepoch() WHERE id = ?")
+      .bind(slug, input.title, input.description, input.content_md, revision, id),
     db()
       .prepare(
         "INSERT INTO article_revisions (article_id, revision, title, description, content_md, author, author_id, note) VALUES (?, ?, ?, ?, ?, 'admin', ?, '')",
@@ -187,6 +235,7 @@ export async function adminEditArticle(id: number, body: Record<string, unknown>
       .bind(id, revision, input.title, input.description, input.content_md, userId),
   ]);
   await linkImages(id, input.content_md, row.cover_image_id);
+  purgeArticle(row, slug);
   return toArticle(await getRow(id));
 }
 
@@ -264,6 +313,7 @@ export async function requestTranslation(id: number) {
 export async function setArticleStatus(id: number, status: "published" | "rejected", userId: number): Promise<Article> {
   const row = await getRow(id);
   if (status === "published" && row.status === "revising") throw new ApiError(409, "job_pending", "Agent is revising this article");
+  if (status === "published" && !row.category_id) throw invalid("category", "Article needs a category before publishing");
   await db()
     .prepare(
       `UPDATE articles SET status = ?, published_at = CASE WHEN ? = 'published' THEN COALESCE(published_at, unixepoch()) ELSE published_at END,
@@ -277,6 +327,7 @@ export async function setArticleStatus(id: number, status: "published" | "reject
 export async function autoPublishArticle(id: number): Promise<Article> {
   const row = await getRow(id);
   if (row.status !== "review") throw new ApiError(409, "invalid_status", `Article is ${row.status}`);
+  if (!row.category_id) throw invalid("category", "Article needs a category before publishing");
   const [comments, edits, jobs] = await db().batch<{ n: number }>([
     db().prepare("SELECT COUNT(*) AS n FROM article_comments WHERE article_id = ?").bind(id),
     db().prepare("SELECT COUNT(*) AS n FROM article_revisions WHERE article_id = ? AND author = 'admin'").bind(id),
@@ -292,7 +343,7 @@ export async function autoPublishArticle(id: number): Promise<Article> {
   return toArticle(await getRow(id));
 }
 
-export async function listArticles(opts: { filter: ArticleFilter; q: string; page: number; perPage: number }) {
+export async function listArticles(opts: { filter: ArticleFilter; category: number; q: string; page: number; perPage: number }) {
   const where: string[] = [];
   const args: Bind[] = [];
   if (opts.filter === "active") where.push("a.status IN ('review', 'revising')");
@@ -300,18 +351,23 @@ export async function listArticles(opts: { filter: ArticleFilter; q: string; pag
     where.push("a.status = ?");
     args.push(opts.filter);
   }
+  if (opts.category) {
+    where.push("a.category_id = ?");
+    args.push(opts.category);
+  }
   if (opts.q) {
-    where.push("(a.title LIKE ? ESCAPE '\\' OR a.topic LIKE ? ESCAPE '\\')");
+    where.push("(a.title LIKE ? ESCAPE '\\' OR a.topic LIKE ? ESCAPE '\\' OR a.slug LIKE ? ESCAPE '\\')");
     const like = `%${opts.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-    args.push(like, like);
+    args.push(like, like, like);
   }
   const w = where.length ? `WHERE ${where.join(" AND ")}` : "";
   const [rows, count] = await db().batch([
     db()
       .prepare(
         `SELECT a.id, a.slug, a.locale, a.parent_id, a.title, a.topic, a.status, a.revision, a.session_day, a.published_at, a.created_at, a.updated_at,
-           (SELECT COUNT(*) FROM article_comments c WHERE c.article_id = a.id AND c.status = 'open') AS open_comments
-         FROM articles a ${w} ORDER BY a.updated_at DESC LIMIT ? OFFSET ?`,
+           a.category_id, c.name_vi AS category_vi, c.name_en AS category_en,
+           (SELECT COUNT(*) FROM article_comments m WHERE m.article_id = a.id AND m.status = 'open') AS open_comments
+         FROM articles a LEFT JOIN article_categories c ON c.id = a.category_id ${w} ORDER BY a.updated_at DESC LIMIT ? OFFSET ?`,
       )
       .bind(...args, opts.perPage, (opts.page - 1) * opts.perPage),
     db().prepare(`SELECT COUNT(*) AS n FROM articles a ${w}`).bind(...args),
@@ -403,9 +459,10 @@ export async function getSession(day: string) {
 
 export async function writerContext() {
   const since = Math.floor(Date.now() / 1000) - 7 * 86400;
+  const articleCategories = await listCategories();
   const [topics, recent, categories, phones, totals] = await db().batch([
     db().prepare("SELECT id, title, note, created_at FROM writer_topics WHERE status = 'queued' ORDER BY id"),
-    db().prepare("SELECT title, slug, topic, status, created_at FROM articles WHERE locale = 'vi' ORDER BY id DESC LIMIT 30"),
+    db().prepare("SELECT a.title, a.slug, a.topic, c.slug AS category, a.status, a.created_at FROM articles a LEFT JOIN article_categories c ON c.id = a.category_id WHERE a.locale = 'vi' ORDER BY a.id DESC LIMIT 30"),
     db()
       .prepare(
         `SELECT c.category, t.name_vi, COUNT(*) AS n FROM comments c LEFT JOIN call_types t ON t.key = c.category
@@ -422,6 +479,7 @@ export async function writerContext() {
   ]);
   return {
     queued_topics: topics.results,
+    article_categories: articleCategories,
     recent_articles: recent.results,
     stats_7d: {
       totals: totals.results[0],
@@ -487,27 +545,44 @@ export async function deleteTopic(id: number) {
   if (!res.meta.changes) throw new ApiError(404, "not_found", "Topic not found");
 }
 
+type PublishedRow = ArticleRow & { published_at: number };
+
 export async function listPublished(locale: ArticleLocale, page: number, perPage = 20) {
   const [rows, count] = await db().batch([
     db()
-      .prepare("SELECT id, slug, title, description, published_at, updated_at FROM articles WHERE locale = ? AND status = 'published' ORDER BY published_at DESC LIMIT ? OFFSET ?")
+      .prepare(`SELECT a.id, a.slug, a.title, a.description, a.published_at, a.updated_at, c.name_vi AS category_vi, c.name_en AS category_en
+         FROM articles a LEFT JOIN article_categories c ON c.id = a.category_id
+         WHERE a.locale = ? AND a.status = 'published' ORDER BY a.published_at DESC LIMIT ? OFFSET ?`)
       .bind(locale, perPage, (page - 1) * perPage),
     db().prepare("SELECT COUNT(*) AS n FROM articles WHERE locale = ? AND status = 'published'").bind(locale),
   ]);
   return {
-    items: rows.results as { id: number; slug: string; title: string; description: string; published_at: number; updated_at: number }[],
+    items: rows.results as Pick<PublishedRow, "id" | "slug" | "title" | "description" | "published_at" | "updated_at" | "category_vi" | "category_en">[],
     total: ((count.results[0] as { n: number } | undefined)?.n ?? 0) as number,
   };
 }
 
 export async function getPublished(locale: ArticleLocale, slug: string) {
-  const row = await db().prepare("SELECT * FROM articles WHERE locale = ? AND slug = ? AND status = 'published'").bind(locale, slug).first<ArticleRow>();
+  const row = await db().prepare(`${WITH_CATEGORY} WHERE a.locale = ? AND a.slug = ? AND a.status = 'published'`).bind(locale, slug).first<ArticleRow>();
   if (!row) return null;
   const pair = await db()
     .prepare("SELECT locale, slug FROM articles WHERE status = 'published' AND id <> ? AND (parent_id = ? OR id = ?)")
     .bind(row.id, row.id, row.parent_id ?? -1)
     .first<{ locale: ArticleLocale; slug: string }>();
   return { article: toArticle(row), alternate: pair };
+}
+
+export async function movedSlug(locale: ArticleLocale, slug: string): Promise<string | null> {
+  const row = await db()
+    .prepare(
+      `SELECT a.slug FROM article_slug_redirects r JOIN articles a ON a.id = r.article_id
+       WHERE r.locale = ?1 AND r.slug = ?2 AND a.status = 'published'
+       UNION ALL SELECT b.slug FROM articles a JOIN articles b ON b.parent_id = a.id OR b.id = a.parent_id
+       WHERE a.locale <> ?1 AND a.slug = ?2 AND b.locale = ?1 AND b.status = 'published' LIMIT 1`,
+    )
+    .bind(locale, slug)
+    .first<{ slug: string }>();
+  return row && row.slug !== slug ? row.slug : null;
 }
 
 export async function sitemapArticles() {

@@ -497,7 +497,10 @@
       "invalid_title": "Title must be 10–120 characters.",
       "invalid_description": "Description is at most 300 characters.",
       "invalid_content": "Content must be 200–60000 characters.",
-      "invalid_body": "Invalid comment body."
+      "invalid_body": "Invalid comment body.",
+      "invalid_category": "The article needs a category, pick one.",
+      "duplicate_category": "This category already exists.",
+      "category_not_empty": "This category still has articles; move them first."
     },
     "callTypes": {
       "hint": "Call types are grouped on the comment form. Risk weight 0–1 feeds the risk score (0 = safe, not counted as a report); a new weight applies to a number on its next comment or vote. Call types cannot be deleted, to keep comment history; turn off \"In use\" to hide one from the form.",
@@ -718,9 +721,10 @@
     "articles": {
       "tabs": {
         "list": "Articles",
+        "categories": "Categories",
         "topics": "Topics"
       },
-      "searchPlaceholder": "Search by title or topic",
+      "searchPlaceholder": "Search by title, topic or slug",
       "filters": {
         "active": "Needs action",
         "review": "In review",
@@ -819,7 +823,26 @@
       "savePublished": "Save and update article",
       "unsaved": "Unsaved · Ctrl+S to save",
       "noChanges": "No changes",
-      "editPublishedHint": "This article is live: saving updates the page right away (browsers/CDN may keep the old copy for up to 5 minutes)."
+      "editPublishedHint": "This article is live: saving updates the page right away (browsers/CDN may keep the old copy for up to 5 minutes).",
+      "slug": "Slug",
+      "slugChanged": "The slug follows the title when you save.",
+      "slugChangedPublished": "The slug follows the title when you save; the old link redirects to the new one.",
+      "categories": {
+        "field": "Category",
+        "all": "All categories",
+        "none": "Uncategorized",
+        "required": "Pick a category to save",
+        "add": "Add category",
+        "edit": "Edit category",
+        "delete": "Delete category",
+        "save": "Save",
+        "nameVi": "Vietnamese name",
+        "nameEn": "English name",
+        "slug": "Slug",
+        "articles": "Articles",
+        "count": "{count, plural, one {# article} other {# articles}}",
+        "hint": "Every article belongs to one category; the agent picks an existing one or creates a new one. Only empty categories can be deleted."
+      }
     }
   },
   "Articles": {

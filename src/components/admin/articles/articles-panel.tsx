@@ -5,13 +5,14 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { PanelProps } from "../shared";
 import { ArticleDetailView } from "./article-detail";
 import { ArticleList } from "./article-list";
+import { CategoriesPanel } from "./categories";
 import { TopicsPanel } from "./topics-panel";
 
-const VIEWS = ["list", "topics"] as const;
+const VIEWS = ["list", "categories", "topics"] as const;
 
 export function ArticlesPanel({ params, update }: PanelProps) {
   const t = useTranslations("Admin.articles.tabs");
-  const view = params.view === "topics" ? "topics" : "list";
+  const view = VIEWS.find((v) => v === params.view) ?? "list";
   const id = Number(params.id);
 
   if (view === "list" && Number.isInteger(id) && id > 0) {
@@ -36,7 +37,9 @@ export function ArticlesPanel({ params, update }: PanelProps) {
           ))}
         </TabsList>
       </Tabs>
-      {view === "list" ? <ArticleList params={params} update={update} /> : <TopicsPanel onOpen={(next) => update({ view: undefined, id: String(next) })} />}
+      {view === "list" && <ArticleList params={params} update={update} />}
+      {view === "categories" && <CategoriesPanel onOpen={(next) => update({ view: undefined, status: "all", q: undefined, category: String(next) })} />}
+      {view === "topics" && <TopicsPanel onOpen={(next) => update({ view: undefined, id: String(next) })} />}
     </div>
   );
 }

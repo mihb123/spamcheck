@@ -14,6 +14,7 @@ Nguồn chuẩn: `migrations/*.sql` (wrangler d1 migrations, bảng theo dõi `d
 | `0009_seo.sql` | `seo_snapshots`, `seo_crawls`, `settings` |
 | `0010_articles.sql` | `articles`, `article_revisions`, `article_comments`, `writer_sessions`, `writer_topics`, `agent_jobs` |
 | `0011_article_images.sql` | `article_images`, cột `articles.cover_image_id` |
+| `0012_article_categories.sql` | `article_categories` (seed 6 nhóm), cột `articles.category_id`, `article_slug_redirects`; đổi slug bài đầu tiên theo tiêu đề |
 
 ## Quy ước chung
 
@@ -128,7 +129,9 @@ Luồng: [feature/writer-agent.md](feature/writer-agent.md).
 
 | Bảng | Ghi chú |
 |---|---|
-| `articles` | UNIQUE `(locale, slug)`; `locale` `vi` · `en`, bản en có `parent_id` = bài vi (cùng slug); `status` `review` · `revising` · `published` · `rejected`; `revision` = bản hiện tại; `sources` JSON `[{title, url}]`; `session_day` = ngày phiên agent viết; `published_at` giữ lần đăng đầu; `published_by` NULL khi agent tự đăng |
+| `articles` | UNIQUE `(locale, slug)`; `locale` `vi` · `en`, bản en có `parent_id` = bài vi; `slug` sinh từ `title`, đổi theo `title`; `category_id` bắt buộc khi tạo/sửa/đăng (kiểm ở code), bản vi và en luôn cùng nhóm; `status` `review` · `revising` · `published` · `rejected`; `revision` = bản hiện tại; `sources` JSON `[{title, url}]`; `session_day` = ngày phiên agent viết; `published_at` giữ lần đăng đầu; `published_by` NULL khi agent tự đăng |
+| `article_categories` | nhóm bài viết: `slug` UNIQUE (sinh từ `name_vi`), `name_vi`, `name_en`; admin hoặc agent tạo, chỉ xoá được khi chưa có bài |
+| `article_slug_redirects` | khoá `(locale, slug)` = slug cũ của bài từng đăng → `article_id`; trang `/bai-viet/<slug cũ>` trả 308 sang slug hiện tại |
 | `article_revisions` | khoá `(article_id, revision)`, mỗi lần agent nộp / admin lưu; `author` `agent` · `admin`, `note` của agent |
 | `article_comments` | `quote` = đoạn admin bôi đen (NULL = comment chung), `revision` lúc comment; `status` `open` → `sent` (đã gửi agent) → `resolved` (agent nộp bản mới) |
 | `writer_sessions` | khoá `day`; `session_id` UUID của session Claude trong ngày, `topics` JSON 3 đề xuất, `chosen` 1-based, `article_id`, `status` `proposed` · `writing` · `done` · `failed` |

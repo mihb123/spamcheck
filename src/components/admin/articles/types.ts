@@ -15,8 +15,13 @@ export type ArticleItem = {
   published_at: number | null;
   created_at: number;
   updated_at: number;
+  category_id: number | null;
+  category_vi: string | null;
+  category_en: string | null;
   open_comments: number;
 };
+
+export type ArticleCategory = { id: number; slug: string; name_vi: string; name_en: string; article_count: number };
 
 export type ArticleFull = ArticleItem & {
   content_md: string;
