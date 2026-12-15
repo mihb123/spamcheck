@@ -9,7 +9,8 @@ Mỗi ngày 1 bài về thủ đoạn lừa đảo để kéo người tìm trê
 - 6:00 agent (Claude Code trên máy local) nghiên cứu, gửi 3 chủ đề qua Telegram (có nút chọn); chủ đề admin đặt trong `/admin` được ưu tiên. Admin có thể nhắn chủ đề khác vào chat Telegram (≥ 5 ký tự; nhắn `1`–`5` = chọn đề) → agent viết ngay.
 - 10:00 chưa có bài: có chủ đề admin thêm trong `/admin` sau 6h thì viết chủ đề đó; không thì agent tự chọn 1 chủ đề tốt nhất (trong đề xuất hoặc tin mới hơn, lý do ghi trong note bài). 6h đề xuất lỗi thì 10h tự nghiên cứu + chọn + viết trong phiên mới.
 - 15:00 bài hôm nay vẫn `review`, không có comment, không có bản admin sửa, không có job chạy → agent soát lỗi (session Claude mới, độc lập với người viết, skill BƯỚC 5) sửa và nộp bản mới, in `PUBLISH` thì CLI gọi `POST writer/articles/{id}/publish`; `HOLD: lý do` thì giữ bài, nhắn Telegram. Bài tự đăng có `published_by = NULL`, admin thấy nhãn "Agent tự đăng".
-- Mỗi ngày 1 session Claude (`--session-id`); viết bài, sửa bài đều `--resume` đúng session đó.
+- Model: Claude Sonnet 5.5 (`claude-sonnet-5-5`); Claude không ra được kết quả (hết hạn mức, quá 25 phút, lỗi khác) thì `agy` Gemini 4 Hydrogen High (`gemini-4-hydrogen-high`) làm lại bước đó, kèm 1 tin Telegram nêu lý do. Áp dụng cho mọi bước: đề xuất, viết, sửa/dịch, soát lỗi, tự cải thiện skill.
+- Mỗi ngày 1 session; viết bài, sửa bài đều nối tiếp session đó. Đổi engine giữa chừng thì mở phiên mới kèm danh sách chủ đề trong ngày (`~/.local/share/spamcheck-writer/sessions.json` ghi engine + id đang giữ ngữ cảnh).
 - `/admin?tab=articles`: danh sách, xem trước, bôi đen đoạn để comment hoặc comment chung, sửa markdown (cả bài đã đăng; xem trước giống trang công khai song song trên màn rộng, tab Soạn/Xem trước trên màn hẹp, đếm ký tự tiêu đề 45–65 và mô tả 120–160, Ctrl+S lưu, cảnh báo rời trang khi chưa lưu), lịch sử bản, **Gửi agent**, **Duyệt đăng**, **Từ chối**, **Tạo bản en**; tab con "Nhóm" (thêm/sửa/xoá nhóm bài viết), "Chủ đề" (đặt chủ đề, 7 phiên gần nhất).
 - Nhóm: mọi bài phải thuộc 1 nhóm (`article_categories`) mới lưu/đăng được; admin chọn hoặc thêm nhóm ngay trong trình soạn, agent ghi `category:` (slug có sẵn hoặc `Tên | English name` để tạo). Tên nhóm hiện ở `/bai-viet`, trang bài và `articleSection` của JSON-LD.
 - Slug sinh từ tiêu đề, admin/agent đổi tiêu đề thì slug đổi theo (trùng thì thêm `-2`…); bài từng đăng có slug cũ chuyển hướng 308 sang slug mới. Slug hiện ở danh sách, chi tiết và trình soạn (xem trước slug mới).
@@ -21,7 +22,7 @@ Mỗi ngày 1 bài về thủ đoạn lừa đảo để kéo người tìm trê
 ## Code map
 
 - Site: `src/lib/articles.ts` (`autoPublishArticle`, `uniqueSlug`, `movedSlug`), `src/lib/article-categories.ts`, `articleSlug` trong `src/lib/categories.ts`, `src/components/admin/articles/article-editor.tsx`, `src/components/article-admin-link.tsx`, `src/lib/article-images.ts`, `src/app/img/a/[file]/route.ts`, `src/lib/markdown.ts` (marked, bỏ HTML thô, link ngoài `nofollow`), `src/app/api/v1/writer/**` (token agent), `src/app/api/v1/admin/{articles,article-categories,writer-topics}/**`, `src/app/[locale]/bai-viet/**`, `src/components/admin/articles/*`, `migrations/0010_articles.sql`, `migrations/0011_article_images.sql`, `migrations/0012_article_categories.sql`, class `.article-body` trong `src/app/globals.css`.
-- Local: `scripts/writer/writer.mjs` (lệnh `spamcheck-writer`), `scripts/writer/systemd/*`, `make writer-install`, `make writer-status`.
+- Local: `scripts/writer/writer.mjs` (lệnh `spamcheck-writer`; `runAgent` = Claude rồi agy, `mcp` = MCP server cho agy), `scripts/writer/systemd/*`, `make writer-install`, `make writer-status`.
 - Skill: `~/dotfile/agents/skills/spamcheck-writer/SKILL.md` (BƯỚC 1–5 + mục "Bài học từ admin").
 
 ## Luồng xử lý
@@ -67,7 +68,7 @@ sequenceDiagram
 
 ## Cài đặt (máy local)
 
-1. `.env` của repo (không commit) đã có `WRITER_SITE_URL`, `WRITER_TOKEN`, `WRITER_PORT=7691`; điền `TELEGRAM_BOT_TOKEN` (tạo bot qua @BotFather), `TELEGRAM_CHAT_ID` (chat id của bạn với bot), tuỳ chọn `WRITER_MODEL`.
+1. `.env` của repo (không commit) đã có `WRITER_SITE_URL`, `WRITER_TOKEN`, `WRITER_PORT=7691`; điền `TELEGRAM_BOT_TOKEN` (tạo bot qua @BotFather), `TELEGRAM_CHAT_ID` (chat id của bạn với bot), tuỳ chọn `WRITER_MODEL` (mặc định `claude-sonnet-5-5`), `WRITER_FALLBACK_MODEL` (mặc định `gemini-4-hydrogen-high`). `agy` phải đăng nhập sẵn (`agy login`).
 2. Production cần cùng `WRITER_TOKEN` và `WRITER_AGENT_URL` trong `~/.config/spamcheck/.env.deploy` (đã thêm), `make deploy`.
 3. Tunnel: thêm vào `/etc/cloudflared/config.yml` (tunnel `dell`) trước dòng `http_status:404`:
    ```yaml
@@ -80,7 +81,10 @@ sequenceDiagram
 
 ## Quy tắc & lưu ý
 
-- Agent chỉ được: Skill, WebSearch, WebFetch, Read/Write/Edit trong `~/.local/share/spamcheck-writer/work`, `Bash(spamcheck-writer:*)`; `--permission-mode acceptEdits`.
+- Claude chỉ được: Skill, WebSearch, WebFetch, Read/Write/Edit trong `~/.local/share/spamcheck-writer/work`, `Bash(spamcheck-writer:*)`; `--permission-mode acceptEdits`, không nạp MCP.
+- agy bị cấm shell (`deny command(*)`; `--sandbox` của agy không chặn shell ghi ra ngoài thư mục làm việc). Nó gọi site qua MCP `spamcheck-writer mcp` (tự ghi `work/.agents/mcp_config.json`): tool `spamcheck_writer` (context, propose, submit, image, article, feedback) và `fetch_url` (chặn địa chỉ nội bộ).
+- Gọi site lỗi mạng thì thử lại tối đa 4 lần với `GET` và `/sessions/*`; `submit` không tự thử lại để khỏi tạo trùng bài.
+- `TELEGRAM_BOT_TOKEN` phải là bot riêng: bot khác cùng token cũng gọi `getUpdates` thì Telegram báo `Conflict`, nút chọn chủ đề và tin nhắn chủ đề không tới được.
 - systemd chạy script trong thư mục repo đang checkout: giữ repo ở `main` (hoặc branch có `scripts/writer`).
 - `WRITER_TOKEN` dùng cho cả agent → site và site → server local; đổi thì sửa cả `.env` và file deploy rồi `make deploy` + `systemctl --user restart spamcheck-writer`.
 - Bản en có slug theo tiêu đề tiếng Anh; `/en/bai-viet/<slug bản vi>` (nút đổi ngôn ngữ) chuyển hướng sang slug bản en nếu đã đăng.
