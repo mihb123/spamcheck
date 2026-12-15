@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { lookup } from "node:dns/promises";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import http from "node:http";
+import { BlockList, isIP } from "node:net";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
-const REPO = resolve(dirname(realpathSync(fileURLToPath(import.meta.url))), "../..");
+const SELF = realpathSync(fileURLToPath(import.meta.url));
+const REPO = resolve(dirname(SELF), "../..");
 
 function loadEnv(file) {
   if (!existsSync(file)) return;
@@ -29,7 +33,12 @@ const HOME = env.WRITER_HOME || join(homedir(), ".local/share/spamcheck-writer")
 const WORK = join(HOME, "work");
 const LOGS = join(HOME, "logs");
 const STATE = join(HOME, "state.json");
+const SESSIONS = join(HOME, "sessions.json");
 const CLAUDE = env.WRITER_CLAUDE || "claude";
+const CLAUDE_MODEL = env.WRITER_MODEL || "claude-sonnet-5-5";
+const AGY = env.WRITER_AGY || "agy";
+const AGY_MODEL = env.WRITER_FALLBACK_MODEL || "gemini-4-hydrogen-high";
+const ENGINE_TIMEOUT = 25 * 60e3;
 const SKILL_DIR = env.WRITER_SKILL_DIR || join(homedir(), "dotfile/agents/skills/spamcheck-writer");
 const TG = env.TELEGRAM_BOT_TOKEN || "";
 const TG_CHAT = env.TELEGRAM_CHAT_ID || "";
@@ -51,12 +60,23 @@ const die = (msg) => {
 
 async function api(method, path, body) {
   if (!TOKEN) die("thiếu WRITER_TOKEN trong .env");
-  const res = await fetch(`${SITE}/api/v1/writer${path}`, {
-    method,
-    headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(30000),
-  });
+  const tries = method === "GET" || path.startsWith("/sessions/") ? 4 : 1;
+  const send = () =>
+    fetch(`${SITE}/api/v1/writer${path}`, {
+      method,
+      headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(30000),
+    });
+  let res;
+  for (let i = 1; !res; i++) {
+    try {
+      res = await send();
+    } catch (err) {
+      if (i >= tries) throw err;
+      await new Promise((r) => setTimeout(r, i * 3000));
+    }
+  }
   if (res.status === 204) return null;
   const json = await res.json().catch(() => null);
   if (!res.ok) throw new Error(`${method} ${path} → ${res.status} ${json?.error?.code ?? ""} ${json?.error?.message ?? ""}`.trim());
@@ -88,22 +108,190 @@ async function telegram(method, body) {
 const notify = (html, extra = {}) => telegram("sendMessage", { chat_id: TG_CHAT, text: html, parse_mode: "HTML", disable_web_page_preview: true, ...extra });
 const adminLink = (id) => `${SITE}/admin?tab=articles&id=${id}`;
 
-function runClaude(args, prompt, extraEnv = {}) {
+function exec(bin, args, extraEnv = {}) {
   return new Promise((done) => {
-    const allowed = ["Skill", "WebSearch", "WebFetch", "Read", "Write", "Edit", "Glob", "Grep", "Bash(spamcheck-writer:*)", "Bash(date:*)"];
-    const full = [...args, "-p", prompt, "--allowedTools", allowed.join(","), "--permission-mode", "acceptEdits"];
-    if (env.WRITER_MODEL) full.push("--model", env.WRITER_MODEL);
-    log(`claude ${args.join(" ")}`);
-    const child = spawn(CLAUDE, full, { cwd: WORK, env: { ...env, ...extraEnv }, stdio: ["ignore", "pipe", "pipe"] });
-    let out = "";
-    child.stdout.on("data", (d) => (out += d));
-    child.stderr.on("data", (d) => (out += d));
+    const child = spawn(bin, args, { cwd: WORK, env: { ...env, ...extraEnv }, stdio: ["ignore", "pipe", "pipe"], detached: true });
+    let stdout = "";
+    let stderr = "";
+    let timedOut = false;
+    const kill = (signal) => {
+      try {
+        process.kill(-child.pid, signal);
+      } catch {}
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      kill("SIGTERM");
+      setTimeout(() => kill("SIGKILL"), 10000).unref();
+    }, ENGINE_TIMEOUT);
+    child.stdout.on("data", (d) => (stdout += d));
+    child.stderr.on("data", (d) => (stderr += d));
     child.on("close", (code) => {
-      appendFileSync(join(LOGS, `${vnDay()}.log`), `--- claude exit ${code} ---\n${out}\n`);
-      done({ code, out });
+      clearTimeout(timer);
+      done({ code, stdout, stderr, timedOut });
     });
-    child.on("error", (err) => done({ code: -1, out: err.message }));
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      done({ code: -1, stdout, stderr: err.message, timedOut });
+    });
   });
+}
+
+const skillHint = `Skill nằm ở ${join(SKILL_DIR, "SKILL.md")}, đọc trực tiếp file này trước khi làm.`;
+const logRun = (name, code, out) => appendFileSync(join(LOGS, `${vnDay()}.log`), `--- ${name} exit ${code} ---\n${out}\n`);
+
+async function runClaude(args, prompt, extraEnv, dirs) {
+  const allowed = ["Skill", "WebSearch", "WebFetch", "Read", "Write", "Edit", "Glob", "Grep", "Bash(spamcheck-writer:*)", "Bash(date:*)"];
+  const text = `${prompt}\n\n${skillHint} Đọc trang web bằng WebFetch; phiên không có tool WebFetch thì dùng agent web-fetch.`;
+  const full = [...args, "-p", text, "--model", CLAUDE_MODEL, "--strict-mcp-config", "--allowedTools", allowed.join(","), "--permission-mode", "acceptEdits"];
+  for (const d of dirs) full.push("--add-dir", d);
+  log(`claude ${CLAUDE_MODEL} ${args.join(" ")}`);
+  const r = await exec(CLAUDE, full, extraEnv);
+  const out = `${r.stdout}${r.stderr}`;
+  logRun("claude", r.code, out);
+  return { code: r.code, out, timedOut: r.timedOut };
+}
+
+async function runAgy(conversation, prompt, extraEnv, dirs) {
+  mkdirSync(join(WORK, ".agents"), { recursive: true });
+  writeFileSync(join(WORK, ".agents/mcp_config.json"), JSON.stringify({ mcpServers: { writer: { command: process.execPath, args: [SELF, "mcp"] } } }, null, 2));
+  const settings = { toolPermission: "request-review", permissions: { allow: ["mcp(writer/*)"], deny: ["command(*)"] } };
+  const text = `${prompt}
+
+Cách làm việc trong phiên này:
+- ${skillHint}
+- Không có shell. Mỗi lệnh \`spamcheck-writer X Y\` trong skill là một lần gọi tool MCP spamcheck_writer (server writer) với args ["X", "Y"]. WebFetch là tool MCP fetch_url (server writer), WebSearch là search_web.
+- Chỉ ghi file trong ${[WORK, ...dirs].join(", ")}.
+- Không tạo implementation_plan hay artifact, không hỏi lại; làm tới khi xong rồi trả lời trực tiếp.`;
+  const full = ["-p", text, "--model", AGY_MODEL, "--mode", "accept-edits", "--sandbox", "--settings", JSON.stringify(settings), "--output-format", "json"];
+  for (const d of dirs) full.push("--add-dir", d);
+  if (conversation) full.push("--conversation", conversation);
+  log(`agy ${AGY_MODEL}${conversation ? ` --conversation ${conversation}` : ""}`);
+  const r = await exec(AGY, full, extraEnv);
+  let json = null;
+  try {
+    json = JSON.parse(r.stdout.slice(r.stdout.indexOf("{")));
+  } catch {}
+  const out = json ? json.response || json.error || r.stderr : `${r.stdout}${r.stderr}`;
+  const code = r.code === 0 && json?.status !== "SUCCESS" ? 1 : r.code;
+  logRun("agy", code, json?.denied_actions ? `${out}\nbị từ chối: ${JSON.stringify(json.denied_actions)}` : out);
+  return { code, out, timedOut: r.timedOut, conversation: json?.conversation_id };
+}
+
+const agentSessions = () => (existsSync(SESSIONS) ? JSON.parse(readFileSync(SESSIONS, "utf8")) : {});
+const saveAgentSession = (id, value) => {
+  const { [id]: _, ...rest } = agentSessions();
+  writeFileSync(SESSIONS, JSON.stringify(Object.fromEntries([...Object.entries(rest).slice(-59), [id, value]]), null, 2));
+};
+
+function failReason(r) {
+  if (r.timedOut) return `quá ${ENGINE_TIMEOUT / 60e3} phút`;
+  if (r.code === 0) return "chạy xong nhưng không ra kết quả";
+  return r.out.trim().split("\n").pop().slice(0, 200) || `exit ${r.code}`;
+}
+
+async function runAgent({ session, fresh = false, prompt, handoff = "", extraEnv = {}, dirs = [], done }) {
+  const ok = done ?? ((r) => r.code === 0);
+  const known = agentSessions()[session] ?? (fresh ? {} : { engine: "claude", id: session });
+  const restart = fresh ? prompt : `Đây là phiên mới, không có ngữ cảnh trước đó. ${handoff}\n\n${prompt}`;
+
+  let r;
+  if (known.engine === "claude") {
+    r = await runClaude(["--resume", known.id], prompt, extraEnv, dirs);
+    if (/No conversation found/.test(r.out)) known.engine = null;
+  }
+  let claudeId = known.id;
+  if (known.engine !== "claude") {
+    claudeId = fresh && !known.id ? session : randomUUID();
+    r = await runClaude(["--session-id", claudeId], restart, extraEnv, dirs);
+  }
+  if (await ok(r)) {
+    saveAgentSession(session, { engine: "claude", id: claudeId });
+    return { ...r, ok: true };
+  }
+
+  const claudeReason = failReason(r);
+  log(`claude lỗi: ${claudeReason}; chuyển sang agy ${AGY_MODEL}`);
+  await notify(`↪️ Claude lỗi (${esc(claudeReason)}), chuyển sang ${esc(AGY_MODEL)}.`);
+  const resume = known.engine === "agy" ? known.id : null;
+  r = await runAgy(resume, resume ? prompt : restart, extraEnv, dirs);
+  if (await ok(r)) {
+    saveAgentSession(session, { engine: "agy", id: r.conversation });
+    return { ...r, ok: true };
+  }
+  return { ...r, ok: false, reason: `claude: ${claudeReason}; agy: ${failReason(r)}` };
+}
+
+const PRIVATE_NETS = new BlockList();
+for (const [net, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.168.0.0", 16]]) PRIVATE_NETS.addSubnet(net, bits, "ipv4");
+for (const [net, bits] of [["::", 127], ["fc00::", 7], ["fe80::", 10]]) PRIVATE_NETS.addSubnet(net, bits, "ipv6");
+
+async function assertPublic(url) {
+  if (!/^https?:$/.test(url.protocol)) throw new Error("chỉ đọc được link http(s)");
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  const addresses = isIP(host) ? [{ address: host, family: isIP(host) }] : await lookup(host, { all: true });
+  if (addresses.some((a) => PRIVATE_NETS.check(a.address, a.family === 6 ? "ipv6" : "ipv4"))) throw new Error("không đọc địa chỉ nội bộ");
+}
+
+const MAX_PAGE_CHARS = 40_000;
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+async function readPage(link) {
+  let url = new URL(link);
+  let res;
+  for (let hop = 0; ; hop++) {
+    await assertPublic(url);
+    res = await fetch(url, { redirect: "manual", headers: { "user-agent": "Mozilla/5.0 (compatible; spamcheck-writer/1.0)", accept: "text/html,application/json,text/plain" }, signal: AbortSignal.timeout(30000) });
+    const next = res.status >= 300 && res.status < 400 && res.headers.get("location");
+    if (!next) break;
+    if (hop >= 5) throw new Error("chuyển hướng quá nhiều lần");
+    url = new URL(next, url);
+  }
+  const type = res.headers.get("content-type") ?? "";
+  if (!/text|json|xml/.test(type)) throw new Error(`HTTP ${res.status}, không phải trang văn bản (${type})`);
+  let text = await res.text();
+  if (/html/.test(type)) {
+    const title = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "";
+    text = text
+      .replace(/<(script|style|noscript|svg|head|nav|footer|iframe)\b[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(/<img\b[^>]*?\bsrc=["']([^"']+)["'][^>]*>/gi, " [ảnh: $1] ")
+      .replace(/<a\b[^>]*?\bhref=["'](https?:[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, "$2 ($1) ")
+      .replace(/<\/(p|div|li|h[1-6]|tr|section|article)>|<br\s*\/?>/gi, "\n")
+      .replace(/<[^>]+>/g, " ");
+    text = `${title}\n\n${text}`
+      .replace(/&#(x?)([0-9a-f]+);/gi, (m, hex, n) => {
+        const code = parseInt(n, hex ? 16 : 10);
+        return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+      })
+      .replace(/&([a-z]+);/gi, (m, name) => ENTITIES[name.toLowerCase()] ?? m)
+      .replace(/[ \t\r]+/g, " ")
+      .replace(/ ?\n[\n ]*/g, "\n");
+  }
+  return `HTTP ${res.status} ${url}\n${text.slice(0, MAX_PAGE_CHARS)}${text.length > MAX_PAGE_CHARS ? "\n[đã cắt bớt]" : ""}`;
+}
+
+const MCP_COMMANDS = ["context", "propose", "submit", "image", "article", "feedback"];
+const MCP_TOOLS = [
+  {
+    name: "spamcheck_writer",
+    description: `Chạy CLI spamcheck-writer. args là mảng tham số, phần tử đầu là một trong: ${MCP_COMMANDS.join(", ")}. Ví dụ ["submit", "bai.md", "--job", "3"].`,
+    inputSchema: { type: "object", properties: { args: { type: "array", items: { type: "string" }, minItems: 1 } }, required: ["args"] },
+  },
+  {
+    name: "fetch_url",
+    description: "Đọc nội dung văn bản của một trang web hoặc API JSON công khai.",
+    inputSchema: { type: "object", properties: { url: { type: "string" } }, required: ["url"] },
+  },
+];
+
+async function callMcpTool(name, input) {
+  if (name === "fetch_url") return { text: await readPage(String(input.url)) };
+  if (name !== "spamcheck_writer") throw new Error(`không có tool ${name}`);
+  const list = (Array.isArray(input.args) ? input.args : []).map(String);
+  if (!MCP_COMMANDS.includes(list[0])) throw new Error(`lệnh phải là một trong: ${MCP_COMMANDS.join(", ")}`);
+  const r = await exec(process.execPath, [SELF, ...list]);
+  return { text: `${r.stdout}${r.stderr}`.trim(), isError: r.code !== 0 };
 }
 
 const IMAGE_LICENSES = ["CC0", "Public domain", "CC BY", "CC BY-SA", "CC BY-ND", "Pexels", "Unsplash", "Pixabay", "Freepik", "StockSnap", "Burst", "Kaboompics"];
@@ -236,11 +424,16 @@ const cmds = {
     saveState({ day, session_id: sessionId });
     await api("PUT", `/sessions/${day}`, { session_id: sessionId, topics: [], status: "proposed" });
     const prompt = `Dùng skill spamcheck-writer, làm BƯỚC 1 (đề xuất 3 chủ đề) cho ngày ${day}. Kết thúc bằng lệnh spamcheck-writer propose.`;
-    const r = await runClaude(["--session-id", sessionId], prompt, { WRITER_DAY: day, WRITER_SESSION_ID: sessionId });
-    const s = await api("GET", `/sessions/${day}`).catch(() => null);
-    if (r.code !== 0 || !s?.topics?.length) {
+    const r = await runAgent({
+      session: sessionId,
+      fresh: true,
+      prompt,
+      extraEnv: { WRITER_DAY: day, WRITER_SESSION_ID: sessionId },
+      done: async () => Boolean((await api("GET", `/sessions/${day}`)).topics?.length),
+    });
+    if (!r.ok) {
       await api("PUT", `/sessions/${day}`, { status: "failed" }).catch(() => {});
-      await notify(`⚠️ Agent viết bài ${day} không đề xuất được chủ đề (exit ${r.code}). Xem log ${esc(join(LOGS, `${day}.log`))}`);
+      await notify(`⚠️ Agent viết bài ${day} không đề xuất được chủ đề (${esc(r.reason)}). Xem log ${esc(join(LOGS, `${day}.log`))}`);
     }
   },
 
@@ -301,10 +494,11 @@ const cmds = {
     if (a.status !== "review" || touched) return log(`autopublish: bài #${a.id} đang ${a.status}${touched ? ", admin đã xử lý" : ""}, bỏ qua`);
     log(`autopublish: soát lỗi bài #${a.id}`);
     const prompt = `Bạn là agent soát lỗi độc lập, không phải người viết. Bài #${a.id} (bản ${a.revision}) đến 15h chưa được admin duyệt hay comment. Dùng skill spamcheck-writer, làm BƯỚC 5 (soát lỗi trước khi tự đăng) cho bài #${a.id}: lấy bài bằng spamcheck-writer article ${a.id}, kiểm theo danh sách trong skill, sửa ngay các lỗi, nếu có sửa thì ghi file .md có article_id: ${a.id} và note liệt kê lỗi đã sửa rồi chạy spamcheck-writer submit <file>. Không tự đăng bài. Dòng cuối cùng của câu trả lời phải là đúng "PUBLISH" nếu bài đủ tốt để đăng, hoặc "HOLD: <lý do>" nếu còn lỗi nghiêm trọng không tự sửa được.`;
-    const r = await runClaude(["--session-id", randomUUID()], prompt, { WRITER_DAY: day });
-    const verdict = r.out.trim().split("\n").filter((l) => /^\s*(PUBLISH|HOLD:)/.test(l)).pop()?.trim() ?? "";
-    if (r.code !== 0 || !verdict.startsWith("PUBLISH")) {
-      const why = verdict.startsWith("HOLD:") ? verdict.slice(5).trim() : `agent soát lỗi không xong (exit ${r.code})`;
+    const verdictOf = (out) => out.trim().split("\n").map((l) => l.replace(/[*`]/g, "").trim()).filter((l) => /^(PUBLISH$|HOLD:)/.test(l)).pop() ?? "";
+    const r = await runAgent({ session: randomUUID(), fresh: true, prompt, extraEnv: { WRITER_DAY: day }, done: (x) => x.code === 0 && verdictOf(x.out) !== "" });
+    const verdict = r.ok ? verdictOf(r.out) : "";
+    if (verdict !== "PUBLISH") {
+      const why = r.ok ? verdict.slice(5).trim() : `agent soát lỗi không xong (${r.reason})`;
       log(`autopublish: giữ bài #${a.id}: ${why}`);
       return notify(`⏸ Chưa tự đăng bài <a href="${adminLink(a.id)}">${esc(a.title)}</a>: ${esc(why)}`);
     }
@@ -325,7 +519,6 @@ const cmds = {
     const a = job.article;
     let sessionId = null;
     if (a.session_day) sessionId = (await api("GET", `/sessions/${a.session_day}`).catch(() => null))?.session_id ?? null;
-    const resume = sessionId ? ["--resume", sessionId] : ["--session-id", randomUUID()];
     let prompt;
     if (job.kind === "revise") {
       const comments = job.payload.comments
@@ -335,11 +528,16 @@ const cmds = {
     } else {
       prompt = `Admin muốn bản tiếng Anh của bài #${a.id}. Dùng skill spamcheck-writer, làm BƯỚC 4 (dịch): lấy bài bằng spamcheck-writer article ${a.id}, viết bản en tự nhiên cho người đọc quốc tế (giữ nguồn), frontmatter locale: en và parent_id: ${a.id}, rồi chạy spamcheck-writer submit <file> --job ${job.id}.`;
     }
-    const r = await runClaude(resume, prompt, { WRITER_DAY: a.session_day ?? vnDay(), WRITER_JOB_ID: String(job.id) });
-    const after = await api("GET", `/jobs/${job.id}`);
-    if (after.status === "done") await notify(`✅ Agent đã ${job.kind === "revise" ? "sửa" : "dịch"} bài: <a href="${adminLink(a.id)}">${esc(a.title)}</a>`);
+    const r = await runAgent({
+      session: sessionId ?? randomUUID(),
+      fresh: !sessionId,
+      prompt,
+      extraEnv: { WRITER_DAY: a.session_day ?? vnDay(), WRITER_JOB_ID: String(job.id) },
+      done: async () => (await api("GET", `/jobs/${job.id}`)).status === "done",
+    });
+    if (r.ok) await notify(`✅ Agent đã ${job.kind === "revise" ? "sửa" : "dịch"} bài: <a href="${adminLink(a.id)}">${esc(a.title)}</a>`);
     else {
-      await api("PATCH", `/jobs/${job.id}`, { status: "failed", error: `claude exit ${r.code}: ${r.out.slice(-500)}` });
+      await api("PATCH", `/jobs/${job.id}`, { status: "failed", error: r.reason.slice(0, 500) });
       await notify(`⚠️ Agent không xử lý được job #${job.id} cho bài <a href="${adminLink(a.id)}">${esc(a.title)}</a>`);
     }
   },
@@ -350,7 +548,8 @@ const cmds = {
     const file = join(WORK, `feedback-${day}.json`);
     writeFileSync(file, JSON.stringify(fb, null, 2));
     const prompt = `Đọc phản hồi của admin ngày ${day} trong ${file} (comment, chỗ admin tự sửa: so before_* với bản sau, bài được duyệt/từ chối). Rút ra quy tắc viết bài tổng quát (không ghi chi tiết riêng của một bài) và cập nhật ${join(SKILL_DIR, "SKILL.md")} mục "Bài học từ admin": thêm quy tắc mới, gộp/sửa quy tắc trùng hoặc mâu thuẫn, giữ cả file ngắn gọn. Không sửa file khác. Cuối cùng in đúng 3–5 gạch đầu dòng tóm tắt thay đổi.`;
-    const r = await runClaude(["--session-id", randomUUID(), "--add-dir", SKILL_DIR], prompt);
+    const r = await runAgent({ session: randomUUID(), fresh: true, prompt, dirs: [SKILL_DIR] });
+    if (!r.ok) return notify(`⚠️ Chưa cập nhật được skill viết bài từ phản hồi ${day} (${esc(r.reason)}).`);
     const root = await git(["-C", SKILL_DIR, "rev-parse", "--show-toplevel"]);
     const changed = await git(["-C", SKILL_DIR, "status", "--porcelain", "--", "."]);
     if (!changed.trim()) return notify(`📚 Skill viết bài ${day}: không có thay đổi.`);
@@ -359,6 +558,23 @@ const cmds = {
     const stat = await git(["-C", root.trim(), "show", "--stat", "--format=%h", "HEAD"]);
     const summary = r.out.trim().split("\n").filter((l) => /^\s*[-•*]/.test(l)).slice(-5).join("\n");
     await notify(`📚 Đã cập nhật skill viết bài từ phản hồi ${day}\n${esc(summary)}\n<code>${esc(stat.trim().split("\n")[0])}</code>`);
+  },
+
+  async mcp() {
+    const send = (msg) => process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...msg })}\n`);
+    for await (const line of createInterface({ input: process.stdin })) {
+      if (!line.trim()) continue;
+      const { id, method, params } = JSON.parse(line);
+      if (id === undefined) continue;
+      if (method === "initialize") send({ id, result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "spamcheck-writer", version: "1.0.0" } } });
+      else if (method === "ping") send({ id, result: {} });
+      else if (method === "tools/list") send({ id, result: { tools: MCP_TOOLS } });
+      else if (method === "tools/call") {
+        callMcpTool(params.name, params.arguments ?? {})
+          .catch((err) => ({ text: err.cause?.message ?? err.message, isError: true }))
+          .then(({ text, isError = false }) => send({ id, result: { content: [{ type: "text", text }], isError } }));
+      } else send({ id, error: { code: -32601, message: `Method not found: ${method}` } });
+    }
   },
 
   async server() {
@@ -433,11 +649,19 @@ const cmds = {
 async function write(day, sessionId, intro, label, retry, fresh = false) {
   await notify(`✍️ Đang viết: <b>${esc(label)}</b>`);
   const prompt = `${intro} Dùng skill spamcheck-writer, làm BƯỚC 2 (viết bài) rồi gửi bằng spamcheck-writer submit.`;
-  const r = await runClaude([fresh ? "--session-id" : "--resume", sessionId], prompt, { WRITER_DAY: day, WRITER_SESSION_ID: sessionId });
-  const after = await api("GET", `/sessions/${day}`);
-  if (after.article_id) return notify(`✅ Bài nháp đã sẵn sàng: <a href="${adminLink(after.article_id)}">mở trong admin</a>`);
+  const { topics } = await api("GET", `/sessions/${day}`);
+  let articleId = null;
+  const r = await runAgent({
+    session: sessionId,
+    fresh,
+    prompt,
+    handoff: `Chạy spamcheck-writer context trước để tránh trùng bài cũ. Các chủ đề đã có trong ngày ${day}: ${JSON.stringify(topics)}`,
+    extraEnv: { WRITER_DAY: day, WRITER_SESSION_ID: sessionId },
+    done: async () => Boolean((articleId = (await api("GET", `/sessions/${day}`)).article_id)),
+  });
+  if (r.ok) return notify(`✅ Bài nháp đã sẵn sàng: <a href="${adminLink(articleId)}">mở trong admin</a>`);
   await api("PUT", `/sessions/${day}`, { status: "failed" }).catch(() => {});
-  await notify(`⚠️ Agent chưa gửi được bài ${day} (exit ${r.code}).${retry ? ` Gửi lại: ${esc(retry)}` : ""}`);
+  await notify(`⚠️ Agent chưa gửi được bài ${day} (${esc(r.reason)}).${retry ? ` Gửi lại: ${esc(retry)}` : ""}`);
 }
 
 function git(args) {
