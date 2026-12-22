@@ -63,7 +63,7 @@ Biến của `scripts/ship.sh deploy`, đọc từ `~/.config/spamcheck/.env.dep
 | `D1_DATABASE_NAME` | `spamcheck` | tên D1 remote, chưa có thì tự tạo |
 | `D1_DATABASE_ID` | tự tra theo tên | id D1 remote |
 | `ADMIN_EMAILS`, `EMAIL_DOMAIN`, `TURNSTILE_SITE_KEY`, `GOOGLE_CLIENT_ID` | giữ giá trị trong `wrangler.jsonc` | ghi đè var tương ứng nếu khác rỗng |
-| `TURNSTILE_SECRET_KEY`, `GSC_SERVICE_ACCOUNT`, `PAGESPEED_API_KEY`, `WRITER_TOKEN` | — | có thì upload làm secret của Worker mỗi lần deploy |
+| `TURNSTILE_SECRET_KEY`, `GSC_SERVICE_ACCOUNT`, `PAGESPEED_API_KEY`, `WRITER_TOKEN` | — | có thì upload làm secret của Worker mỗi lần deploy (qua file tạm `mktemp` ngoài repo, tự xoá khi script thoát) |
 | `GSC_PROPERTY`, `WRITER_AGENT_URL` | giữ giá trị trong `wrangler.jsonc` | ghi đè var nếu khác rỗng |
 
 Biến của `scripts/check.sh`: `CHECK_ALL=1` (chạy mọi bước dù không đổi file app), `CHECK_FORCE=1` (bỏ qua dấu đã xanh ở `~/.cache/spamcheck-check`), `CHECK_FILES` (danh sách file đổi, CI tự đặt).

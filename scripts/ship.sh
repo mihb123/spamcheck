@@ -111,12 +111,14 @@ cmd_deploy() {
   npx wrangler d1 migrations apply DB --remote --config "$cfg"
   local secrets=()
   if [ -n "${TURNSTILE_SECRET_KEY:-}${GSC_SERVICE_ACCOUNT:-}${PAGESPEED_API_KEY:-}${WRITER_TOKEN:-}" ]; then
+    secrets_file=$(mktemp)
+    trap 'rm -f "$secrets_file"' EXIT
     jq -n '[{k: "TURNSTILE_SECRET_KEY"}, {k: "GSC_SERVICE_ACCOUNT"}, {k: "PAGESPEED_API_KEY"}, {k: "WRITER_TOKEN"}]
-      | map(select((env[.k] // "") != "") | {key: .k, value: env[.k]}) | from_entries' >"$src/.secrets.json"
-    secrets=(--secrets-file "$src/.secrets.json")
+      | map(select((env[.k] // "") != "") | {key: .k, value: env[.k]}) | from_entries' >"$secrets_file"
+    secrets=(--secrets-file "$secrets_file")
   fi
   npx wrangler deploy --config "$cfg" "${secrets[@]}"
-  rm -f "$src/.secrets.json"
+  [ -z "${secrets_file:-}" ] || rm -f "$secrets_file"
   for _ in $(seq 30); do [ "$(curl -sf "$site/healthz" || true)" = ok ] && break; sleep 2; done
   [ "$(curl -sf "$site/healthz" || true)" = ok ] || die "healthz lỗi: $site/healthz"
   echo "deployed $(git -C "$src" rev-parse --short HEAD) → $site"

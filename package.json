@@ -32,6 +32,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitejs/plugin-rsc": "^0.5.41",
+    "husky": "9.1.7",
     "oxlint": "^1.97.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
@@ -47,7 +48,8 @@
     "typecheck": "wrangler types --strict-vars=false >/dev/null && tsc --noEmit",
     "cf-typegen": "wrangler types --strict-vars=false",
     "db:migrate": "wrangler d1 migrations apply DB --local",
-    "deploy": "bash scripts/ship.sh deploy"
+    "deploy": "bash scripts/ship.sh deploy",
+    "prepare": "husky"
   },
   "engines": {
     "node": ">=24"
