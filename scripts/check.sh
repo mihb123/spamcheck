@@ -9,7 +9,7 @@ root=$(git rev-parse --show-toplevel)
 cd "$root"
 cache="$HOME/.cache/spamcheck-check"
 
-app_re='^(src|messages|migrations|public)/|^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.json|vite\.config\.ts|next\.config\.ts|postcss\.config\.mjs|wrangler\.jsonc|components\.json|\.oxlintrc\.json)$|^scripts/check\.sh$'
+app_re='^(src|messages|migrations|public|scripts/writer)/|^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.json|vite\.config\.ts|next\.config\.ts|postcss\.config\.mjs|wrangler\.jsonc|components\.json|\.oxlintrc\.json)$|^scripts/check\.sh$'
 
 die() { echo "check: $*" >&2; exit 1; }
 command -v pnpm >/dev/null 2>&1 || die "thiếu pnpm: corepack enable pnpm"

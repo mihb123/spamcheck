@@ -331,6 +331,10 @@ function parseFrontmatter(raw) {
   return { meta, body: m[2].trim() };
 }
 
+const verdictOf = (out) => out.trim().split("\n").map((l) => l.replace(/[*`]/g, "").trim()).filter((l) => /^(PUBLISH$|HOLD:)/.test(l)).pop() ?? "";
+
+const mcpSend = (msg) => process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...msg })}\n`);
+
 const cmds = {
   async context() {
     console.log(JSON.stringify(await api("GET", "/context"), null, 2));
@@ -494,7 +498,6 @@ const cmds = {
     if (a.status !== "review" || touched) return log(`autopublish: bài #${a.id} đang ${a.status}${touched ? ", admin đã xử lý" : ""}, bỏ qua`);
     log(`autopublish: soát lỗi bài #${a.id}`);
     const prompt = `Bạn là agent soát lỗi độc lập, không phải người viết. Bài #${a.id} (bản ${a.revision}) đến 15h chưa được admin duyệt hay comment. Dùng skill spamcheck-writer, làm BƯỚC 5 (soát lỗi trước khi tự đăng) cho bài #${a.id}: lấy bài bằng spamcheck-writer article ${a.id}, kiểm theo danh sách trong skill, sửa ngay các lỗi, nếu có sửa thì ghi file .md có article_id: ${a.id} và note liệt kê lỗi đã sửa rồi chạy spamcheck-writer submit <file>. Không tự đăng bài. Dòng cuối cùng của câu trả lời phải là đúng "PUBLISH" nếu bài đủ tốt để đăng, hoặc "HOLD: <lý do>" nếu còn lỗi nghiêm trọng không tự sửa được.`;
-    const verdictOf = (out) => out.trim().split("\n").map((l) => l.replace(/[*`]/g, "").trim()).filter((l) => /^(PUBLISH$|HOLD:)/.test(l)).pop() ?? "";
     const r = await runAgent({ session: randomUUID(), fresh: true, prompt, extraEnv: { WRITER_DAY: day }, done: (x) => x.code === 0 && verdictOf(x.out) !== "" });
     const verdict = r.ok ? verdictOf(r.out) : "";
     if (verdict !== "PUBLISH") {
@@ -561,19 +564,18 @@ const cmds = {
   },
 
   async mcp() {
-    const send = (msg) => process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...msg })}\n`);
     for await (const line of createInterface({ input: process.stdin })) {
       if (!line.trim()) continue;
       const { id, method, params } = JSON.parse(line);
       if (id === undefined) continue;
-      if (method === "initialize") send({ id, result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "spamcheck-writer", version: "1.0.0" } } });
-      else if (method === "ping") send({ id, result: {} });
-      else if (method === "tools/list") send({ id, result: { tools: MCP_TOOLS } });
+      if (method === "initialize") mcpSend({ id, result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "spamcheck-writer", version: "1.0.0" } } });
+      else if (method === "ping") mcpSend({ id, result: {} });
+      else if (method === "tools/list") mcpSend({ id, result: { tools: MCP_TOOLS } });
       else if (method === "tools/call") {
         callMcpTool(params.name, params.arguments ?? {})
           .catch((err) => ({ text: err.cause?.message ?? err.message, isError: true }))
-          .then(({ text, isError = false }) => send({ id, result: { content: [{ type: "text", text }], isError } }));
-      } else send({ id, error: { code: -32601, message: `Method not found: ${method}` } });
+          .then(({ text, isError = false }) => mcpSend({ id, result: { content: [{ type: "text", text }], isError } }));
+      } else mcpSend({ id, error: { code: -32601, message: `Method not found: ${method}` } });
     }
   },
 

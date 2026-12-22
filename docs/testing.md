@@ -8,9 +8,10 @@ Dự án chưa có test tự động (quy ước: không viết file test trừ 
 | Typecheck | `make typecheck` (`wrangler types` + `tsc --noEmit`) | trong `make check` |
 | Build | `make build` (`vite build`) | trong `make check`; deploy build lại từ `origin/main` |
 | Tất cả | `make check` = `scripts/ship.sh check` | bắt buộc trước `ship.sh pr`; CI chạy lại trên PR |
+| Trước khi push | `.husky/pre-push` (tự cài khi `pnpm install`) | mọi `git push`: `check.sh lint typecheck` cho file trong commit đang push; build để CI lo |
 | Sức khoẻ | `make health` / `make health URL=https://<domain>` | sau `make dev`, sau deploy |
 
-`check.sh` bỏ qua bước khi không đổi file app (`src/`, `messages/`, `migrations/`, file cấu hình gốc) và khi cùng nội dung code đã xanh trước đó (dấu ở `~/.cache/spamcheck-check`). Ép chạy lại: `CHECK_FORCE=1 make check`. Chỉ sửa docs/Makefile thì mọi bước đều được bỏ qua.
+`check.sh` bỏ qua bước khi không đổi file app (`src/`, `messages/`, `migrations/`, `scripts/writer/`, file cấu hình gốc) và khi cùng nội dung code đã xanh trước đó (dấu ở `~/.cache/spamcheck-check`). Ép chạy lại: `CHECK_FORCE=1 make check`. Chỉ sửa docs/Makefile thì mọi bước đều được bỏ qua.
 
 ## Kiểm tay sau khi sửa
 
